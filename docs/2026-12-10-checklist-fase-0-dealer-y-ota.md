@@ -27,11 +27,17 @@ mitmproxy. El valor de esta captura es:
 
 ```bash
 cd tools/ota-capture
-sudo ./setup-ap.sh wlan1 enp3s0          # AP "toyota-ota" en 192.168.67.1
+sudo ./setup-ap.sh wlan1 none            # AP "toyota-ota" AISLADO (recomendado primero: sin salida a Internet, la HU no puede descargar nada)
+sudo ./setup-ap.sh wlan1 enp3s0          # alternativa: AP con Internet (necesario solo para capturar la descarga real en la sacrificial)
 sudo ./capture.sh wlan1                   # tcpdump a .pcap con marca de tiempo
 # En la HU: Ajustes > Wi-Fi > conectar "toyota-ota" > menú de software > buscar actualización
 ./analyze.sh capturas/XXXX.pcap           # hosts DNS + SNI
 ```
+
+En modo aislado (`none`) toda DNS responde a nuestra IP: además de los nombres, el pcap
+revela el **puerto** que usa el cliente de update y si la HU rechaza nuestro certificado
+auto-firmado (nos dice si valida CA de sistema o hace pinning). El modo con Internet solo
+debe usarse cuando queramos deliberadamente la descarga, idealmente con la sacrificial.
 
 Si el firmware de la HU ya es el último, hará el check pero no descargará: verás solo las
 consultas (aun así revelan el host). La descarga real se dispara con una unidad sacrificial

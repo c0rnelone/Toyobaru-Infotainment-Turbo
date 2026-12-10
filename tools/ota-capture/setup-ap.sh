@@ -4,7 +4,7 @@
 # Uso: sudo ./setup-ap.sh <wlan-ap> <red-internet> [SSID] [clave]
 set -euo pipefail
 WLAN_AP="${1:?Falta la interfaz WiFi en modo AP (ej. wlan1)}"
-IF_NET="${2:?Falta la interfaz con Internet (ej. enp3s0)}"
+IF_NET="${2:?Falta la interfaz con Internet, o 'none' para AP aislado sin salida a la red (seguro: la HU no puede descargar nada)}"
 SSID="${3:-toyota-ota}"
 PASS="${4:-t...123}"
 NET="192.168.67"
@@ -39,10 +39,17 @@ EOF
 ip addr flush dev "$WLAN_AP"
 ip addr add $NET.1/24 dev "$WLAN_AP"
 ip link set "$WLAN_AP" up
-echo 1 > /proc/sys/net/ipv4/ip_forward
-iptables -t nat -A POSTROUTING -o "$IF_NET" -j MASQUERADE
-iptables -A FORWARD -i "$WLAN_AP" -o "$IF_NET" -j ACCEPT
-iptables -A FORWARD -i "$IF_NET" -o "$WLAN_AP" -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+if [ "$IF_NET" = "none" ]; then
+  # AP aislado: sin reenvio ni NAT (la HU no puede descargar nada).
+  # Toda consulta DNS responde nuestra IP: asi la HU intenta conectar contra nosotros
+  # y el pcap muestra puerto de destino y su comportamiento con el certificado.
+  echo "address=/=/192.168.67.1" >> run-dnsmasq.conf
+else
+  echo 1 > /proc/sys/net/ipv4/ip_forward
+  iptables -t nat -A POSTROUTING -o "$IF_NET" -j MASQUERADE
+  iptables -A FORWARD -i "$WLAN_AP" -o "$IF_NET" -j ACCEPT
+  iptables -A FORWARD -i "$IF_NET" -o "$WLAN_AP" -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+fi
 
 hostapd run-hostapd.conf & echo $! > run-hostapd.pid
 sleep 2
