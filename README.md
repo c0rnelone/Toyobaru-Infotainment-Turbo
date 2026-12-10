@@ -1,4 +1,4 @@
-# Toyobaru Enhanced Infotainment
+# Toyobaru Infotainment Turbo
 
 Proyecto colaborativo para estudiar y modificar el firmware de la radio (head unit) del Toyota GR86 / Subaru BRZ.
 
