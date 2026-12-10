@@ -38,7 +38,7 @@ EOF
 
 # Deja libre el interface: sin rfkill-bloqueo, sin hostapd/huéspedes de dnsmasq previos.
 rfkill unblock wlan 2>/dev/null || true
-pkill -f "hostapd .*run-hostapd.conf" 2>/dev/null || true
+pkill -x hostapd 2>/dev/null || true
 # Si el paquete dnsmasq viene con servicio activo (ocupando :53): parar durante la captura.
 systemctl is-active --quiet dnsmasq && systemctl stop dnsmasq
 
