@@ -51,7 +51,11 @@ Verificado el 10 de diciembre de 2026 por el equipo.
 - Con OBD (OBDLink LX / Vgate) + TechStream se puede leer live data e incluso escribir
   configuraciones; el módulo OBD de RankTec demuestra que es posible.
 - **Sniffing de la OTA**: conectar la HU a un hotspot propio con proxy (mitmproxy) para ver
-  endpoints, certificados y certificate pinning del servidor de actualizaciones.
+  endpoints, certificados y certificate pinning del servidor de actualizaciones. Si no hay
+  pinning (o se esquiva), la propia descarga nos captura el paquete de actualización:
+  sería la Fase 1 sin necesitar acceso al portal T3. La HU lo pide sola cuando detecta
+  update nuevo; los endpoints de los boletines T-SB/15-297-22R llevan la versión en la URL,
+  así que quizá se puedan reproducir a mano.
 
 ### Fase 1 — Piedra Rosetta: el paquete oficial
 
@@ -70,6 +74,20 @@ método que usó RankTec.
 
 Comprar una unidad usada (~100–300 €). Abrirla e identificar SoC (¿Renesas R-Car?), eMMC,
 pads UART (TTL 3,3 V → ¿consola U-Boot?) y JTAG. Volcado de eMMC → Ghidra / binwalk.
+
+Rutas de volcado (de menos a más invasivas), todas sin verificar en esta unidad:
+
+1. **Consola U-Boot/serial**: si los pads UART dan consola en el bootloader, `mmc read` +
+   export por red o serie. El volcado completo por UART es lento (horas por partición grande).
+2. **Download mode del SoC**: en R-Car, los pines de boot mode permiten arrancar el ROM
+   loader por USB. Sirve para leer/escribir si el boot no está bloqueado por OTP.
+3. **Chip-off de la eMMC**: desoldar el chip BGA153 y leerla con programador (RT809H,
+   EasyJTAG + adaptador eMMC). El volcado más completo, pero arriesga la placa y exige
+   reballing para devolverla a servicio.
+
+Inconvenientes posibles: RPMB bloqueado o cifrado de las particiones (dm-crypt/TEE).
+Precedente tranquilizador: la 1ª gen solo firmaba la cabecera del ISO, lo que sugiere que
+Toyota/Denso no usan cifrado agresivo — pero es inferencia, no está comprobado en la 2ª gen.
 
 ### Fase 4 — Cluster
 
