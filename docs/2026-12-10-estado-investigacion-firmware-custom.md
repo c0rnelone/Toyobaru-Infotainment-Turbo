@@ -107,6 +107,15 @@ activarla vía dealer mode o TechStream.
 - Regla del equipo: no tocar la unidad del diario hasta tener la sacrificial, y cumplir
   CONTRIBUTING.md §5 (volcado completo del original antes de flashear nada).
 
+## Unidades conocidas
+
+| Unidad | Región | Versión de software HU | Cómo se leyó | Fecha |
+|--------|--------|------------------------|--------------|-------|
+| GR86 (diario de Ian) | Europa | `TG7CMM130-680` | Menú «Información del sistema» de la HU | 10-dic-2026 |
+
+Pendiente de confirmar: si `TG7CMM130-680` es la versión base a la que apunta el update
+oficial `..._HU_A_14` (es decir, si esta unidad tiene la v14 pendiente o ya la tiene).
+
 ## Próximos pasos propuestos
 
 1. Preparar el checklist de dealer mode + sniffing OTA (Fase 0, cero riesgo, se puede hacer
