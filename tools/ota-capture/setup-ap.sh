@@ -49,7 +49,7 @@ if [ "$IF_NET" = "none" ]; then
   # AP aislado: sin reenvio ni NAT (la HU no puede descargar nada).
   # Toda consulta DNS responde nuestra IP: asi la HU intenta conectar contra nosotros
   # y el pcap muestra puerto de destino y su comportamiento con el certificado.
-  echo "address=/=/192.168.67.1" >> run-dnsmasq.conf
+  echo "address=/#/192.168.67.1" >> run-dnsmasq.conf
 else
   echo 1 > /proc/sys/net/ipv4/ip_forward
   iptables -t nat -A POSTROUTING -o "$IF_NET" -j MASQUERADE
