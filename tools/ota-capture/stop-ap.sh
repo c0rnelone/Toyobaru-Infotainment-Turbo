@@ -13,3 +13,6 @@ iptables -D FORWARD -i "$IF_NET" -o "$WLAN_AP" -m conntrack --ctstate RELATED,ES
 ip link set "$WLAN_AP" down 2>/dev/null
 rm -f run-hostapd.conf run-dnsmasq.conf
 echo "AP parado y reglas limpiadas."
+
+# Si paramos el servicio dnsmasq del sistema, devolverle el puerto 53.
+systemctl is-enabled --quiet dnsmasq 2>/dev/null && systemctl start dnsmasq
