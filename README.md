@@ -15,6 +15,8 @@ Proyecto colaborativo para estudiar y modificar el firmware de la radio (head un
 
 ## Cómo colaborar
 
+Lee [CONTRIBUTING.md](CONTRIBUTING.md). Resumen:
+
 1. Crea una rama: `git switch -c tu-nombre/tema`.
 2. Sube tus cambios y abre un Pull Request.
 3. Apunta en `docs/` el modelo, la versión del firmware y la región de tu radio.
