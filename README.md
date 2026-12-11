@@ -6,7 +6,7 @@ Proyecto colaborativo para estudiar y modificar el firmware de la radio (head un
 
 ## Estructura
 
-Para retomar la investigación, empieza por la [muestra Outback CP1 y sus evidencias](docs/2026-12-11-firmware-cp1-outback.md) y el [roadmap y backlog](docs/2026-12-10-estado-investigacion-firmware-custom.md#roadmap-y-backlog-al-11-de-diciembre). El firmware específico CP1 Lite de GR86/BRZ sigue pendiente.
+Para retomar la investigación, empieza por la [muestra Outback CP1 y sus evidencias](docs/2026-12-11-firmware-cp1-outback.md), el [RE del updater y oracle DLT del GR86](docs/2026-12-11-re-firmware-cp15-gen6-y-oracle-gr86.md), los [hallazgos del instalador USB](docs/2026-12-11-instalador-usb-hu-hallazgos.md) y el [roadmap y backlog](docs/2026-12-10-estado-investigacion-firmware-custom.md#roadmap-y-backlog-al-11-de-diciembre). El firmware específico CP1 Lite de GR86/BRZ sigue pendiente.
 
 | Carpeta    | Contenido |
 |------------|-----------|
