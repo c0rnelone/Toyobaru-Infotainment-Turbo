@@ -78,7 +78,7 @@ El chat «Investigar radio GR86» identificó estas unidades como candidatas par
 
 Como comparación secundaria, el chat señala unidades CP1.5 del Outback 2023–2025, Crosstrek 2024–2026 y Forester 2025–2026. Conviene confirmar el mercado y la referencia de la radio al localizar cada paquete.
 
-Ya hay un precedente concreto: el equipo examinó archivos del paquete v12 de un Outback de sexta generación. Si se consigue otro firmware, interesa comparar el inventario de archivos y los identificadores de módulos con esa muestra y con un paquete original del GR86 cuando esté disponible. Para que la comparación sea reproducible, anotar modelo, año, mercado, referencia de la radio, nombre y versión del paquete, procedencia y SHA-256. [Hallazgos con el paquete del Outback](https://github.com/c0rnelone/Toyobaru-Infotainment-Turbo/blob/add0de0/docs/2026-12-11-instalador-usb-hu-hallazgos.md)
+Ya hay un precedente concreto: el equipo examinó archivos del paquete v12 de un Outback de sexta generación. Si se consigue otro firmware, interesa comparar el inventario de archivos y los identificadores de módulos con esa muestra y con un paquete original del GR86 cuando esté disponible. Para que la comparación sea reproducible, anotar modelo, año, mercado, referencia de la radio, nombre y versión del paquete, procedencia y SHA-256. [Hallazgos con el paquete del Outback](2026-12-11-instalador-usb-hu-hallazgos.md)
 
 ## Próximos pasos
 
