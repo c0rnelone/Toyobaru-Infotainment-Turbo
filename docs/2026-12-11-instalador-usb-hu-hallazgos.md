@@ -107,6 +107,19 @@ limpio; sobre 5.000 ficheros DLT se extrajeron ~4,3 M de líneas.
   rpanz_fileope_check_file` lo busca en `/media/usb-sda1-1-6-1` y construye rutas con
   `mvup_common_make_path()`. (Un CSV dummy de 14 B NO superó la detección → el formato
   importa, no solo el nombre.)
+- **Secuencia de detección completa (reconstruida de los logs de las pruebas)**:
+  - `rpanz_fileope_check_file` escanea **raíz + subdirectorios** del USB montado
+    (`/media/usb-sda1-1-6-1/` … `-17-1/`, ~9 índices de directorio) buscando
+    `REPRO_MNG.csv`.
+  - `rpanz_copy_hashlist_in_memory_kwi` (l.1548: `D_MVUP_FILE_HASHLIST_OLD_NAME:
+    [HASHLIST.DAT]`) busca `HASHLIST.DAT` en esos mismos directorios, **lo carga en
+    memoria y valida los KWI** (CRC-32 BE + cabecera DENSO).
+  - La prueba con HASHLIST+KWI reales (VCP/ADP) + TUN dummy produjo «no se pudo
+    cargar» → el fallo está en el **parseo del KWI dummy**, no en el manifiesto:
+    los KWI reales pasaron CRC y cabecera.
+  - **Experimento siguiente propuesto**: HASHLIST con solo las 2 entradas reales
+    (sin TUN) → ver si la HU avanza a la siguiente fase (búsqueda del pkg/manifest)
+    y qué mensaje nuevo da.
 - Rutas OTA internas (se borraron en la sesión del dealer, visibles en
   `mvup_fileope_delete_file`): `/data/swupdate/remote_data/ALLUPD-NAVI.pkg`,
   `/data/swupdate/remote_data/download_started`, `/data/swupdate/remote_data/__SCOMO_RB_DP`,
