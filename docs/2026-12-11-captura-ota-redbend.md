@@ -20,8 +20,13 @@ Fotos y pcap NO se suben a git (llevan MAC e identificadores de la unidad).
 - **Valida el certificado del servidor**: acepta nuestro handshake completo con un
   auto-firmado hasta Finished, y aborta justo después con un alert cifrado
   (comprobación a nivel de aplicación). No es un cliente que trague cualquier certificado.
-- **Nuestra unidad tiene update OTA pendiente**: con el sumidero, la radio pasó de
-  "comprobar" a "error en la descarga" — intentaba bajar algo (`TG7CMM130-680` < v14).
+- **La radio alcanza el backend real desde Europa y el canje completo funciona**: con el
+  AP en modo Internet (IP europea), handshake TLS con el certificado real OK y un
+  intercambio de ~10 kB enviados (probable manifiesto de dispositivo) y ~3,2 kB
+  recibidos. La pantalla mostro entonces «No hay ninguna actualizacion de software nueva
+  disponible». CORRECCION importante: el mensaje previo «error en la descarga» era el
+  fallo generico de red/TLS contra nuestro sumidero, NO evidencia de update pendiente.
+  El canal OTA esta vivo a nivel de protocolo en UE; el backend responde «nada para ti».
 - Contexto de foros (gr-zoo, sin verificar por nosotros): usuarios **UE/UK reciben
   "no update available"** — el backend de RedBend responde 404 a sus comprobaciones,
   mientras que en USA las unidades sí recibían los OTA. El servicio podría estar
