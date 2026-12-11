@@ -6,6 +6,8 @@ Investigación colaborativa sobre la unidad multimedia original del Toyota GR86 
 
 ## Estado de la investigación
 
+Actualización del 11 de diciembre: ya está inventariada una [muestra extraída del Outback CP1](2026-12-11-firmware-cp1-outback.md), y los registros del GR86 identifican Apollo Lake. Los apartados siguientes recogen el análisis previo de fuentes OSS; la comparación con una imagen específica CP1 Lite sigue pendiente.
+
 Esta síntesis recoge el análisis del chat «Investigar radio GR86». Las versiones corresponden a materiales publicados por Denso según ese análisis. Falta contrastarlas con el firmware de una unidad identificada por referencia OEM, versión y mercado. El equipo aún no dispone de una imagen reproducible del sistema.
 
 ## Publicaciones de 2022 y 2023

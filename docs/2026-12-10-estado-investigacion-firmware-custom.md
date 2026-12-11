@@ -9,7 +9,23 @@ que sigue siendo la referencia de componentes.
 Objetivo: firmware custom para la head unit del GR86 (2ª generación). Valoración del equipo:
 factible, pero es un proyecto de semanas, no de una tarde.
 
-## Lo confirmado
+## Roadmap y backlog al 11 de diciembre
+
+El equipo dispone del [Outback CP1 V13 extraído y documentado](2026-12-11-firmware-cp1-outback.md). La obtención de una muestra CP1 general está resuelta. Para GR86/BRZ falta el paquete CP1 Lite específico. El diagnóstico de la unidad estudiada identifica Apollo Lake y un host QNX con Linux invitado. La pila gráfica del Outback incluye AIR y Qt; queda abierta la distribución de funciones en el GR86.
+
+| Orden | Objetivo pendiente | Resultado que permitirá cerrarlo |
+|---:|---|---|
+| 1 | Analizar el arranque de AIR y los gráficos originales | Secuencia documentada desde systemd hasta AIRPlayer, la primera vista y su superficie en Weston. |
+| 2 | Comprender las interfaces entre aplicaciones y servicios | Trazado de una vista hasta su servicio, con entradas, salidas y evidencias por capa. |
+| 3 | Preparar un entorno virtual aislado y reproducible | Receta versionada de un entorno de PC con dependencias identificadas y prueba repetible desde cero. |
+| 4 | Ejecutar una primera aplicación gráfica propia | Una ventana de prueba muestra un valor simulado con unidades en el entorno aislado. |
+| 5 | Investigar las interfaces de telemetría | Catálogo de señales con fuente, unidad, validez y disponibilidad; contraste del proveedor simulado con una fuente real autorizada de solo lectura. |
+| 6 | Obtener y comparar CP1 Lite de GR86 y BRZ | Procedencia, modelo, referencia, mercado, versión y hash de cada paquete; comparación de inventarios con CP1. La búsqueda puede avanzar en paralelo. |
+| 7 | Investigar instalación autorizada y reversible | Procedimiento respaldado por documentación del fabricante con alcance, permisos y recuperación identificados, antes de plantear pruebas físicas. |
+
+Las notas siguientes conservan la valoración del 10 de diciembre. Las atribuciones sobre el mecanismo de RankTec, la disponibilidad de funciones inalámbricas y el acceso al firmware eran hipótesis o referencias de terceros. Para el estado vigente, usar el roadmap y las evidencias del 11 de diciembre.
+
+## Valoración inicial del 10 de diciembre
 
 Verificado el 10 de diciembre de 2026 por el equipo.
 
