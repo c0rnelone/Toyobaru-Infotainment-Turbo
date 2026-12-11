@@ -65,6 +65,21 @@ El archivo fj_opensource.20180712.tgz contiene directorios Qt5.3.2/ e inspirium-
 | adit-udev-adaptions.tar.gz | Configuración de dispositivos, pantalla táctil y framebuffer |
 | persistence-common-object.tar.gz | Gestión de bases de datos y almacenamiento persistente |
 
+## Firmwares Subaru de referencia
+
+El chat «Investigar radio GR86» identificó estas unidades como candidatas para comparar sus paquetes oficiales con los del GR86. La prioridad en un taller europeo es el BRZ y, como alternativa, el Outback 2021–2022. Aunque el Outback lleve otra pantalla, su paquete permite investigar qué formatos y componentes comparte la familia Denso. La compatibilidad de instalación en el GR86 sigue sin establecerse.
+
+| Modelo y año modelo | Mercado | Familia propuesta | Boletín citado en el chat para consultar en taller |
+|---|---|---|---|
+| BRZ 2022–2024 | Europa | CP1 Lite, referencia más cercana al GR86 | SB24-087 |
+| Outback 2021–2022 | Europa | CP1 | SB23-094 |
+| WRX 2022–2023 | EE. UU. | CP1 | 15-301-22R |
+| Outback y Legacy 2020–2022 | EE. UU. | CP1 | 15-261-20R |
+
+Como comparación secundaria, el chat señala unidades CP1.5 del Outback 2023–2025, Crosstrek 2024–2026 y Forester 2025–2026. Conviene confirmar el mercado y la referencia de la radio al localizar cada paquete.
+
+Ya hay un precedente concreto: el equipo examinó archivos del paquete v12 de un Outback de sexta generación. Si se consigue otro firmware, interesa comparar el inventario de archivos y los identificadores de módulos con esa muestra y con un paquete original del GR86 cuando esté disponible. Para que la comparación sea reproducible, anotar modelo, año, mercado, referencia de la radio, nombre y versión del paquete, procedencia y SHA-256. [Hallazgos con el paquete del Outback](https://github.com/c0rnelone/Toyobaru-Infotainment-Turbo/blob/add0de0/docs/2026-12-11-instalador-usb-hu-hallazgos.md)
+
 ## Próximos pasos
 
 1. Identificar año, mercado, referencia OEM y versión de software de la unidad objetivo. Mantener registros separados para GR86 y BRZ y para Europa y Norteamérica.
