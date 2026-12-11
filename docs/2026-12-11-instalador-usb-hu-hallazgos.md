@@ -78,3 +78,62 @@ reddit.com/r/Subaru_Outback, comentario 11sgwk8). Extraído y analizado en local
 - Campos/validación de `REPRO_MNG.csv` (el probado era una línea dummy → no avanzó).
 - Dónde ancla la verificación de **modelo/versión** (CSV, cabecera del pkg, o firma).
 - Si existe verificación de firma digital además del CRC-32.
+
+---
+
+## Anexo 2026-12-11 (tarde): export de diagnóstico del modo dealer — VERIFICADO en vivo
+
+El menú dealer incluye **«Registro de diagnóstico → Empezar a grabar → Exportar datos a
+USB»**: genera ~220 MB de logs DLT (COVESA Diagnostic Log and Trace) en
+`CP1CCU_DREC/<timestamp>/{linux,qnx,capture}/`, un `.tar.gz` por módulo (90 módulos).
+Creado un parser DLT mínimo (`tools/diag-export/dlt_parse.py` en este repo) para texto
+limpio; sobre 5.000 ficheros DLT se extrajeron ~4,3 M de líneas.
+
+### Arquitectura de la HU (verificado con sus propios logs)
+- **QNX es el anfitrión + hipervisor QVM**; encima corre una **VM Linux** (kernel
+  `4.9.52-i915-gvt_qnx`, SMP PREEMPT, gcc 6.2, build Denso Japón abr-2022): rootfs
+  virtio `ext4` en `/dev/vdb`, GVT-g con passthrough PCI de la GPU (Intel Apollo Lake).
+- Red interna Linux↔QNX: Linux `172.16.21.3`, host QNX `172.16.21.2` (`eth_inter`).
+- Códigos de proyecto: **CP1CCU** (nombre del export), `HCU` (head unit), servicios
+  `starlinkservice` (naming interno), `vr_ddfw`, `dn_ivepf` (framework Ethernet/IP).
+- Display: Weston/Wayland en el guest; `devc_serpci` en QNX expone seriales PCI
+  (`/dev/ser3`…) — posible consola serie de host (pendiente de explorar físicamente).
+
+### Daemon de actualización (verificado: app `RPRO8ARPC`, código `mvup_*`)
+- Servicio **«Soft_Vup»** con tareas `mvup_if.c::Mvup_regist_verup_tsk`,
+  `Mvup_req_soft_ver_chk` (funckind 1/2/3, `mediakind:64 slot_num:0` y
+  `mediakind:2 slot_num:1` = los dos medios del chequeo de versión).
+- **El punto de entrada USB es `REPRO_MNG.csv`**: `rpanz_fileope.c::
+  rpanz_fileope_check_file` lo busca en `/media/usb-sda1-1-6-1` y construye rutas con
+  `mvup_common_make_path()`. (Un CSV dummy de 14 B NO superó la detección → el formato
+  importa, no solo el nombre.)
+- Rutas OTA internas (se borraron en la sesión del dealer, visibles en
+  `mvup_fileope_delete_file`): `/data/swupdate/remote_data/ALLUPD-NAVI.pkg`,
+  `/data/swupdate/remote_data/download_started`, `/data/swupdate/remote_data/__SCOMO_RB_DP`,
+  `/data/swupdate/remote_data/ua_rb_result`, `/data/swupdate/ver_check/PGVERCHK.DAT`,
+  `/data/swupdate/downloader_work/INVENTORY.DAT`. **`SCOMO_RB`/`ua_rb_result` = backend
+  RedBend** confirmado en el filesystem de la propia HU.
+- WiFi OTA intentada y fallida en la sesión: `WiFi NON CONNECTION [result:-11]`
+  (`mvup_control.c` matrix item 0115); resultados de verificación observados:
+  `0x0`, `0xfffffff5` (-11), `0xfffffffb` (-5).
+- Persistencia en PDM (QNX): `IMMEDIATE_mvup_00..02`, `IMMEDIATE_hist_00`,
+  `IMMEDIATE_user_01` (historial de updates).
+- Firmware paths registrados por el módulo DU: `/1/HCUSoft/DENSO/CID/F41CHC060-580`,
+  `/2/HCUSoft/DENSO/TP_FIRM/…`, `/2/HCUSoft/DENSO/TP_CON…` (layout de flash parcial).
+
+### SOS / DCM (verificado; diagnóstico de antena en curso)
+- El DCM (módulo de telecomunicaciones/eCall) existe y la HU lo puentea:
+  `DcmBridge_Init`, `dcmbridge_ipc_server_mainThread (accept ok)`,
+  `CIM_setDcmCallback SUCCESS`, `nb_dcmb_DcmBridge_NetworkStatusHandler`,
+  `dcmmute_ServerStart port=61001` (mute de audio durante llamadas/SOS).
+- Diagnóstico CAN desde la HU: `Du_Cort_DiagCodeCollect`, `[CANLIB][DIAG] 0x321
+  Reset Standby`, lista de dispositivos `[GPS][MIC][CAM][DCM][FAMP][LAMP][SXM][DAB]`.
+- En la ventana de logs NO hay eventos de fallo DCM (`CIM_notDcmFaultStatus` solo
+  como constante) → el DTC de antena del vehículo vive en la ECU del DCM, no en la HU.
+  Pendiente: código DTC exacto del dealer (síntoma: luz SOS roja + "antena no conecta").
+
+### Notas de privacidad
+Los logs contienen **VIN y datos del vehículo del propietario** (p. ej.
+`Mvup_get_model_info`). Regla del repo: NUNCA citar VIN/series en docs ni código;
+los dumps crudos viven fuera de git (`~/drec` en la Pi de Ian).
+
