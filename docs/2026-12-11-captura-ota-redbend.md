@@ -42,9 +42,10 @@ Fotos y pcap NO se suben a git (llevan MAC e identificadores de la unidad).
 
 ## Pendientes de probar (siguiente sesión de captura)
 
-1. **Certificado de cliente**: servidor TLS pidiendo `-Verify` a la espera de un nuevo
-   intento — si la radio presenta un client cert (autenticación de dispositivo
-   RedBend), veremos su PKI antes del fallo de verificación.
+0. **Sin certificado de cliente**: probado con servidor `-Verify 2` — la radio responde
+   «peer did not return a certificate» en los 4 intentos. No hay autenticación TLS mutua:
+   cualquier autenticación del API RedBend (si existe) va a nivel de aplicación.
+1. ~~Certificado de cliente~~ ✅ hecho (ver punto 0).
 2. **Comprobación de hostname**: con una cadena válida (LE) pero CN de otro dominio,
    distinguir si valida solo cadena o también hostname.
 3. **Sumidero OFF + Internet real** desde la AP: ver qué responde de verdad el backend
