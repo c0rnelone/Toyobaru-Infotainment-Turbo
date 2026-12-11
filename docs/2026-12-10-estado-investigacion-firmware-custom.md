@@ -33,12 +33,29 @@ Verificado el 10 de diciembre de 2026 por el equipo.
   y descubrió que Toyota solo firmaba la primera parte del ISO, no el contenido. Sus notas
   estaban en un wiki de Oulu que ya no existe.
 
+## Herramientas montadas (11-dic-2026)
+
+- **Sonda iAP2 en la Pi 4 (`ota-pi`)**: servicio `iap-sniff` activo y habilitado — gadget
+  FunctionFS 0x05AC:0x12A8 (interfaz 0xFF/0xFE/0x02, bulk 0x01OUT/0x81IN) listo para
+  enchufarse al puerto de datos de la HU y registrar todo lo que envíe. Gadget MSC de
+  enumeración (SanDisk 0781:5567) disponible como alternativa (`msc-gadget.service`,
+  deshabilitado para dejar libre el UDC).
+- **FunctionFS en RPiOS 6.18 funciona** — el fallo fue de uso, no de kernel: crear
+  `functions/ffs.<n>` antes de montar (el fs se registra perezosamente), blob de
+  descriptores sin descriptor de config, endpoints como `ep1`/`ep2`..., y cuidado con
+  dwc2 que tras muchos bind/unbind necesita reboot.
+
 ## Lo que NO está confirmado
 
 - **No hay ingeniería inversa pública de la 2ª generación**. RankTec es el único que la ha
   modificado (meses de trabajo, producto comercial cerrado) y aún no hay reviews que lo
   verifiquen por gente externa.
-- El modelo exacto del SoC de la 2ª gen no está verificado (se sospecha Renesas R-Car).
+- El SoC de la 2ª gen **apunta a x86-64 Intel Apollo Lake**, no ARM: el paquete OSS de Denso
+  (ver `docs/2026-12-10-investigacion-plataforma-denso-gr86-brz.md`) compila con etiqueta
+  `corei7_64`, defconfig `apl_x86_64_abl_defconfig` y drivers i915/IPU4. La sospecha inicial
+  de Renesas R-Car queda descartada salvo prueba en contrario; el modelo exacto se
+  confirmará abriendo una unidad (Fase 3). **Implicación gorda: un volcado analizable en un
+  PC x86 y quizá entorno de pruebas emulado.**
 - El formato, firma y cifrado de los 3 archivos del paquete oficial no se han analizado:
   falta el zip (bloqueo actual del proyecto).
 
@@ -72,15 +89,18 @@ método que usó RankTec.
 
 ### Fase 3 — Hardware con unidad sacrificial
 
-Comprar una unidad usada (~100–300 €). Abrirla e identificar SoC (¿Renesas R-Car?), eMMC,
-pads UART (TTL 3,3 V → ¿consola U-Boot?) y JTAG. Volcado de eMMC → Ghidra / binwalk.
+Comprar una unidad usada (~100–300 €). Abrirla e identificar SoC (¿qué modelo exacto de
+Apollo Lake?), eMMC,
+pads UART (TTL 3,3 V → ¿consola del bootloader — en x86 será UEFI/EDK2, no U-Boot?) y JTAG. Volcado de eMMC → Ghidra / binwalk.
 
 Rutas de volcado (de menos a más invasivas), todas sin verificar en esta unidad:
 
-1. **Consola U-Boot/serial**: si los pads UART dan consola en el bootloader, `mmc read` +
-   export por red o serie. El volcado completo por UART es lento (horas por partición grande).
-2. **Download mode del SoC**: en R-Car, los pines de boot mode permiten arrancar el ROM
-   loader por USB. Sirve para leer/escribir si el boot no está bloqueado por OTP.
+1. **Consola del firmware/serial**: si los pads UART dan consola en el bootloader (shell
+   UEFI), volcado por red o serie. El volcado completo por UART es lento (horas por
+   partición grande).
+2. **Download mode del SoC**: en x86 no hay ROM-loader por USB como en R-Car; la vía x86
+   es consola serial/EDK2 shell, o directamente leer la eMMC/SPI con programador. Los pines
+   de boot mode y bloqueos (Intel BootGuard/AFS) se evaluarán al abrir la unidad.
 3. **Chip-off de la eMMC**: desoldar el chip BGA153 y leerla con programador (RT809H,
    EasyJTAG + adaptador eMMC). El volcado más completo, pero arriesga la placa y exige
    reballing para devolverla a servicio.
