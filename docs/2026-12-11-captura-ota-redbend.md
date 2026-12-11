@@ -45,6 +45,44 @@ Fotos y pcap NO se suben a git (llevan MAC e identificadores de la unidad).
   telematicsct.com) tampoco responde desde Europa — y parece cubrir las unidades
   T-MAX, no la Denso del GR86.
 
+## Test con IP de USA (11-12-2026, segunda sesión)
+
+Montaje: NordVPN OpenVPN en la Pi (servidor `us14278`, salida `186.247.175.206`, AS147049
+PacketHub — alojado en Brasil, egreso USA), AP `toyota-ota` con Internet y NAT hacia el
+túnel `tun0`, DNS real. Captura `ota-usa-084617-wlan0.pcap` (en la Pi; no en git).
+
+- **Primera vez que la radio completa un canje TLS contra el backend real**: handshake
+  completo, intercambio de aplicación (~1,9 kB enviados por la HU, ~2,4 kB recibidos —
+  el resto de los 9,7 kB TCP eran el certificado), y cierre ordenado con close_notify
+  del servidor.
+- **El resultado en pantalla cambió respecto a la UE**: en UE (IP europea, mismo
+  montaje) la pantalla decía «No hay ninguna actualización nueva»; desde IP USA, con
+  la misma radio y el mismo AP, el resultado fue **«Error en la descarga»**. La
+  respuesta del backend **difiere según la geolocalización de origen**.
+- **Latencia anómala del origen**: la respuesta del backend llegó **20,0 s** después
+  de la petición; un `GET /` propio desde la misma salida tardó 20,16 s y devolvió
+  un 404 de nginx (típico de origen caído tras Cloudflare). Posible que el paso de
+  descarga/firma falle por tiempo límite del cliente o porque el backend solo
+  responde a medias.
+- Consecuencia: la hipótesis «IP USA reactiva la OTA» **no se confirma ni se
+  refuta** — la IP USA cambia la respuesta, pero el backend da señales de estar
+  medio muerto. Próximos pasos: repetir la prueba (ver si es estable), probar con
+  un servidor Nord alojado físicamente en USA (menos saltos), y seguir con la vía
+  T3 para el zip.
+
+## Nota sobre credenciales de Nord (para geo-pruebas futuras)
+
+- El par usuario/contraseña que devuelve `api.nordvpn.com/v1/users/services/credentials`
+  fue **rechazado** por el servidor `us10446` (`AUTH_FAILED, Authentication Rejected`)
+  pero **aceptado** por `us14278` — el backend legacy de Nord valida de forma
+  desigual según el servidor. Ante AUTH_FAILED, probar otro servidor antes de tocar
+  credenciales.
+- El `.ovpn` del dashboard («Manual setup instructions», variante `_2.6`) funciona tal
+  cual con esas credenciales en OpenVPN 2.6 de Debian Trixie.
+- Los servidores «usNNNN» de Nord pueden estar alojados en cualquier país (PacketHub
+  Brasil en este caso); filtrar por `locations[].country.code == "US"` si se quiere
+  baja latencia real.
+
 ## Pendientes de probar (siguiente sesión de captura)
 
 0. **Sin certificado de cliente**: probado con servidor `-Verify 2` — la radio responde
