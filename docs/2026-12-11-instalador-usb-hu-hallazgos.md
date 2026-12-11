@@ -171,7 +171,7 @@ los dumps crudos viven fuera de git (`~/drec` en la Pi de Ian).
 
 ---
 
-## Anexo 2026-12-12 (sesión coche 2): experimentos A/B y SOS con motor en marcha
+## Anexo 2026-12-11 (sesión coche 2): experimentos A/B y SOS con motor en marcha
 
 ### Experimento A — gadget CDC-ACM (vía "RankTec-like"): NEGATIVO
 Gadget serie configfs (`functions/acm.gs0`, VID:PID `0403:6001` estilo FTDI-232R):
