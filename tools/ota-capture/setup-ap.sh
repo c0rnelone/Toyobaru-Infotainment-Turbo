@@ -10,8 +10,8 @@ PASS="${4:-gr86-ota-2026}"
 NET="192.168.67"
 cd "$(dirname "$0")"
 
-for bin in hostapd dnsmasq; do
-  command -v "$bin" >/dev/null || { echo "Falta $bin: sudo apt install hostapd dnsmasq"; exit 1; }
+for bin in hostapd dnsmasq iptables; do
+  command -v "$bin" >/dev/null || { echo "Falta $bin: sudo apt install hostapd dnsmasq iptables"; exit 1; }
 done
 
 cat > run-hostapd.conf <<EOF
