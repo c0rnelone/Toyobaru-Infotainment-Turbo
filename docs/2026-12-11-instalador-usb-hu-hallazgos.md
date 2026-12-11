@@ -90,14 +90,33 @@ Creado un parser DLT mínimo (`tools/diag-export/dlt_parse.py` en este repo) par
 limpio; sobre 5.000 ficheros DLT se extrajeron ~4,3 M de líneas.
 
 ### Arquitectura de la HU (verificado con sus propios logs)
+- **SoC confirmado: Intel Apollo Lake** — IDs PCI en vivo `0x8086:0x5AB2/0x5AB4/0x5AB6/0x5AB8`
+  = controladores I2C de Apollo Lake (pci.ids); las cadenas `i2c_baytrail`/`baytrail -d0x5ab8`
+  son *naming legacy* del driver de Denso (intel-lpss reutiliza las structs `bxt_*` para APL).
+  TSC 1593,6 MHz (clase Atom). La hipótesis `apl_x86_64_abl_defconfig` del paquete OSS queda
+  confirmada por hardware.
 - **QNX es el anfitrión + hipervisor QVM**; encima corre una **VM Linux** (kernel
   `4.9.52-i915-gvt_qnx`, SMP PREEMPT, gcc 6.2, build Denso Japón abr-2022): rootfs
-  virtio `ext4` en `/dev/vdb`, GVT-g con passthrough PCI de la GPU (Intel Apollo Lake).
+  virtio `ext4` en `/dev/vdb`, GVT-g (`drm_intel_gp12_gvtg`) con passthrough PCI de la GPU.
+- **Almacenamiento real: eMMC gestionada por el host QNX** vía `devb_sdmmc`
+  (driver `devb-sdmmc-rl 1.00A` dic-2021, `vid=0x8086 did=0x5ACC`, naming `a0#`);
+  hay varias instancias devb_sdmmc (eMMC + SDIO). Línea literal en SLOG:
+  **"eMMC Erase Execute"** (operación de borrado del host, ventana no determinable —
+  relojes del host sin sincronizar). Linux solo ve discos virtio:
+  `vdb`=rootfs, `vdd`="Application Specific Data", `vde`="BackUp Data".
+- **Vías serie del host QNX** (candidatas a consola de debug): `/dev/ser2`, `/dev/ser3`,
+  `/dev/ser4`, `/dev/slm_uart`, `xm_uartbridge`, config `/usr/local/base/etc/slm-config-uart.xml`;
+  `devc_serpci` genera errores de overrun constantes en ser3 (ruido, no necesariamente fallo).
 - Red interna Linux↔QNX: Linux `172.16.21.3`, host QNX `172.16.21.2` (`eth_inter`).
 - Códigos de proyecto: **CP1CCU** (nombre del export), `HCU` (head unit), servicios
   `starlinkservice` (naming interno), `vr_ddfw`, `dn_ivepf` (framework Ethernet/IP).
-- Display: Weston/Wayland en el guest; `devc_serpci` en QNX expone seriales PCI
-  (`/dev/ser3`…) — posible consola serie de host (pendiente de explorar físicamente).
+- Display: Weston/Wayland en el guest; cámara (`cam`, backup) con errores de buffer.
+- Puertos USB frontales: módulos `[USB1]`/`[USB2]` + `DU_Cort_USB_CheckStatus` en el
+  módulo DU (chequeo USB del "Cort" = puente de diagnóstico).
+- **Implicación para el dump**: la eMMC la controla QNX → un shell del host QNX
+  (consola serie o vulnerabilidad de arranque) permitiría `dd` bruto de la eMMC;
+  alternativa hardware: lectura directa del chip eMMC con programador. Los TRC_KEY/PWR
+  son trazas binarias propias (sin cabecera textual aparente).
 
 ### Daemon de actualización (verificado: app `RPRO8ARPC`, código `mvup_*`)
 - Servicio **«Soft_Vup»** con tareas `mvup_if.c::Mvup_regist_verup_tsk`,
