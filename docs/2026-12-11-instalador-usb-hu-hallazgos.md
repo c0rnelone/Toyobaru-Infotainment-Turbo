@@ -169,3 +169,59 @@ Los logs contienen **VIN y datos del vehículo del propietario** (p. ej.
 `Mvup_get_model_info`). Regla del repo: NUNCA citar VIN/series en docs ni código;
 los dumps crudos viven fuera de git (`~/drec` en la Pi de Ian).
 
+---
+
+## Anexo 2026-12-12 (sesión coche 2): experimentos A/B y SOS con motor en marcha
+
+### Experimento A — gadget CDC-ACM (vía "RankTec-like"): NEGATIVO
+Gadget serie configfs (`functions/acm.gs0`, VID:PID `0403:6001` estilo FTDI-232R):
+la HU lo **enumera** (`new device is high-speed`, nueva dirección) pero **no hay
+tráfico** en `/dev/ttyGS0` (25 s de captura vacíos) y **no responde** a probes
+(`AT\r`, sync `0x55`). Conclusión: no existe daemon de diagnóstico serie genérico
+en el puerto USB frontal; la Key RankTec intercambiaría por MSC o con VID/PID y
+protocolo propios. Repetir el experimento con la key física si se adquiere.
+
+### Experimento B — instalador con HASHLIST de 2 entradas: TERCER GATE SUPERADO
+Payload `dummy_set2`: `HASHLIST.DAT` de **2 entradas** (solo `LOADING_VCP.KWI` y
+`LOADING_ADP.KWI` reales de un update público Subaru, CRC-32 BE correctos; **sin**
+la entrada TUN dummy de la sesión del 11). Resultado en la HU:
+**«Se ha detectado una actualización de software. Pulse OK para comenzar la
+actualización del software. No desconecte el dispositivo USB ni apague el motor.»**
+— sin número de versión visible. Comparativa con el 11-dic: el HASHLIST de 3
+entradas (con TUN dummy de CRC válido) daba «no se pudo cargar el software» ⇒
+**el bloqueador era el TUN dummy**; con manifiesto totalmente válido el stick se
+acepta como medio de actualización.
+- **No se pulsó OK**: los KWI son firmware de pantallas de carga de Subaru (cores
+  VCP/ADP); instalarlos en una HU GR86 arriesga brick irrecuperable (no hay
+  firmware GR86 de restauración). Riesgo asimétrico: el mejor caso solo da un
+  mensaje de error.
+- **Matiz sobre la detección**: hoy la HU detectó el stick **sin re-inserción
+  física** — entrar en la pantalla de actualizar con el stick ya conectado disparó
+  el escaneo (eventos READ en el monitor inotify). El "solo por evento de
+  inserción" del 11-dic era consecuencia del manifiesto inválido, no del timing.
+
+### SOS / DCM — export 2 con motor en marcha: lado HU sano, fallo interno del DCM
+Export `CP1CCU_DREC/20261211180152` (223 MB, 82 módulos) con motor al ralentí,
+botón "i" pulsado 5 s y llamada BT de 30 s. Hallazgos:
+- Configuración del vehículo: `DEST_PART_EUROPE_STC`, `GRADE_MIDDLE_STC` →
+  unidad configurada para **Europa** (aunque el part number `TG7CMM…` coincide con
+  la nomenclatura USA del TSB: hardware Denso compartido).
+- `mysbr_ChkVehicleParamMet: DCM enabled. function=0x1` → DCM habilitado.
+- `dcmmute_PortDetect: /sys/class/gpio/gpio448/value changed.(1)` → detección
+  hardware del DCM por GPIO448.
+- `DcmBridge_Init/Start`, `SeqDcmBrgApiIniCb result=0` → bridge operativo.
+- Llamada BT registrada: `MuteStatus 0→1→0`, `CallStatus(5)`, `TalkingTime`,
+  `ActiveCallID` → telefónica HU funcionando. **Ojo**: la llamada va por el BT de
+  la HU (METS/AMSC), **no** por el celular del DCM — no prueba la antena del DCM.
+- Hilos del servicio MySubaru: `TRTLM_MSBRDCM` (DCM) y `TRTLM_MSBREMG` (emergencia);
+  handlers `emrgncy_*` registrados.
+- **Conclusión**: todo lo que la HU ve del DCM está sano; el DTC de antena se
+  genera **dentro de la ECU del DCM** y no aparece en los logs de la HU ni con
+  motor en marcha. Vías restantes: consulta UDS al DCM por CAN (ESP32-S3; bus CAN1
+  = pins 30/31 del conector de 38 pines de la radio) o scan tool del dealer
+  (exigir el código DTC exacto antes de comprar pieza).
+- Topología de antenas GR86 (fuentes de comunidad + manual DCM Toyota): **dos
+  antenas de telemetría** — aletín (techo, junto a la luna trasera) y array dentro
+  del dash junto a la unidad GPS; el DCM va atornillado al chasis de la radio.
+
+
