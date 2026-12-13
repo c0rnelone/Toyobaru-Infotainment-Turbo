@@ -278,7 +278,7 @@ El dummy de prueba murió exactamente en el gate (1)/(2) → `Rpanz_analyze_pack
   - El **assy** se matchea con **wildcard `*`** (confirmado en código: cmp carácter a carácter,
     `0x2a`=comodín, len 10). Assy de plataforma GR86 = **`468700490*`** (nº de pieza de plataforma
     `TG7CMM130`, **no** serie de la unidad; vive en `TY_PARAM_INDATA_STC` en **BCD**:
-    `46 87 00 49 04` → "4687004904").
+    `46 87 00 49 04` → "468700490*").
   - El **valor de la columna MSOC = subcarpeta de model-id**: p.ej. `468700421*,FM1WMM,…` →
     `MSOC/FM1WMM/ALLUPD-NAVI.pkg` (coincide con el layout del zip).
 - **Dominios GR86** (DLT 11-dic): `NAVI`, `CLARION` (audio), `AUDIO`/gracenote, `MSOC`.
