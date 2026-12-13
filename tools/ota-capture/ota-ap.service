@@ -1,0 +1,17 @@
+# Instala el AP como servicio permanente en la Pi de captura.
+# Uso (en la Pi, dentro de tools/ota-capture):
+#   sudo cp ota-ap.service /etc/systemd/system/ && sudo systemctl enable --now ota-ap
+# Ajusta WorkingDirectory/ExecStart si la carpeta no está en ~/ota-capture.
+[Unit]
+Description=AP aislado para captura OTA GR86
+After=network.target
+
+[Service]
+Type=forking
+WorkingDirectory=~/ota-capture
+ExecStart=~/ota-capture/setup-ap.sh wlan0 none
+ExecStop=~/ota-capture/stop-ap.sh wlan0 none
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
