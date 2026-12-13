@@ -13,6 +13,10 @@ Collaborative project to study and modify the firmware of the Toyota GR86 / Suba
 | `patches/` | Modifications over the original firmware |
 | `dumps/`   | Firmware dumps. **Not uploaded to git** (they are large and copyrighted); shared separately |
 
+## Sources
+
+All information comes from public sources or the reference unit itself — see [SOURCES.md](SOURCES.md).
+
 ## How to collaborate
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md). Summary:
