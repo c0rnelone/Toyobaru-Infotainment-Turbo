@@ -105,17 +105,13 @@ from a donor unit on a bench, **without desoldering the chip**. GR86 raw materia
   may exist — look for it another time.
 
 ## 4. Recommendations
-1. **Donor route unchanged** (Weber US: CC660 receiver ~$115 / CC650+screen ~$350; or
-   BRZ unit) **+ concrete bench plan**: open → look for UART (method A first: devc-serpci
-   test points) → fallback eMMC test points (method B, micro-soldering decision).
+1. **Donor route**: acquire a used GR86/BRZ unit **+ concrete bench plan**: open → look for UART
+   (method A first: devc-serpci test points) → fallback eMMC test points (method B, micro-soldering decision).
 2. **Prior teardown research**: look for GR86/BRZ HU teardown photos to
    pre-identify UART test points and eMMC location (BGA-153?) before the
    donor arrives.
 3. **Community BRZ zip** if it appears → structural comparison (closest relative).
-4. **Community post (paused)**: there are active sharing communities (subaruoutback.org
-   and parallels); a GR86/BRZ notice on ft86club/gr86forums or parallel threads could bear
-   fruit — user's decision.
-5. **Adapt sparktour's QEMU/KVM lab** for offline rehearsal of custom packages.
+4. **Adapt sparktour's QEMU/KVM lab** for offline rehearsal of custom packages.
 
 ---
 

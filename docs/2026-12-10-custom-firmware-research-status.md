@@ -59,7 +59,7 @@ Verified on December 10, 2026 by the team.
 
 ### Phase 1 — Rosetta Stone: the official package
 
-Get the official zip (T3 portal via dealer or forums like ft86club) and analyze it:
+Get the official zip (T3 portal via dealer or community mirrors) and analyze it:
 format of the 3 files, signature, encryption and filesystem magic (binwalk). Diffs between
 successive versions reveal what changes and what can be touched.
 
@@ -72,7 +72,7 @@ method RankTec used.
 
 ### Phase 3 — Hardware with a sacrificial unit
 
-Buy a used unit (~€100–300). Open it and identify the SoC (Renesas R-Car?), eMMC,
+Acquire a used unit. Open it and identify the SoC (Renesas R-Car?), eMMC,
 UART pads (TTL 3.3 V → U-Boot console?) and JTAG. eMMC dump → Ghidra / binwalk.
 
 Dump routes (from least to most invasive), none verified on this unit:
@@ -121,4 +121,3 @@ Pending confirmation: whether `TG7CMM130-680` is the base version that the offic
 1. Prepare the dealer mode checklist + OTA sniffing (Phase 0, zero risk, can be done
    already in the car).
 2. Keep looking for the official zip or a mirror (Phase 1 is the bottleneck).
-3. Watch for public reviews of RankTec as external validation of the USB vector.

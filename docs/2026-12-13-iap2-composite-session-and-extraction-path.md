@@ -88,12 +88,11 @@ Linux is a **guest** via i915-GVT. This matters for the UART (§5) and explains 
 - Dump of the LRFS (`/dev/vdb`, 2.7 GB) over USB mounted rw or over the network — never over serial (~68 h at
   115200). A/B slots: dump the active partition.
 
-### Plan A — buy the RankTec key and dump it (direction decision)
+### Plan A — USB MITM of a composite key (extraction route)
 
-Its MSC contains the already-prepared base package (rebased LRFS). Dumping the key (consumer USB, no
-risk) + sniffing with the Pi in gadget mode what it feeds the HU (**USB MITM**) = base binary + real
-mechanism end-to-end, **without opening the radio**. Condition: wait for reviews and confirm it covers
-`TG7CMM130-680`. It is route #3 of the granular-apps report («RankTec Key … DEFINITIVE»).
+A composite key presents the car an iPod/iAP2 session (activation) and a rebased MSC that the
+updater detects. Dumping its MSC + sniffing with the Pi in gadget mode what it feeds the HU
+(**USB MITM**) = base binary + real mechanism end-to-end, **without opening the radio**.
 
 ## 6. Denso OSS sources (GPL) — what the portal contributed
 

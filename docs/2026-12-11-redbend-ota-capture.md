@@ -28,7 +28,7 @@ Photos and pcap are NOT uploaded to git (they carry MAC and unit identifiers).
   «error en la descarga» (download error) message was the
   generic network/TLS failure against our sink, NOT evidence of a pending update.
   The OTA channel is alive at the protocol level in the EU; the backend answers «nothing for you».
-- Forum context (gr-zoo, not verified by us): **EU/UK users receive
+- Community reports (unverified by us): **EU/UK users receive
   "no update available"** — the RedBend backend answers 404 to their checks,
   while in the USA the units did receive the OTAs. The service could be
   dead or only active for North America.
@@ -48,8 +48,7 @@ Photos and pcap are NOT uploaded to git (they carry MAC and unit identifiers).
 
 ## Test with a US IP (12-11-2026, second session)
 
-Setup: NordVPN OpenVPN on the Pi (server `us14278`, exit `186.247.175.206`, AS147049
-PacketHub — hosted in Brazil, egress USA), AP `toyota-ota` with Internet and NAT towards the
+Setup: OpenVPN tunnel with US egress, AP `toyota-ota` with Internet and NAT towards the
 `tun0` tunnel, real DNS. Capture `ota-usa-084617-wlan0.pcap` (on the Pi; not in git).
 
 - **First time the radio completes a TLS exchange against the real backend**: full
@@ -68,21 +67,8 @@ PacketHub — hosted in Brazil, egress USA), AP `toyota-ota` with Internet and N
 - Consequence: the hypothesis «US IP reactivates the OTA» is **neither confirmed nor
   refuted** — the US IP changes the response, but the backend shows signs of being
   half dead. Next steps: repeat the test (see if it is stable), try with
-  a Nord server physically hosted in the USA (fewer hops), and keep with the
+  a US-hosted server (fewer hops), and keep with the
   T3 route for the zip.
-
-## Note on Nord credentials (for future geo-tests)
-
-- The username/password pair returned by `api.nordvpn.com/v1/users/services/credentials`
-  was **rejected** by server `us10446` (`AUTH_FAILED, Authentication Rejected`)
-  but **accepted** by `us14278` — Nord's legacy backend validates unevenly
-  depending on the server. On AUTH_FAILED, try another server before touching
-  credentials.
-- The `.ovpn` from the dashboard («Manual setup instructions», `_2.6` variant) works as-is
-  with those credentials on OpenVPN 2.6 from Debian Trixie.
-- Nord «usNNNN» servers can be hosted in any country (PacketHub
-  Brazil in this case); filter by `locations[].country.code == "US"` if you want
-  real low latency.
 
 ## Pending to test (next capture session)
 
