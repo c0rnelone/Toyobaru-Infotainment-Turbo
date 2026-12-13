@@ -179,7 +179,7 @@ boot y flash.
   de diagnóstico: set_diag_code(2,0) para resultado 3/6; (3,0) para 4; (5,0) para 9.
 - **`/data/swupdate/ver_check/DCMBRIDGE_FOTA_CAMPAIGN_INFO.DAT`** — info de campaña FOTA del
   **DCM bridge (SOS/eCall)** en el flujo ver_check → relevante para el proyecto SOS (pendiente
-  Ian: diagnóstico módulo SOS/DTC antena).
+  diagnóstico módulo SOS/DTC antena).
 - Flujo remote/OTA (`make_verchk_result_file_remote`): plantilla 1 paquete × 3 softwares;
   nombres embebidos "NAVIHVOS" + 2 tags (decod LE "NAVLIDIF"/"NAVIQDIF" + bytes 0x46 adyacentes
   — hipótesis: DIF = nombres OTA **differential** para NAVILRFS/NAVIQRFS; verificar); versiones

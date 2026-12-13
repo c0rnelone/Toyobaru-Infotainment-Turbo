@@ -402,7 +402,7 @@ de la HU GR86 11-12 dic; paquete público CP1.5 disecado):
   `/tmp/svup_dis.txt` (disassembly) + salidas Ghidra `/tmp/ghidra_decomp*.txt`.
 - **IFS de arranque del host** (scratch): `hvwork/ifs2/` (282 ficheros extraídos de
   `hvImage_abl_emmc.img`: scripts de setup, `public-key.pem`, configs).
-- **Corpus DLT de la HU real** (en la ota-pi, fuera del repo — llevan VIN): `~/drec*`.
+- **Corpus DLT de la HU real** (fuera del repo — llevan VIN): `~/drec*`.
 - **Herramientas:** Ghidra 11.3.2 + Jython (`ghidra113_dir/`), radare2 (`r2`, con `scr.color=0`),
   `dumpifs` (askac/dumpifs, C, deps `liblzo2-dev`+`libucl-dev`), `objdump`/`readelf`.
 

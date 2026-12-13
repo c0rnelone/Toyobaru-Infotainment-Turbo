@@ -111,7 +111,7 @@ activarla vía dealer mode o TechStream.
 
 | Unidad | Región | Versión de software HU | Cómo se leyó | Fecha |
 |--------|--------|------------------------|--------------|-------|
-| GR86 (diario de Ian) | Europa | `TG7CMM130-680` | Menú «Información del sistema» de la HU | 10-dic-2026 |
+| GR86 (unidad de referencia) | Europa | `TG7CMM130-680` | Menú «Información del sistema» de la HU | 10-dic-2026 |
 
 Pendiente de confirmar: si `TG7CMM130-680` es la versión base a la que apunta el update
 oficial `..._HU_A_14` (es decir, si esta unidad tiene la v14 pendiente o ya la tiene).
