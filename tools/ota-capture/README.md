@@ -1,9 +1,9 @@
 # tools/ota-capture
 
-Scripts para la captura OTA de la Fase 0. Guía y expectativas en
-`docs/2026-12-10-checklist-fase-0-dealer-y-ota.md`.
+Scripts for the Phase 0 OTA capture. Guide and expectations in
+`docs/2026-12-10-phase-0-dealer-checklist-and-ota.md`.
 
-Orden: `sudo ./setup-ap.sh wlan1 enp3s0` → conectar la HU → `sudo ./capture.sh wlan1`
-→ buscar actualización en la HU → `./analyze.sh capturas/...pcap` → `sudo ./stop-ap.sh wlan1 enp3s0`.
+Order: `sudo ./setup-ap.sh wlan1 enp3s0` → connect the HU → `sudo ./capture.sh wlan1`
+→ look for an update on the HU → `./analyze.sh capturas/...pcap` → `sudo ./stop-ap.sh wlan1 enp3s0`.
 
-Los pcap no se suben a git (`.gitignore`).
+The pcap files are not uploaded to git (`.gitignore`).

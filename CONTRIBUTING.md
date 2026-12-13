@@ -1,28 +1,28 @@
-# Normas para colaborar
+# Guidelines for collaborating
 
-Somos pocos y nos fiamos entre nosotros, así que GitHub no bloquea nada: estas normas funcionan porque todos las respetamos.
+We are few and we trust each other, so GitHub blocks nothing: these rules work because everyone respects them.
 
-## 1. Nunca se sube directamente a `main`
-`main` tiene que funcionar siempre. Todo cambio entra mediante un Pull Request (PR).
+## 1. Never push directly to `main`
+`main` must always work. Every change comes in through a Pull Request (PR).
 
-## 2. Flujo de trabajo
-1. Actualiza `main`: `git switch main && git pull`
-2. Crea una rama con tu nombre y el tema: `git switch -c tu-usuario/tema`
-   (por ejemplo `akinagr86/volcado-uart`).
-3. Haz commits pequeños con mensajes claros.
-4. Sube la rama (`git push -u origin tu-usuario/tema`) y abre un PR.
-5. **Otra persona** revisa y aprueba el PR. Nadie fusiona su propio PR sin la aprobación de otro.
-6. Lo fusiona quien abrió el PR, con **Squash and merge**, la única opción activada. La rama se borra sola.
+## 2. Workflow
+1. Update `main`: `git switch main && git pull`
+2. Create a branch with your name and the topic: `git switch -c your-user/topic`
+   (for example `akinagr86/uart-dump`).
+3. Make small commits with clear messages.
+4. Push the branch (`git push -u origin your-user/topic`) and open a PR.
+5. **Another person** reviews and approves the PR. Nobody merges their own PR without someone else's approval.
+6. Whoever opened the PR merges it, with **Squash and merge**, the only option enabled. The branch is deleted automatically.
 
-## 3. Prohibido
-- `git push --force` a `main`.
-- Reescribir el historial de ramas que usan otros.
-- Subir volcados del firmware o binarios (`.bin`, `.img`, `.zip`…). Pesan mucho y tienen copyright, así que se comparten fuera de git. `.gitignore` ya los excluye.
-- Subir claves, contraseñas o datos personales (VIN, números de serie de tu radio).
+## 3. Forbidden
+- `git push --force` to `main`.
+- Rewriting the history of branches used by others.
+- Uploading firmware dumps or binaries (`.bin`, `.img`, `.zip`…). They are large and copyrighted, so they are shared outside of git. `.gitignore` already excludes them.
+- Uploading keys, passwords or personal data (VIN, serial numbers of your radio).
 
-## 4. Documentación
-- Antes de proponer un parche, apunta en `docs/` el modelo, la versión del firmware y la región de tu radio.
-- Si pruebas algo en el coche, indica en el PR qué probaste y qué pasó, también si salió mal.
+## 4. Documentation
+- Before proposing a patch, note in `docs/` the model, firmware version and region of your radio.
+- If you test something in the car, state in the PR what you tested and what happened, including if it went wrong.
 
-## 5. Seguridad
-Antes de flashear nada, guarda un volcado completo del original. No flashees un parche que nadie más haya revisado.
+## 5. Safety
+Before flashing anything, keep a full dump of the original. Do not flash a patch that nobody else has reviewed.
