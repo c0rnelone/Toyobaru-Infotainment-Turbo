@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Decodifica un .atf (Adobe Texture Format) del HMI GR86 y extrae el atlas a PNG.
-Header empírico: ATF\\0 | ver u16 | ff 03 | len u32BE | fmt u8 | log2W | log2H | mips | data...
-fmt=5 -> DXT5/BC3 (como en Design_Home.atf). Decodifica BC3->RGBA con Pillow si hay texture2ddecoder."""
+"""Decode a GR86 HMI .atf (Adobe Texture Format) file and extract the atlas to PNG.
+Empirical header: ATF\\0 | ver u16 | ff 03 | len u32BE | fmt u8 | log2W | log2H | mips | data...
+fmt=5 -> DXT5/BC3 (as in Design_Home.atf). Decodes BC3->RGBA with Pillow when texture2ddecoder is available."""
 import struct, sys, zlib
 
 def parse_atf(path):

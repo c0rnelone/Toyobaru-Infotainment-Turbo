@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Extrae símbolos dinámicos (exports/imports) de binarios+libs GR86 v11 (basefs+early).
-Salida: symbols_map.json + symbols_digest.txt en ~/fw-intake/"""
+"""Extract dynamic symbols (exports/imports) from GR86 v11 binaries+libs (basefs+early).
+Output: symbols_map.json + symbols_digest.txt in ~/fw-intake/"""
 import re, json, subprocess, os
 
 WORK = os.path.expanduser('~/fw-intake')
@@ -33,10 +33,10 @@ def dynsyms(path):
                 imports.append({'name': parts[-1], 'size': 0})
             continue
         parts = line.split()
-        # export: vaddr(16hex) flags tipo ndx [size] [version] name
+        # export: vaddr(16hex) flags type ndx [size] [version] name
         if len(parts) >= 5 and re.match(r'^[0-9a-f]{16}$', parts[0]):
             if '*ABS*' in line or re.match(r'^[0-9a-f]{16}$', parts[-1]):
-                continue  # línea local sin nombre
+                continue  # local line without a name
             name = parts[-1]
             size = 0
             for tok in parts[1:]:
