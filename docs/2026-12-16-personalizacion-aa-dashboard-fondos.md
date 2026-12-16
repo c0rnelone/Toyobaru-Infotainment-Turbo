@@ -54,6 +54,11 @@ El clúster (pantalla de instrumentos tras el volante) lo dibuja **`MIDDraw`** c
 - **(b) Vía mod:** parchear los recursos/código de `MIDDraw` (iconos, fuentes, texturas GLES) — modificación de firmware, sin API.
 - No existe la opción "dibuja esta imagen/bitmap libre en el clúster" como servicio.
 
+**Profundización (qué se controla exactamente) [V]:**
+- **`MIDDraw` es un renderer GLES autocontenido:** no encontré rutas de recursos de imagen externas (`.png`/`.bmp`/directorios de iconos) — los iconos/gauges (`volume_icon`, `eco_gauge_area`, `eyesight_draw*`, `speed_limit_icon`…) son **gráficos incorporados en el binario** (identificadores de rutinas de dibujo GLES + texturas). Sus "rutas" son solo IPC/sincronización: `/dev/MeterCom` (camino de datos al meter), `/dev/shmem/platform/firstMeterDrawing`, `/dev/shmem/platform/meterready`, `/semMeterDraw`. → Cambiar los gráficos del clúster = **parchear MIDDraw** (difícil), no sustituir ficheros de recurso.
+- **Superficie de control = estructuras de display de `MeterAppSvc`:** `ECO_GAUGE_AREA_DISP_INFO` (+`_FUNC`), `CSTM_UNIT` (unidades), `MET_BOOST_DISP_STATE_INFO`, `ISS_OFF_SW`, `SetMetLayoutState`/`DispMetLayoutState` (layout), `StatusAreaDisplayInformation`, `SetTBTInterruptDisplayChangeInformation` (turn-by-turn), `DispMetMapDispState`/`MapFpsState` (mapa), `SetVdcSWInfo`/`SetXModeSWInfo`/`SetIssSWInfo` (switches), `MeterEcuVersion`. Se envían vía `libdispmet` (`DISPLIB_Met_Send`) / `libdispcan` → `/dev/MeterCom` / `devc-metermid`.
+- **Conclusión:** para "pintar" en el clúster lo realista es **alimentar estas estructuras** (estados de icono, gauges, layout, unidades, TBT) — es lo que hace la HU. Contenido gráfico propio = mod de MIDDraw.
+
 ---
 
 ## 3. Fondos de pantalla de la radio — vistas HMI (.swf/.xml) + AnimationManager; sin API de "pon fondo X" [V]
