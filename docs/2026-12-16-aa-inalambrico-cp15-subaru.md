@@ -1,0 +1,79 @@
+# Android Auto inalámbrico en la HU GR86 — el stack existe en el paquete Subaru CP1.5
+
+**Fecha:** 2026-12-16 · **Unidad:** GR86 2023, HU Denso CP1, `TG7CMM130-680`, EU.
+**Pregunta (c0rnel):** *"el AA inalámbrico pasa por meter el paquete de subaru que tenemos del outback, creo"* — ¿puede la HU GR86 hacer Android Auto inalámbrico usando el paquete Subaru (Outback/CP1.5)?
+**Fuentes:** rootfs Linux GR86 v14 (`/mnt/g86v14`), rootfs Linux F41/Subaru Fx1CMM (`/mnt/v14`), rootfs Linux **CP1.5** (`~/cp15-corpus/Linux_rfs.img`, montado temporalmente), QNX CP1.5 (`~/cp15-corpus/ifs-basefs`), paquetes `cp15_FM1WxM073-980.zip` (FM1W) e `intake.zip` (Fx1CMM16x). Sin flashear nada; todo offline.
+**Convención:** **[V]** verificado en símbolos/strings · **[I]** inferencia · **[GAP]** sin evidencia.
+
+## Veredicto rápido
+
+**La hipótesis es sustancialmente correcta [V]:** el paquete **Subaru CP1.5 (plataforma FM1W)** sí contiene el **stack de Android Auto inalámbrico** que le falta a la GR86. La GR86 (y el F41/Subaru Fx1CMM) solo traen AA **por cable (USB/AOAP)**; el CP1.5 añade el **transporte TCP (WiFi)** + servicio WiFi + detección de features.
+
+**Matiz importante [I]:** "meter el paquete" (flashear el firmware CP1.5/Outback entero en la HU GR86) **no es un drop-in seguro**: los códigos de plataforma QNX difieren (GR86 `TG7CMM`/`D8CP1M` vs CP1.5 `FM1W`/`CP15`) y son builds distintos. Lo realista es **portar los componentes de AA inalámbrico del CP1.5 a la GR86**, porque el **hardware subyacente es la misma familia** (ver §3).
+
+---
+
+## 1. Lo que tiene el CP1.5 (Subaru) y no tiene la GR86 [V]
+
+Comparativa de las libs de Android Auto (lado Linux, `/usr/lib64/`):
+
+| Componente | GR86 v14 | Subaru F41 (Fx1CMM) | **Subaru CP1.5 (FM1W)** |
+|---|---|---|---|
+| `libaoap.so` (AOAP/AOA USB) | ✔ | ✔ (md5 idéntico a GR86) | ✔ |
+| `libaauto-aoap-transport.so` (transporte USB) | ✔ | ✔ (idéntico) | ✔ |
+| **`libaauto-tcp-transport.so`** (transporte **TCP/WiFi**) | ✘ | ✘ | **✔** |
+| **`libTelWifiServicesvcontainer.so`** (servicio WiFi) | ✘ | ✘ | **✔** |
+| **`libfeature-discovery.so`** (detección de features) | ✘ | ✘ | **✔** |
+| `libaauto-btrfcomm-msghandler.so`, `libaauto-audio-codec.so`, `libaauto-uspi-video.so` | ✘ | ✘ | ✔ |
+| QNX: `WifiReconnectingStatusProperty` (servicio AA) | ✘ | ✘ | **✔** |
+
+### 1.1 `libaauto-tcp-transport.so` — el transporte AA por TCP [V]
+Símbolos: `adit::aauto::TcpTransport` con `read(char*, unsigned long)`, `write(char const*, unsigned long)`, `abortReads()`, `validateTransfer(int, int, bool)`, constructor `TcpTransport(int fd, std::shared_ptr<GalReceiver>)`. Strings: `TcpTransport::%s() write nothing to socket %d`, `read nothing from socket %d`, `Timeout ... during write/read`, `Error ... during write`. Classes `GalReceiver`, `GalReaderThread`, `GalWriterThread`, `GalReceiverTransportStatus` (**"Gal"** = codename del receptor AA). DLT context `aauto_transport`.
+→ Es un **transporte de AA sobre socket TCP** (fd + read/write): el canal que lleva los datos de AA cuando se conecta **por WiFi** en vez de por USB. namespace `adit::aauto` = la plataforma ADIT.
+
+### 1.2 `libTelWifiServicesvcontainer.so` — el servicio WiFi [V]
+`TelWifiService` / `TelWifiServiceService` con operaciones: `AutoConnectToPreferredWiFiAP_SetOps` (auto-conexión a un WiFi AP preferido), `GetapConnectedDeviceStatus`/`SetapConnectedDeviceStatus` (estado de dispositivos conectados al **AP de la HU**), `GetcnctApStatus`/`SetcnctApStatus` (estado de conexión al AP), `WifiApChannelReqOps` (canal del AP), tipo `WifiAPType_t`.
+→ La HU puede actuar como **punto de acceso WiFi** (el teléfono se asocia a la HU) y/o **cliente** (auto-conectar a un AP preferido, p. ej. el hotspot del teléfono). Es la capa de conexión WiFi sobre la que corre el transporte TCP de AA.
+
+### 1.3 QNX: `WifiReconnectingStatusProperty` en el servicio Android Auto [V]
+El `libAndroidAutoServicesvcontainer.so` del CP1.5 (QNX) expone, además de `EnableAOAP`/`DisableAOAP`/`PermittedAOAPDevice`/`NotifyAndroidAutoDeviceConnection` (como la GR86), una **`WifiReconnectingStatusProperty`** (lado `_s` y `_u`) + `ConnectionState`. → El servicio AA de QNX tiene estado de **reconexión WiFi** — confirmación lado QNX de que el AA inalámbrico es una función de primera clase en CP1.5.
+
+### 1.4 `libfeature-discovery.so` — detección de soporte [V]
+`adit::uspi::FeatureDiscovery` / `FeatureDiscoveryImpl` (`start()`, `IFeatureDiscoveryCb`, `mUseCount`). **USPI** = Unified Smartphone Projection Interface. → Mecanismo para **descubrir qué proyecciones (AA/CarPlay, cable/inalámbrico) soporta** la unidad/vehículo; probablemente lo que activa o no el modo inalámbrico según configuración.
+
+## 2. Lo que la GR86 tiene (solo cable) [V]
+
+La GR86 (v11 la unidad del usuario; v14 la última) y el Subaru F41 traen el stack AA **solo USB**: `libaoap.so` (AOA sobre libusb: `Claiming USB interface`, `No USB endpoints found`, `AOAP protocol version`), `libaoap-usb-discoverer.so` (`SPI USB Discoverer`), `libaauto-aoap-transport.so` (`Switch to accessory mode`). **No existe** `libaauto-tcp-transport.so` ni `libTelWifiServicesvcontainer.so` ni `WifiReconnectingStatus`. Búsqueda de `wireless`/`wifi`/`wfd`/`miracast`/`p2p`/`tcp` en el stack AA de GR86/F41 = 0 transporte inalámbrico. La HU **sí tiene hardware WiFi** (`libwpa_client.so`, `libWifiHotspotServicesvcontainer.so`, `libConnectionServicesvcontainer.so`) pero **no cableado a Android Auto**.
+
+## 3. Hardware: misma familia Denso CP1 / plataforma ADIT [V]
+
+La razón por la que portar es realista: **GR86 y CP1.5 comparten plataforma base.**
+
+- **Linux (ambos):** `ID="mel-automotive-adit"`, `NAME="ADIT embedded Linux Platform - Genivi6 - MGC drop COS2"`, kernel `4.9.52-i915-gvt_qnx-*` (Intel **i915**/Apollo Lake, x86), QNX-integration `inte-qnx_g27.5-G3-MC0`. Difiere solo el hotfix: GR86 `'1606'` vs CP1.5 `'2403'`.
+- **QNX:** GR86 = familia **CP1** (`D8CP1M`, `TG7CMM`/`T47CMM`); CP1.5 = **CP1.5** (`CP15_SL_mid_qnx_*_build`, `FM1W`, paquete `FM1WMX073-905`, `Copyright (C) DENSO CORPORATION`). Misma casa (Denso), misma familia CP1, generación siguiente (CP1.5).
+- **namespace AA** `adit::aauto` / `adit::uspi` coincide con la plataforma ADIT de ambas.
+
+→ Mismo SoC x86 Intel, mismo stack Linux (ADIT Genivi6), misma familia QNX Denso CP1. El WiFi de la HU existe en ambas (chip concreto [GAP]: no encontré directorio de driver WiFi suelto; pudo ser built-in del kernel o estar en otro sitio — **verificar**).
+
+## 4. Evaluación: ¿"meter el paquete del Outback"? [I]
+
+- **(a) Portar los componentes de AA inalámbrico del CP1.5 a la GR86 — vía realista.** Añadir al firmware GR86: `libaauto-tcp-transport.so`, `libTelWifiServicesvcontainer.so`, `libfeature-discovery.so` (+ dependencias `libaauto-btrfcomm-msghandler`, `libaauto-audio-codec`, `libaauto-uspi-video`), el cambio del servicio AA QNX (`WifiReconnectingStatus`), y la configuración WiFi AP. Es un **mod de firmware** (sustituir/añadir libs + reconfigurar), factible porque el hardware es la misma familia ADIT/CP1. Riesgo: dependencias de versión (las libs del CP1.5 son de otro build; podrían requerir otras libs del CP1.5 para arrancar).
+- **(b) Flashear el firmware CP1.5/Outback entero en la HU GR86 — arriesgado.** Los códigos de plataforma QNX difieren (`TG7CMM` vs `FM1W`) y la config de vehículo (CAN, clúster, features, región) es distinta. Podría arrancar si la board ADIT es idéntica, pero hay alto riesgo de dejar la HU inutilizable (pantalla, CAN del GR86, cluster). **No recomendado sin verified hardware identity.**
+- **(c) Desarrollar el stack desde cero — descartado.** No hace falta: el CP1.5 ya lo trae.
+
+## 5. Huecos y siguientes pasos [GAP]
+
+1. **¿El CP1.5 (FM1W) es exactamente el Outback?** El `REPRO_MNG.csv` no lista nombre de modelo (solo MSOC `FM1WHM/FM1WMM/FM1WBM/FM7WHM`, part numbers `468700420-446`, grades Base/Mid/High). Hay que confirmar qué modelo lleva este paquete (Outback / Legacy / Ascent). El usuario lo asocia al Outback.
+2. **Chip WiFi de la GR86 vs CP1.5:** ¿mismo chip/driver WiFi? (no hallé el directorio de driver; verificar `lsmod`/kernel config/dtsi). Condante para que el AP/TCP funcione en la GR86.
+3. **Flujo de emparejamiento AA inalámbrico:** cómo se descubre y asocia el teléfono (HU como AP vs cliente; rol de `FeatureDiscovery`; pairing AOAP-wireless). RE de `libTelWifiServicesvcontainer` + `libfeature-discovery` + el connection manager del CP1.5.
+4. **Dependencias de las libs TCP/WiFi del CP1.5:** qué otras libs del CP1.5 necesita `libaauto-tcp-transport.so`/`libTelWifiServicesvcontainer.so` para cargar en la GR86 (`ldd`/NEEDED). Determina si el port es aislado o arrastra medio CP1.5.
+5. **Identity de hardware QNX:** ¿la board QNX de la GR86 (TG7CMM/D8CP1M) es la misma que la del CP1.5 (FM1W)? Mirar device tree / particiones / SoC. Condiciona la vía (b).
+6. **Prueba en banco:** montar el CP1.5 (o portar las libs) y verificar si la AA inalámbrico arranca + empareja. **Con dump original de respaldo (CONTRIBUTING §5).**
+
+## 6. Archivos/paquetes implicados
+
+- `~/fw-intake/cp15_FM1WxM073-980.zip` — paquete **CP1.5/FM1W** (Subaru): `MSOC/FM1WBM|FM1WHM|FM1WMM/ALLUPD-NAVI.pkg` + `CID/F61GBC|F61GHC`. **Contiene el stack de AA inalámbrico.**
+- `~/fw-intake/intake.zip` — paquete **Subaru Fx1CMM16x** (Version14 RC2404): `MSOC/F41CMM|FG1CMM|FJ1CMM` (+ variantes T = Toyota). AA **solo USB** (igual que GR86).
+- `~/fw-intake/gr86_rb_update_*_GR86_HU_A_11..14.zip` — paquetes GR86 (AA solo USB en v11–v14).
+- `~/cp15-corpus/Linux_rfs.img` — rootfs Linux CP1.5 (con `libaauto-tcp-transport.so`, `libTelWifiServicesvcontainer.so`, `libfeature-discovery.so`).
+- `~/cp15-corpus/ifs-basefs/usr/lib/libAndroidAutoServicesvcontainer.so` — QNX CP1.5 (con `WifiReconnectingStatusProperty`).

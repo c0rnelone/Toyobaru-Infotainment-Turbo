@@ -9,9 +9,11 @@ Objetivo del análisis: poder **personalizar la radio** — (1) Android Auto ina
 
 ---
 
-## 1. Android Auto inalámbrico — **NO soportado en este firmware** [V]
+## 1. Android Auto inalámbrico — la GR86 no lo trae, **pero el paquete Subaru CP1.5 sí** [V]
 
-El stack de Android Auto de esta HU es **únicamente por cable (USB)**, vía **AOAP/AOA** (Android Open Accessory Protocol). No existe transporte inalámbrico.
+> **Actualización 2026-12-16:** investigación a posteriori — el stack de AA inalámbrico **existe en el paquete Subaru CP1.5 (FM1W)** (`libaauto-tcp-transport.so`, `libTelWifiServicesvcontainer.so`, `WifiReconnectingStatus`). Detalle completo y vía de habilitación en **`docs/2026-12-16-aa-inalambrico-cp15-subaru.md`**. El resumen de esta sección describe solo la GR86.
+
+El stack de Android Auto de esta HU (GR86) es **únicamente por cable (USB)**, vía **AOAP/AOA** (Android Open Accessory Protocol). No existe transporte inalámbrico **en el firmware de la GR86**.
 
 **Stack AA (lado Linux, `/usr/lib64/`):**
 - **`libaoap.so`** — protocolo AOAP/AOA sobre **libusb**: `Claiming USB interface failed`, `No USB endpoints found`, `AOAP protocol version is: %d.%d`, `device does not support AOAP`, `supports AOA Protocol version %d.%d`, `USB device has no serial`.
@@ -24,7 +26,7 @@ El stack de Android Auto de esta HU es **únicamente por cable (USB)**, vía **A
 
 **Por qué no es inalámbrico [V]:** búsqueda de `wireless`/`wifi`/`wfd`/`miracast`/`p2p`/`direct` en **todo** el stack AA = **0 hits**. Los aparentas `5G`/`tcp`/`socket` son artefactos (prefijos de longitud en nombres manglados tipo `_ZN25Gal...`, y red genérica de boost::asio). La HU **sí tiene WiFi** (`libwpa_client.so`, `libWifiHotspotServicesvcontainer.so`, `libConnectionServicesvcontainer.so`) pero **no está cableado a Android Auto**.
 
-**Qué haría falta para AA inalámbrico [GAP→negativo]:** un transporte WiFi (teléfono↔HU asociándose por WiFi) + el protocolo de AA inalámbrico (AOAP sobre TCP / WiFi-Direct). **Ninguno de los dos existe en este firmware.** Habilitarlo = desarrollar/portar un stack entero, no activar una función. La unidad de serie solo hace AA por USB.
+**Qué haría falta para AA inalámbrico:** un transporte WiFi (teléfono↔HU asociándose por WiFi) + el protocolo de AA inalámbrico. **Ya no hay que desarrollarlos desde cero:** el paquete Subaru CP1.5 los trae (`libaauto-tcp-transport.so` + `libTelWifiServicesvcontainer.so` + `WifiReconnectingStatus`). La vía realista es **portar esos componentes** a la GR86 (misma familia hardware ADIT/CP1) — ver `docs/2026-12-16-aa-inalambrico-cp15-subaru.md`.
 
 **Lo que sí existe (AA por cable):** conectar el teléfono por USB → el teléfono pasa a *accessory mode* → sesión AOAP → `androidauto_ps` renderiza. Funciones de servicio (`AndroidAutoService`, lado QNX y usuario Linux): `AaScreenModeOn/Off`, `State`, `DispStatus`, `AndroidAutoScreenStatus`, `MediaPlaybackMetadata/Status`, `NavigationStatus`, `NavigationNextTurnInformation`, `DistanceToGuidancePoint`, `GetNextGuidanceInfo`, `KeyInput`, `InvokeApplication`, `RequestCallDispOperation`, `RequestMediaDispOperation`, `RequestMediaPlayOperation`, `NotifyAndroidAutoDeviceConnection`, `NotifyDeviceSettingInfo`, `SetDeviceSetting`, `CancelDeviceSetting`, `DeleteDeviceSetting`, `SplitScreenOperationStatus`, `VRStatus`, `EnableAOAP`/`DisableAOAP`/`PermittedAOAPDevice` (emparejamiento).
 
@@ -77,7 +79,7 @@ El fondo/pantallas de la radio son las **vistas del HMI** (ficheros `.swf` + `.x
 
 | Objetivo | ¿Se puede? | Por qué / cómo |
 |---|---|---|
-| **AA inalámbrico** | **No** (sin desarrollar stack entero) [V] | La HU solo hace AA por USB (AOAP/AOA). No hay transporte WiFi/TCP ni protocolo AA-wireless en el firmware. El WiFi de la HU no está cableado a AA. |
+| **AA inalámbrico** | **La GR86 no; el Subaru CP1.5 sí** → portar [V] | La GR86 solo hace AA por USB (AOAP/AOA), sin transporte WiFi/TCP. Pero el paquete Subaru **CP1.5 (FM1W)** trae el stack inalámbrico (`libaauto-tcp-transport.so` + `libTelWifiServicesvcontainer.so` + `WifiReconnectingStatus`). Misma familia hardware (ADIT/CP1) → portar es la vía. Ver `2026-12-16-aa-inalambrico-cp15-subaru.md`. |
 | **Pintar en el clúster** | **Solo vía datos existentes o mod** [I] | `MIDDraw` (GLES) es un renderer fijo de iconos/gauges/layouts. Sin API de "dibuja esto". Vía limpia = alimentar `MeterAppSvc`/`libdispmet`; vía mod = parchear `MIDDraw`. |
 | **Fondos de pantalla** | **Solo mod de recursos** [I] | Los fondos son las vistas HMI (`.swf`/`.xml` en `hmi_contents`) + PNG de fondo (SDL/MySubaru). Sin API "set wallpaper". Personalizar = sustituir recursos. La UI HTML MySubaru/SmartAccess es la superficie más accesible. |
 
