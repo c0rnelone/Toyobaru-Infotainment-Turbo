@@ -84,12 +84,37 @@ Investigación a posteriori para hacer el port accionable:
 
 **Riesgos [I]:** (a) el receiver del CP1.5 puede requerir otras libs del CP1.5 (verificar `CarConnectedDevices`/protobuf contra `libaauto-common` GR86); (b) el cambio QNX (WifiReconnectingStatus) implica reconstruir/parchar el servicio AA QNX; (c) **no sé cómo se habilita el modo inalámbrico** (config/manifest/VIN que lee `FeatureDiscovery` para elegir wireless vs USB) — [GAP]; (d) es un mod de firmware → riesgo de brick (dump original de respaldo, CONTRIBUTING §5).
 
+## 4ter. Mecanismo concreto del AA inalámbrico (hostapd AP + telwifi + TCP) [V]
+
+Flujo inalámbrico completo, identificado:
+
+- **La HU como AP WiFi vía `hostapd`**, con configs dedicadas: `/etc/hostapd/aauto-hostapd.conf` (AA inalámbrico) + `/etc/hostapd/cplay-hostapd.conf` (**CarPlay** inalámbrico — el CP1.5 también trae wireless CarPlay).
+- **DHCP vía `dnsmasq`**: `/usr/etc/telwifi/dhcpd-telwifi.conf` (asigna IP a la red del AA).
+- **Componente `telwifi`** (IAS): `start_telwifi_service.sh` / `stop_telwifi_service.sh`, `libTelWifiServicesvcontainer.so` (svcontainer, mensajes json), manifest `component_manifests/telwifi.xml`, `platform/poweroff/telwifi.sh`. Helpers: `kns_wifi_setup.sh`/`kns_wifi_teardown.sh`, `proc_wifi`, `wpa_passphrase`.
+- **Teléfono → AP WiFi de la HU → AA por TCP** (`libaauto-tcp-transport.so`).
+- **FeatureDiscovery** (`adit::uspi`): usa **transporte USB** (libusb: `UsbTransport`, `libusb_get_device_list`, `connect`/`disconnect`, `DeviceInfo`) para **descubrir el teléfono/dispositivo conectado** → determina soporte de proyección. Event-driven (epoll + `IFeatureDiscoveryCb`).
+- HMI: `VIEW_MODE_WIFI_SETTING.swf` (pantalla de ajuste WiFi).
+
+**La GR86 ya tiene la infraestructura base [V]:**
+- **Mismo chip WiFi** (`mwifiex_pcie` Marvell PCIe) + **`hostapd`/`dnsmasq`/`wpa_supplicant`/`hostapd_cli` presentes** → capacidad AP existe.
+- Pero la GR86 los usa para un **WifiHotspot genérico** (`libWifiHotspotServicesvcontainer.so`, `ConnectedDevicesInfo_Query`), **no** para AA/CarPlay inalámbrico: **no tiene** `aauto-hostapd.conf`/`cplay-hostapd.conf`, ni componente `telwifi`, ni `libaauto-tcp-transport.so`.
+
+**Lista de port refinada (GR86 ← CP1.5):**
+1. Componente **telwifi**: `start/stop_telwifi_service.sh`, `libTelWifiServicesvcontainer.so`, `/usr/etc/telwifi/dhcpd-telwifi.conf`, `component_manifests/telwifi.xml`, `platform/poweroff/telwifi.sh`.
+2. Configs **hostapd**: `/etc/hostapd/aauto-hostapd.conf` (+ `cplay-hostapd.conf` para CarPlay inalámbrico).
+3. `libaauto-tcp-transport.so` (nuevo) + `libaauto-receiver.so` (actualizar: transporte TCP + `CarConnectedDevices`).
+4. `libfeature-discovery.so` + `libdevice-detector.so` (actualizar).
+5. Lado QNX: `WifiReconnectingStatusProperty` (servicio AA).
+6. *La GR86 ya trae:* hostapd/dnsmasq/wpa_supplicant, mismo chip WiFi, framework svcontainer, `libaauto-receiver`/`common` base.
+
+**Hueco de habilitado restante [GAP]:** cómo decide la HU arrancar el AP inalámbrico del AA (`aauto-hostapd`) vs el hotspot genérico — probablemente FeatureDiscovery detecta un teléfono con soporte wireless → lanza `telwifi`; o hay un ajuste/config. Falta RE del flujo de arranque (`start_telwifi_service.sh`, quién lo invoca, trigger FeatureDiscovery→telwifi).
+
 ## 5. Huecos y siguientes pasos [GAP]
 
 1. **¿El CP1.5 (FM1W) es exactamente el Outback?** El `REPRO_MNG.csv` no lista nombre de modelo (solo MSOC `FM1WHM/FM1WMM/FM1WBM/FM7WHM`, part numbers `468700420-446`, grades Base/Mid/High). Hay que confirmar qué modelo lleva este paquete (Outback / Legacy / Ascent). El usuario lo asocia al Outback.
-2. **Chip WiFi de la GR86 vs CP1.5:** ¿mismo chip/driver WiFi? (no hallé el directorio de driver; verificar `lsmod`/kernel config/dtsi). Condante para que el AP/TCP funcione en la GR86.
-3. **Flujo de emparejamiento AA inalámbrico:** cómo se descubre y asocia el teléfono (HU como AP vs cliente; rol de `FeatureDiscovery`; pairing AOAP-wireless). RE de `libTelWifiServicesvcontainer` + `libfeature-discovery` + el connection manager del CP1.5.
-4. **Dependencias de las libs TCP/WiFi del CP1.5:** qué otras libs del CP1.5 necesita `libaauto-tcp-transport.so`/`libTelWifiServicesvcontainer.so` para cargar en la GR86 (`ldd`/NEEDED). Determina si el port es aislado o arrastra medio CP1.5.
+2. ~~**Chip WiFi de la GR86 vs CP1.5**~~ **RESUELTO [V]:** idéntico — `mwifiex_pcie` (Marvell PCIe), mismo `wifi-setup.conf`, ambos con `cfg80211/mac80211` + `hostapd/dnsmasq/wpa_supplicant`. El AP/TCP tiene soporte físico en la GR86.
+3. **Trigger de habilitado del AP inalámbrico:** el mecanismo ya está identificado (§4ter: hostapd `aauto-hostapd.conf` + `telwifi` + dnsmasq + TCP). Queda RE de **quién/qué arranca `start_telwifi_service.sh`** y cómo se decide wireless vs hotspot genérico (¿FeatureDiscovery detecta teléfono wireless → lanza telwifi? ¿ajuste de usuario? ¿option coding?). RE de `start_telwifi_service.sh` + el connection manager + `libfeature-discovery`.
+4. ~~**Dependencias de las libs TCP/WiFi**~~ **CASI RESUELTO [V]:** `libaauto-tcp-transport.so` → solo `libaauto-receiver`+`libaauto-common` (la GR86 los tiene) + sistema; `libTelWifiServicesvcontainer.so` → solo libs de sistema. **Port aislado**, PERO el `libaauto-receiver` del CP1.5 (+216 KB, `CarConnectedDevices`) debe actualizarse → verificar ABI del receiver CP1.5 contra el stack AA de la GR86 (queda como riesgo, §4bis).
 5. **Identity de hardware QNX:** ¿la board QNX de la GR86 (TG7CMM/D8CP1M) es la misma que la del CP1.5 (FM1W)? Mirar device tree / particiones / SoC. Condiciona la vía (b).
 6. **Prueba en banco:** montar el CP1.5 (o portar las libs) y verificar si la AA inalámbrico arranca + empareja. **Con dump original de respaldo (CONTRIBUTING §5).**
 
