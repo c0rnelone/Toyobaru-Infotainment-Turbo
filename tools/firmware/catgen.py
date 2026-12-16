@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Genera el catálogo de funciones por componente a partir de symbols_map.json:
-- separa boilerplate C++ (std/boost/typeinfo/vtable) de funciones funcionales
-- extrae componentes de servicio (nativesc::X::YService::Z) y propiedades (XProperty)
-Salida: docs/mapa-funciones-hu-gr86.json (compacto) + fragmentos markdown."""
+"""Generate the per-component function catalog from symbols_map.json:
+- separates C++ boilerplate (std/boost/typeinfo/vtable) from functional functions
+- extracts service components (nativesc::X::YService::Z) and properties (XProperty)
+Output: docs/hu-functions-map.json (compact) + markdown fragments."""
 import json, re, os, collections
 
 WORK = os.path.expanduser('~/fw-intake')
@@ -23,7 +23,7 @@ def classify(exports):
             fn.append(e)
     return fn, nb
 
-# patrón nativesc::<Domain>::<Clase>Service::<Miembro> o <Dominio>ServiceUser::<Comp>
+# pattern nativesc::<Domain>::<Class>Service::<Member> or <Domain>ServiceUser::<Comp>
 RE_NS = re.compile(r'nativesc::([A-Za-z0-9_]+)::([A-Za-z0-9_]+?)(?:Service|ServiceUser|ServiceService)?::([A-Za-z0-9_~]+)')
 RE_PROP = re.compile(r'^([a-z0-9_]+)_(u|s)::([A-Za-z0-9_]+)Property::')
 RE_PLAIN = re.compile(r'^([A-Z][A-Za-z0-9_]{3,})\s*\(')
@@ -89,10 +89,10 @@ def main():
             cat[path] = {'path': path, 'fs': v['fs'], 'size': v['size'], 'kind': v.get('kind')}
             continue
         cat[path] = catalog_component(path, v)
-    out = f'{REPO}/docs/mapa-funciones-hu-gr86.json'
+    out = f'{REPO}/docs/hu-functions-map.json'
     json.dump(cat, open(out, 'w'), indent=1, ensure_ascii=False)
     print('JSON:', out, os.path.getsize(out), 'bytes')
-    # digest legible para redactar el mapa
+    # human-readable digest for writing the architecture map
     with open(f'{WORK}/cat_digest.txt', 'w') as f:
         for path, c in cat.items():
             if c.get('kind'):
