@@ -118,7 +118,33 @@ Flujo inalámbrico completo, identificado:
 5. **Identity de hardware QNX:** ¿la board QNX de la GR86 (TG7CMM/D8CP1M) es la misma que la del CP1.5 (FM1W)? Mirar device tree / particiones / SoC. Condiciona la vía (b).
 6. **Prueba en banco:** montar el CP1.5 (o portar las libs) y verificar si la AA inalámbrico arranca + empareja. **Con dump original de respaldo (CONTRIBUTING §5).**
 
-## 6. Archivos/paquetes implicados
+## 6. Implementación concreta del AA inalámbrico (CP1.5) [V]
+
+Desglose de cómo funciona de verdad, leído de scripts/configs/binarios:
+
+**AP WiFi (hostapd):**
+- `start_telwifi_service.sh`: crea `/data/telwifi` + `/tmp/telwifi` (owner `ivilinux`) y lanza **`/usr/bin/proc_wifi`**. `stop_telwifi_service.sh`: mata `proc_wifi`.
+- **`proc_wifi`** = el **daemon del servicio TelWifi** (svcontainer: enlaza `libTelWifiServicesvcontainer.so`, `sc::ServiceFacade::Start`, `dlt_register_app`). Implementa `TelWifiServiceService` con: `_WifiScanResultReq` (scan), `_WifiCnctApReq`/`_WifiCnctApWithPbcReq` (conectar a AP, **con WPS PBC** = Push Button Connect), `_WifiCnctApStatus`, `_WifiCnctInfo`, `WifiFactoryTest`, `WifiMode_t`/`_WifModeConfig`, `WifiAPType_t`, `_WifiApChannel_t`, `AutoConnect…`. → Modo AP (hostapd) + modo cliente (conectar a AP/teléfono) + test de fábrica + antenas.
+- **`/etc/hostapd/aauto-hostapd.conf`** (AP de Android Auto): `interface=wlan0`, `driver=nl80211`, **`ssid=AAUTO-WiFi`**, `hw_mode=g` (2.4GHz), `ieee80211n=1`, `channel=6`, `country_code=DE`, **`wpa_key_mgmt=WPA-PSK`, `wpa_passphrase=aauto1234`, `wpa=2`** (WPA2-PSK, contraseña `aauto1234`), `wpa_pairwise=TKIP`, `rsn_pairwise=CCMP`.
+- **`/etc/hostapd/cplay-hostapd.conf`** (AP de CarPlay): `ssid=CarPlay-WiFi`, mismo canal/modo, + **`vendor_elements=dd4b…`** que contiene el ASCII **"ADIT-CarPlay-Model"**/"ADIT" = *vendor information elements* de CarPlay (así el beacon anuncia soporte CarPlay wireless), `interworking=1`, `venue_group=10` (Vehicular), `venue_type=1` (Automobile), `ctrl_interface=/var/run/hostapd`.
+- **DHCP (dnsmasq), `/usr/etc/telwifi/dhcpd-telwifi.conf`:** dos subredes — **CarPlay `192.168.50.0/24`** (rango .2–.102, router .1) y **AndroidAuto `192.168.60.0/24`** (rango .2–.102, router .1, `option vendor-encapsulated-options "ANDROID_METERED"` = red metered para Android).
+
+**Flujo:** la HU levanta el AP `AAUTO-WiFi` (hostapd, WPA2 `aauto1234`) + DHCP dnsmasq (192.168.60.x) → el teléfono se asocia a ese WiFi → Android Auto corre **por TCP** (`libaauto-tcp-transport.so`) sobre esa red. CarPlay Wireless igual con `CarPlay-WiFi` + 192.168.50.x. `proc_wifi` (TelWifi) orquesta AP/cliente/scan/WPS.
+
+**Scripts de plataforma (`kns_wifi_*`, también en GR86):** `kns_wifi_setup.sh`/`kns_wifi_teardown.sh` cargan/descargan el módulo WiFi **`wlan.ko`** (`/home/root/wlan.ko`, rmmod/insmod con reintentos). `kns_wifi_recv.sh` = test de recepción WiFi de fábrica (RSSI, antenas 1/2, freq 2412).
+
+**GR86 vs CP1.5 — qué tiene cada una [V]:**
+- La GR86 **ya trae** `cplay-hostapd.conf` + `cplay-dhcpd.conf` **idénticos** al CP1.5 (AP `CarPlay-WiFi`, mismos vendor-elements) + `dhcpd-hostapd.conf` (subred `10.0.0.0/24`, router `10.0.0.1`, WPAD) + scripts `kns_wifi*` + `hostapd`/`dnsmasq`/`wpa_supplicant`.
+- La GR86 **NO trae**: `aauto-hostapd.conf`, componente `telwifi`/`proc_wifi`, `libaauto-tcp-transport.so`, ni `libTelWifiServicesvcontainer.so`. Tampoco lib de transporte CarPlay-wireless visible (`libcarplay-*` = ail/uspi-touch/composite, sin tcp/wifi).
+- → La infraestructura AP WiFi de la GR86 existe (hostapd + config CarPlay), pero **le faltan las piezas del AA inalámbrico** (config AA + TelWifi/proc_wifi + transporte TCP + receiver actualizado).
+
+**Discrepancia de chip WiFi — verificar [GAP]:** `wifi-setup.conf` (kmodule_loader_cfg) dice `mwifiex_pcie` (Marvell PCIe) en **ambas**, pero la GR86 trae `unifi_sdio.ko` + `csr_wifi_application` + `kns_wifi.sh` (que hace `modprobe unifi_sdio` vía bridge hydra `/dev/ttyS1` + `csr_wifi_application --wifi-on --wifi-address 00:02:5b:77:88:99`), y el **CP1.5 no tiene** csr/unifi. No encontré `mwifiex_pcie.ko` en los módulos de la GR86. → **Confirmar el chip/driver WiFi real de la GR86** (¿Marvell mwifiex_pcie o CSR/unifi_sdio?) — condiciona que hostapd AP funcione igual. La presencia de `cplay-hostapd.conf` en la GR86 sugiere que su WiFi sí soporta AP.
+
+## 7. Formato de los fondos/vistas HMI (.swf) [V]
+
+Los `VIEW_MODE_*.swf` de `usr/etc/hmi_contents/` son **Flash SWF sin comprimir**: cabecera **`FWS`** (`46 57 53`) + byte versión (`0x15`=21) + longitud u32 LE; el payload empieza con **`<?xml version="…`** (XML embebido). Companion `VIEW_MODE_*-app.xml` = descriptor de app. → Los fondos/pantallas son recursos Flash-SWF+XML renderizados por el motor HMI (AnimationManager/windowrouter vía QNX screen+EGL/GLES). Personalizar fondos = editar/reemplazar estos `.swf`/`.xml` (mod de recurso). *Nota: confirmar si el render es Adobe Flash/AIR o un motor propio que reutiliza la cabecera FWS.*
+
+## 8. Archivos/paquetes implicados
 
 - `~/fw-intake/cp15_FM1WxM073-980.zip` — paquete **CP1.5/FM1W** (Subaru): `MSOC/FM1WBM|FM1WHM|FM1WMM/ALLUPD-NAVI.pkg` + `CID/F61GBC|F61GHC`. **Contiene el stack de AA inalámbrico.**
 - `~/fw-intake/intake.zip` — paquete **Subaru Fx1CMM16x** (Version14 RC2404): `MSOC/F41CMM|FG1CMM|FJ1CMM` (+ variantes T = Toyota). AA **solo USB** (igual que GR86).
