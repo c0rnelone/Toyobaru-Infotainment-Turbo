@@ -78,21 +78,29 @@ RE de `system_setting` (rootfs QNX GR86 v11, extraída del `MSOC/TG1CMM/ALLUPD-N
 
 ## 10. Mapa CAN de la HU — decodificado del trace `DN_CANMID_AP` [V]
 
-**Método:** decodificación de los records `registerReceiveID_Bitmask` del middleware CAN (app-id `CAN2AACC`, ECU1): gramática `[u16 len][mensaje]\0` + campos etiquetados `::: AppID` (u32 LE), ` CAN-ID` (u16 LE), ` Mask` (u64 LE). 59.375 records → **153 tuplas únicas**, 0 fallos de parseo. La HU **no loguea frames recibidos** (`RCV_FRAME`/`ACK_FRAME` ausentes del trace; solo hay ACK de transporte `ACK[ID:0x%03x, seq_no]`) — el mapa es de **registros**, no de señales.
+**Método:** decodificación de los records `registerReceiveID_Bitmask` del middleware CAN (app-id `CAN2AACC`, ECU1): gramática `[u16 len][mensaje]\0` + campos etiquetados `::: AppID` (u32 LE), ` CAN-ID` (u16 LE), ` Mask` (u64 LE). Corpus completo (128 ficheros `DN_CANMID_AP.*`, 177.233 records) → **136 tuplas (AppID, CAN-ID)**, 0 fallos de parseo; cross-check contra la tabla estática de libcanrcv (§10.3). La HU **no loguea frames recibidos** (`RCV_FRAME`/`ACK_FRAME` ausentes del trace; solo hay ACK de transporte `ACK[ID:0x%03x, seq_no]`) — el mapa es de **registros**, no de señales.
 
-**RX — 21 CAN-IDs** (apps 0–17; máscara = bitmask 64 bits, semántica pendiente §10.2):
+**RX — 21 CAN-IDs** (apps 0–17; máscara = bitmask 64 bits, semántica §10.2; formato `máscara → apps`):
 
-- **0x040 / 0x048** — apps 5, 9, 11–14 (bits 15+30 / bit 15 / bits 24–26).
-- **0x138 / 0x139** — apps 1–3 (bits 16–31 / bits 13–14), apps 5, 9, 11–14 (bits 15–28), apps 4–12 con **máscara vacía**.
-- **0x228** — apps 4–13 (bits 62–63). **0x241** — apps 4–12 (bits 35–37).
-- **0x321 / 0x322 / 0x323** — apps 9, 11, 13–16 (bit 48 / bits 32–36 esporádico / bits 20–23).
-- **0x325** — apps 1, 3 (bit 14) y apps 4–13 (bits 16–17, 22–27, 32–34, 38–39).
-- **0x328 / 0x32b** — apps 1, 3, 4–12 (bit 31 / bits 35–36 o 24–26 según app).
-- **0x345 / 0x34a / 0x393 / 0x39a / 0x651 / 0x68d / 0x6fc** — solo apps 1 y 3 (bit 23 / bits 16–17 / bits 32–41 / bits 25–26 / bits 38+50–51 / vacía / bits 40–44+48–55).
-- **0x390** — apps 1, 3 (bits 24, 40–47, 52) y apps 4–11 (bits 19–22, 32–39).
-- **0x3ac — el ID más registrado** (8.583 records): apps 1, 3 (bits 17–18 y bits 30+44+53+56), apps 4–14 (bits 32, 52, 53).
+- **0x040** `0x40008000` → 5, 9, 11–14.
+- **0x048** `0x8000` → 5, 9, 11–14; `0x7000000` → 4, 6–8, 10–12.
+- **0x138** `0xffff0000` → 0, 2 (vacía para el resto); `0x0` → 4, 6–8, 10–12.
+- **0x139** `0x6000` → 1, 3; `0x1fff8000` → 5, 9, 11–14; `0x0` → 4, 6–8, 10–12.
+- **0x228** `0xc000000000000000` → 4–6, 8–10, 12, 13.
+- **0x241** `0x3800000000` → 4, 6–8, 10–12.
+- **0x321** `0x1000000000000` → 9–11, 13–16; `0x1000007000000` → 13.
+- **0x322** `0x1f00000000` → solo app 13.
+- **0x323** `0xf00000` → 9–11, 13–16.
+- **0x325** `0x4000` → 1, 3; `0xc70fc30000` → 4–6, 8–13.
+- **0x328** `0x80000000` → 1, 3, 4, 6–8, 10–12.
+- **0x32b** `0x1800000000` → 1, 3; `0x7000000` → 4, 6–8, 10–12.
+- **0x345** `0x800000` → 1, 3. **0x34a** `0x30000` → 1, 3.
+- **0x390** `0x10ff0001000000` → 1, 3; `0xff00780000` → 4–7, 9–11.
+- **0x393** `0x3ff00000000` → 1, 3. **0x39a** `0x6000000` → 1, 3.
+- **0x3ac** (el más registrado, 69k records) `0x60000`+`0x120100040000000` → 1, 3; `0x100000000` → 5, 9, 11–14; `0x10000000000000`+`0x20000000000000` → 4, 6–8, 10–12; `0x10000000000000` → 15–17.
+- **0x651** `0xc004000000000` → 1, 3. **0x68d** `0x0` → 1, 3. **0x6fc** `0xff1f0000000000` → 1, 3.
 
-**Clusters de app** [I]: apps 1 y 3 son un **par espejo** (mismos IDs/máscara, contadores intercambiados) — candidato a par "información de vehículo" (doble registro QNX↔Linux o primario/secundario); app 2 solo 0x138; app 11 par 0x321+0x323 (×1.797); app 12 par 0x228+0x325 (×1.075); apps 4–8/10 grupo "estado" (0x048/0x138/0x139/0x241/0x328/0x32b/0x390/0x3ac). El mapeo AppID→nombre de servicio queda **[GAP]** (requiere config/código de CANMID).
+**Clusters de app** [I]: apps 1 y 3 son un **par espejo** (mismos 13 IDs/máscaras, contadores intercambiados: app 1 caliente en 0x139/0x325/0x345/0x34a/0x651/0x6fc, app 3 en 0x328/0x32b/0x390/0x393/0x39a/0x68d) — dos instancias de un mismo servicio de "información de vehículo"; el stack CarPlay (`DN_CPAA`) loguea `vehicleinformationservice_user.cc` y `CCarplayCombination.cpp`, consistente con este par. App 0 y 2 solo 0x138 `0xffff0000` (app 2 muy frecuentes: 13k); apps 4, 6–8, 10 grupo "estado" (0x048/0x138/0x139/0x241/0x328/0x32b/0x390/0x3ac, app 6 caliente en 0x390 ×13.8k); apps 5 y 9 hermanas (0x040/0x048/0x139/0x228/0x325/0x390/0x3ac); apps 11, 15–17 núcleo 0x321+0x323+0x3ac; app 12 centrada en 0x228 (×10.8k); app 13 única con 0x322; app 14 centrada en 0x3ac (×5.9k). El mapeo AppID→nombre de servicio queda **[GAP]** — ver §10.4.
 
 **TX — 3 IDs**: 0x6B1, 0x6BA, 0x6BB, con `registerInitialData` (datos iniciales mayoritariamente ceros = estado por defecto; framing exacto [GAP]). Cada registro RX lleva además una constante 0x507 (signado desconocido).
 
@@ -115,5 +123,17 @@ Bits fijos por tupla (ID, app) con **granularidad de bit individual** dentro de 
 - **Errores de registro logueados**: `data num error! n_data = `, `size error! size = `, `already regist appID`, `CANLIB_Set_rcv_bit_mask error! ret = `.
 - **Transporte**: `/dev/uart1` vía `devctl()`; clases `UARTMessenger`/`SimpleReceiver`/`SimpleSender` (`HCUPF::RMCANMiddle`); ACK de transporte `ACK[ID:0x%03x, seq_no]`. El handler de recepción loguea frames crudos de **9 bytes** (`, RCV_FRAME[` + raw) con un bit M/S (bit 7 del byte 4) — en el trace offline no apareció ningún RCV_FRAME (nivel de log), pero **una captura en vivo con el nivel adecuado daría tráfico CAN real**.
 - **libcanrcv además de recepción**: monitor de diagnóstico por mensaje (timers `diagCheckCounterFail`, `diagCheckNonArrivalFail`, `diagCountCheckSum`, `Canlib_rcv_can_decision_failure`, recuperación `diagFailRecoveryTimer`), confirmación de parámetro de vehículo (`CANLIB_cb_vehicle_parameter_confirm` vía STC), estado de alimentación (EXFM/power), y API de datos fijos (`CANLIB_Set_rcv_data`, `CANLIB_Reset_fixed_data` — valores por defecto de frames TX, cf. §10 TX).
-- **Constante 0x507** en cada registro del trace: sin identificar (constante en los 59.375 records).
-- **TX**: 0x6B1/0x6BA/0x6BB con `registerInitialData` (datos ≈ ceros). La HU no escucha más allá de los 21 IDs de la tabla.
+|- **Constante 0x507** en cada registro del trace: sin identificar (constante en los 177.233 records).
+|- **TX**: 0x6B1/0x6BA/0x6BB con `registerInitialData` (datos ≈ ceros). La HU no escucha más allá de los 21 IDs de la tabla.
+
+### 10.4 AppID = orden de conexión al bus [V] + vía de mapeo a servicios
+
+El corpus incluye el contexto DLT **`DN_CANMID_LIB`** (appid `CAN2LIBC` = la propia libcanrcv dentro del daemon), que loguea `[CANLIB][End]Canlib_Set_rcv_bit_mask fd=N,num=M,ret=0`:
+
+- **`fd` == AppID** confirmado: los valores logueados (1, 2, 3, 4, 6, 8, 9, 11, 12, 14…) coinciden con los AppID del registro del daemon. El AppID se obtiene en el handler del daemon de un método vtable (+0x58) sobre el objeto de mensaje del bus → **identidad de cliente del framework de bus** (`service_bus`/`bus_proxy` en `slm-config-animation.xml`), no un campo del mensaje.
+- **Orden de registro estable entre boots**: la secuencia `1:7 2:1 3:8 4:0 6:1 8:7 9:4 11:2 12:2 14:1` se repite idéntica en los 34 ficheros LIB (ago–dic), con variaciones menores: **instances de la misma clase de servicio intercambian AppID entre sí** (1↔3: `1:8 3:7`; 6↔7↔8: `6:7 7:1`, `6:1 7:7`; esporádicos 0:1, 15:1). El AppID se asigna por **orden de conexión** (determinista por orden de arranque, salvo instancia equivalente).
+- **`num` del registro inicial = set de IDs "calientes" de cada app** (verificación cruzada exacta: fd=1 num=7 = 0x139/0x325/0x345/0x34a/0x651/0x6fc/0x3ac; fd=2 num=1 = 0x138; fd=3 num=8; fd=6 num=1 = 0x390; fd=8 num=7; fd=9 num=4 = 0x40/0x48/0x139/0x3ac; fd=11 num=2 = 0x321+0x323; fd=12 num=2 = 0x228+0x325; fd=14 num=1 = 0x3ac). Los registros repetidos (0x3ac ×57k en app 1) = re-registro por cambio de página/estado de display.
+- **Re-registro no es solo de arranque**: las rondas se repiten varias veces por fichero (cada ciclo de ignición/despertar re-registra).
+- Libcanrcv loguea además `[CANLIB][OUT]can_id=X,fail=Y,fd_num=Z` (estado diag por ID), `[CANLIB]can_id=X, option_ecu_exist=1` (existencia de ECU por mensaje: observado en 0x32b y 0x651), `[CANLIB][IG][Param]IG [0]->[0]` (estado ignición).
+- **Mapeo AppID→nombre de servicio: [GAP]** — ningún contexto DLT distinto de CANMID loguea su registro CAN (grep `AppID`/`registerReceive`/`canmid` en todo el corpus: 0 hits fuera de `DN_CANMID_*`). Vías para cerrarlo: (a) captura en vivo con actividad controlada (lanzar CarPlay/AA y observar qué AppID recibe datos), (b) RE del broker `service_bus` (asignación de id en conexión), (c) correlación por timestamp del arranque con los logs de init de cada servicio (reloj HU poco fiable entre boots).
+- **Boot CAN** (`slm-config-uart.xml`): `devc-serpci` (PCI 8086:5aee → /dev/ser2 @921600 8N) → `devc-uartmid` (multiplexor) → `/dev/uart1` → `CANMID_UART` → `can-started` → `stc`, `vsi`. El bridge físico CAN↔UART va por ese puerto serie PCI.
