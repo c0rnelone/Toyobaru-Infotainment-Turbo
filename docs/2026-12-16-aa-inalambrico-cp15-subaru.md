@@ -61,6 +61,29 @@ La razón por la que portar es realista: **GR86 y CP1.5 comparten plataforma bas
 - **(b) Flashear el firmware CP1.5/Outback entero en la HU GR86 — arriesgado.** Los códigos de plataforma QNX difieren (`TG7CMM` vs `FM1W`) y la config de vehículo (CAN, clúster, features, región) es distinta. Podría arrancar si la board ADIT es idéntica, pero hay alto riesgo de dejar la HU inutilizable (pantalla, CAN del GR86, cluster). **No recomendado sin verified hardware identity.**
 - **(c) Desarrollar el stack desde cero — descartado.** No hace falta: el CP1.5 ya lo trae.
 
+## 4bis. Viabilidad concreta del port (dependencias, chip WiFi, receiver) [V]
+
+Investigación a posteriori para hacer el port accionable:
+
+**Chip WiFi — IDÉNTICO en ambas [V]:** `etc/kmodule_loader_cfg/wifi-setup.conf` es el mismo en GR86 y CP1.5: módulo kernel **`mwifiex_pcie`** (Marvell 802.11EX por PCIe, `mlan*`), atributos `wireless root,root,755 /sys/class/net`. ambas tienen `cfg80211.ko`+`mac80211.ko`. → **El hardware WiFi de la GR86 es el mismo chip que el del CP1.5**: el AP WiFi / transporte TCP del AA inalámbrico tiene soporte físico en la GR86.
+
+**Dependencias de las libs wireless (¿port aislado?) [V]:**
+- `libaauto-tcp-transport.so` → NEEDED: `libaauto-receiver.so`, `libaauto-common.so`, `libdlt.so.2`, pthread/stdc++/gcc/c. **`libaauto-receiver.so` y `libaauto-common.so YA existen en la GR86.** Port casi aislado (1 fichero nuevo).
+- `libTelWifiServicesvcontainer.so` → NEEDED: solo `libstdc++`/`libm`/`libgcc_s`/`libc`. **Port aislado** (1 fichero; el framework svcontainer ya está en la GR86 vía `libservice_container.so`).
+- `libfeature-discovery.so` → NEEDED: `libdlt`, `libusb-1.0`, `libdevice-detector.so`, sistema. **La GR86 ya la tiene** (versión más vieja: 52.888 B vs 53.560 B CP1.5).
+
+**PERO el receiver difiere y manda [V]:** `libaauto-receiver.so` GR86 = **1.903.592 B** vs CP1.5 = **2.119.664 B** (**+216 KB**). Símbolos extra del CP1.5: protobuf **`CarConnectedDevices`** (`google::protobuf::MessageLite`: `CopyFrom`, `SerializeWithCachedSizes`, `MergePartialFromCodedStream`…) = **gestión de dispositivos conectados por wireless** que el receiver GR86 no tiene. Ambos tienen la base `Transport` (`start`, `notifyStatus(GalReceiverTransportStatus)`, `readOrFail`, `writeOrFail`) y `TcpTransport` es subclase — pero **el receiver GR86 probablemente solo instancia el transporte USB (AOAP)**; para usar el TCP hay que reemplazar/actualizar el receiver al del CP1.5.
+
+**Lista concreta de lo que hay que portar/mover a la GR86:**
+1. `libaauto-tcp-transport.so` (nuevo, aislado).
+2. `libTelWifiServicesvcontainer.so` (nuevo, aislado).
+3. `libaauto-receiver.so` → **actualizar al del CP1.5** (añade `CarConnectedDevices` + selección de transporte TCP). *Riesgo: compatibilidad de versión/ABI con `libaauto-common` y el resto del stack AA de la GR86.*
+4. `libfeature-discovery.so` + `libdevice-detector.so` → actualizar (la GR86 los tiene más viejos).
+5. Lado QNX: `WifiReconnectingStatusProperty` en `libAndroidAutoServicesvcontainer.so` (servicio AA QNX del CP1.5).
+6. Config WiFi AP (TelWifi) — `wifi-setup.conf` ya coincide; falta el config de habilitado.
+
+**Riesgos [I]:** (a) el receiver del CP1.5 puede requerir otras libs del CP1.5 (verificar `CarConnectedDevices`/protobuf contra `libaauto-common` GR86); (b) el cambio QNX (WifiReconnectingStatus) implica reconstruir/parchar el servicio AA QNX; (c) **no sé cómo se habilita el modo inalámbrico** (config/manifest/VIN que lee `FeatureDiscovery` para elegir wireless vs USB) — [GAP]; (d) es un mod de firmware → riesgo de brick (dump original de respaldo, CONTRIBUTING §5).
+
 ## 5. Huecos y siguientes pasos [GAP]
 
 1. **¿El CP1.5 (FM1W) es exactamente el Outback?** El `REPRO_MNG.csv` no lista nombre de modelo (solo MSOC `FM1WHM/FM1WMM/FM1WBM/FM7WHM`, part numbers `468700420-446`, grades Base/Mid/High). Hay que confirmar qué modelo lleva este paquete (Outback / Legacy / Ascent). El usuario lo asocia al Outback.
