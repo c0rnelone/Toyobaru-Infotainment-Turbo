@@ -19,6 +19,9 @@
 | 8 | `/usr/etc/component_manifests/telwifi.xml` | manifest IAS del componente | ✗ falta |
 | 9 | `/usr/etc/platform/poweroff/telwifi.sh` | apagado del componente | ✗ falta |
 | 10 | `/etc/hostapd/aauto-hostapd.conf` | AP `AAUTO-WiFi` (WPA2 `aauto1234`) | ✗ falta (cplay-* ya está) |
+| 13 | `/usr/lib64/libValetModesvcontainer.so` | modo vallet (NEEDED de `proc_wifi`) | ✗ falta |
+| 14 | `/usr/lib64/libwpa_ctrl.so` | control wpa_supplicant (NEEDED de `proc_wifi`) | ✗ falta |
+| 15 | `/usr/lib64/libexfm.so` | estado de energía EXFM (NEEDED de `proc_wifi`) | ✗ falta |
 
 **Lado QNX (basefs):**
 
@@ -44,9 +47,9 @@
 - **Empaquetado:** los cambios van en las particiones del rfs Linux + basefs QNX; usar los tools de dump/build ya documentados y mantener el paquete verificable (`check_pkg`/hashes).
 - **Regla dura:** el paquete GR86 oficial verificado (nada experimental sobre la HU sin validación de hash + dump de respaldo).
 
-## Qué queda por investigar (GAPs abiertos)
+## Qué queda por investigar (GAPs) — cierre de la primera ronda
 
-1. **NEEDED completos de `proc_wifi`** (además de libTelWifi) — cerrar el grafo de dependencias antes de copiar.
-2. **Cómo decide el receiver CP1.5 usar TCP vs USB** (¿config? ¿FeatureDiscovery? ¿intenta ambos?) — RE del punto de elección.
-3. **Emparejamiento AA wireless:** flujo exacto (¿el teléfono se asocia al `AAUTO-WiFi` tras un primer USB, estilo pairing wireless AA de Google, o vale con conectarse al AP?).
-4. **Atf/flash:** dónde viven estos ficheros en las particiones del update (mapear offsets del rfs/basefs) para poder construir el paquete modificado.
+1. ~~NEEDED completos de `proc_wifi`~~ **CERRADO [V]:** NEEDED = system libs + `libglib-2.0`, `libdlt`, `libprcm`, `libpdm`, `libstc_if`, `libservice_container`, **`libTelWifiServicesvcontainer`** (port), `libConnectionServicesvcontainer` ✔GR86, **`libNetworkManagersvcontainer` ✔GR86**, `libCarPlayServicesvcontainer` ✔, `libDiagCoreServicesvcontainer` ✔, **`libNetworkManagerBridgesvcontainer` ✔GR86**, **`libValetModesvcontainer` ✗**, **`libwpa_ctrl` ✗**, **`libexfm` ✗** → 3 ficheros nuevos añadidos a la tabla (13–15). Las system libs (`librt/libdl/libpthread/libm/libc/libgcc_s`) no aparecieron en el find del rootfs — verificar con `ldd` en banco (falsos negativos probables; el rootfs arranca).
+2. **Elección TCP vs USB — PARCIAL [V]:** el receiver **NO enlaza** los transports (`NEEDED` = solo `libssl/libprotobuf/libstdc++/pthread/crypto/gcc/c`); los transports se cargan por **`dlopen` en runtime** (`dlopen success(lib=%s)`; literal `libipod-iap2-transport.so` en `proc_tel`; los `libaauto-*-transport.so` dependen del receiver — `Transport::start()` exportado — dependencia inversa). El **punto exacto de selección** (¿dlopen según config/feature?) requiere desensamblar `proc_tel`/la app AA — queda abierto.
+3. **Emparejamiento wireless — PARCIAL [V]:** el receiver CP1.5 implementa protobuf **`BluetoothPairingRequest`/`BluetoothPairingResponse` + `BluetoothPairingMethod`** → el emparejamiento inalámbrico va por **Bluetooth** (patrón Google wireless AA: BT pairing → WiFi). Flujo exacto (¿qué dispara el pairing? ¿persistencia del teléfono emparejado?) queda abierto.
+4. ~~Mapear offsets/particiones~~ **CERRADO [V]:** los ficheros Linux van **dentro de la imagen rootfs ext4** que hay dentro del pkg `ALLUPD-NAVI.pkg` (4,3 GB) bajo `MSOC/TG1CMM/` (y `T41CMM/`) del zip de update GR86; los QNX en las imágenes IFS del mismo pkg; desempaquetar/reempaquetar con los tools existentes (`tools/firmware/`, dump-pkg + carve). El mod = reemplazar ficheros dentro de esas imágenes y revalidar hashes (`check_pkg`).
