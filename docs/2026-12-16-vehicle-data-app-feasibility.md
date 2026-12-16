@@ -65,7 +65,7 @@ RE de `system_setting` (rootfs QNX GR86 v11, extraída del `MSOC/TG1CMM/ALLUPD-N
 
 ## 8. Siguientes pasos
 
-1. ~~Mapear los CAN-IDs RX de la HU~~ **HECHO** (§10). Pendientes del mapa: RE de `libcanrcv.so` (semántica de la máscara de bits + mapeo AppID→servicio) y captura en vivo para el significado de cada ID.
+1. ~~Mapear los CAN-IDs RX de la HU~~ **HECHO** (§10 + RE §10.3). Pendientes: mapeo AppID→servicio (config/código del bus del daemon) y captura en vivo con nivel de log adecuado (el daemon loguea `RCV_FRAME` de 9 bytes — tráfico real) para asignar señales concretas (¿qué ID lleva RPM/marcha?).
 2. Sesión en marcha: verificar valores reales de `ShiftPosInfo` (especialmente en MT).
 3. Captura CAN física en el conector de la HU: ¿el gateway reenvía RPM del powertrain CAN al segmento de la HU?
 
@@ -102,6 +102,18 @@ RE de `system_setting` (rootfs QNX GR86 v11, extraída del `MSOC/TG1CMM/ALLUPD-N
 
 El significado de cada ID (no hay DBC en el firmware ni en el trace); en concreto, **qué ID transporta RPM o marcha** requiere DBC o captura en vivo del bus. La vía de captura física pasa por el conector de la HU (§8.3) o el puerto OBD si el segmento de la HU es el del bus principal.
 
-### 10.2 Semántica de la máscara [GAP]
+### 10.2 Semántica de la máscara [I]
 
-Bits fijos por tupla (ID, app) — patrón de bitmask de suscripción a señales/slots dentro del mensaje. Las apps 4–12 registran 0x138/0x139 con máscara vacía (¿registro a nivel de mensaje entero?). Falta RE de `libcanrcv.so` (Ghidra) para confirmarlo.
+Bits fijos por tupla (ID, app) con **granularidad de bit individual** dentro de los 8 bytes de payload de una trama CAN clásica (p. ej. 0x138+app2 = bits 16–31 = una señal de 16 bits en los bytes 2–3; 0x139+app1 = bits 13–14 = enum de 2 bits; 0x3ac = bits 17–18, 30, 32, 44, 52, 53, 56 repartidos entre apps; 0x228 = bits 62–63). Patrón de **bitmask de suscripción a señales/slots dentro del mensaje**, no de enable de bytes. Las apps 4–12 registran 0x138/0x139 con máscara vacía (¿trama entera?). Confirmación exacta pendiente del dispatch de frames del daemon.
+
+### 10.3 RE del stack CAN (libcanrcv + CANMID_UART, GR86 v11) [V]
+
+- **`libcanrcv.so` está enlazada SOLO por el daemon `CANMID_UART`** (verificado: ningún otro binario del basefs/early GR86 referencia CANLIB). Los servicios QNX (system_setting, MeterCore, ACN…) reciben por el bus de mensajes del daemon, no por la librería.
+- **Tabla estática de 21 CAN-IDs en libcanrcv** (0xaae0): `0x40, 0x48, 0x138, 0x139, 0x241, 0x228, 0x321, 0x322, 0x323, 0x325, 0x328, 0x32b, 0x345, 0x34a, 0x390, 0x393, 0x3ac, 0x6fc, 0x39a, 0x651, 0x68d` — **cross-validación exacta con el mapa del trace §10**: el set RX de la HU es cerrado, la librería solo conoce esos 21.
+- **Flujo de registro**: servicio → mensaje UART al daemon → `CANMID_UART` parsea `(AppID, num, [(canid, mask)])` y llama a `CANLIB_Set_rcv_bit_mask(appid, num, arr16, arr32out)`. El **AppID (0–17) actúa como identificador de suscriptor** ("fd" en la API); por CAN-ID caben **16 suscriptores** (error `[TRC]%d,%d fd over`). El daemon loguea cada entrada (`<T>` + AppID + CAN-ID u16 + Mask u64 — exactamente lo decodificado en §10) y valida contra la tabla de 21.
+- **Almacén por CAN-ID** (registro de 328 B en libcanrcv): +4 = nº suscriptores, +8 = array 16×u32 de AppIDs, +72 = array 16×u64 de máscaras.
+- **Errores de registro logueados**: `data num error! n_data = `, `size error! size = `, `already regist appID`, `CANLIB_Set_rcv_bit_mask error! ret = `.
+- **Transporte**: `/dev/uart1` vía `devctl()`; clases `UARTMessenger`/`SimpleReceiver`/`SimpleSender` (`HCUPF::RMCANMiddle`); ACK de transporte `ACK[ID:0x%03x, seq_no]`. El handler de recepción loguea frames crudos de **9 bytes** (`, RCV_FRAME[` + raw) con un bit M/S (bit 7 del byte 4) — en el trace offline no apareció ningún RCV_FRAME (nivel de log), pero **una captura en vivo con el nivel adecuado daría tráfico CAN real**.
+- **libcanrcv además de recepción**: monitor de diagnóstico por mensaje (timers `diagCheckCounterFail`, `diagCheckNonArrivalFail`, `diagCountCheckSum`, `Canlib_rcv_can_decision_failure`, recuperación `diagFailRecoveryTimer`), confirmación de parámetro de vehículo (`CANLIB_cb_vehicle_parameter_confirm` vía STC), estado de alimentación (EXFM/power), y API de datos fijos (`CANLIB_Set_rcv_data`, `CANLIB_Reset_fixed_data` — valores por defecto de frames TX, cf. §10 TX).
+- **Constante 0x507** en cada registro del trace: sin identificar (constante en los 59.375 records).
+- **TX**: 0x6B1/0x6BA/0x6BB con `registerInitialData` (datos ≈ ceros). La HU no escucha más allá de los 21 IDs de la tabla.
