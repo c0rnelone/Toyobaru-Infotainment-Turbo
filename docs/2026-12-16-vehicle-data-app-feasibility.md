@@ -65,7 +65,7 @@ RE de `system_setting` (rootfs QNX GR86 v11, extraída del `MSOC/TG1CMM/ALLUPD-N
 
 ## 8. Siguientes pasos
 
-1. Mapear los CAN-IDs RX de la HU: decodificar los `registerReceiveID_Bitmask` de `DN_CANMID_AP` (en curso).
+1. ~~Mapear los CAN-IDs RX de la HU~~ **HECHO** (§10). Pendientes del mapa: RE de `libcanrcv.so` (semántica de la máscara de bits + mapeo AppID→servicio) y captura en vivo para el significado de cada ID.
 2. Sesión en marcha: verificar valores reales de `ShiftPosInfo` (especialmente en MT).
 3. Captura CAN física en el conector de la HU: ¿el gateway reenvía RPM del powertrain CAN al segmento de la HU?
 
@@ -75,3 +75,33 @@ RE de `system_setting` (rootfs QNX GR86 v11, extraída del `MSOC/TG1CMM/ALLUPD-N
 - basefs CP1.5 Subaru (misma familia de plataforma).
 - Trace DLT offline de la HU (~1,2 GB, ~5.000 ficheros; export del menú dealer).
 - Ningún volcado/binario en git; los logs crudos (que llevan VIN y datos del vehículo) quedan fuera del repo.
+
+## 10. Mapa CAN de la HU — decodificado del trace `DN_CANMID_AP` [V]
+
+**Método:** decodificación de los records `registerReceiveID_Bitmask` del middleware CAN (app-id `CAN2AACC`, ECU1): gramática `[u16 len][mensaje]\0` + campos etiquetados `::: AppID` (u32 LE), ` CAN-ID` (u16 LE), ` Mask` (u64 LE). 59.375 records → **153 tuplas únicas**, 0 fallos de parseo. La HU **no loguea frames recibidos** (`RCV_FRAME`/`ACK_FRAME` ausentes del trace; solo hay ACK de transporte `ACK[ID:0x%03x, seq_no]`) — el mapa es de **registros**, no de señales.
+
+**RX — 21 CAN-IDs** (apps 0–17; máscara = bitmask 64 bits, semántica pendiente §10.2):
+
+- **0x040 / 0x048** — apps 5, 9, 11–14 (bits 15+30 / bit 15 / bits 24–26).
+- **0x138 / 0x139** — apps 1–3 (bits 16–31 / bits 13–14), apps 5, 9, 11–14 (bits 15–28), apps 4–12 con **máscara vacía**.
+- **0x228** — apps 4–13 (bits 62–63). **0x241** — apps 4–12 (bits 35–37).
+- **0x321 / 0x322 / 0x323** — apps 9, 11, 13–16 (bit 48 / bits 32–36 esporádico / bits 20–23).
+- **0x325** — apps 1, 3 (bit 14) y apps 4–13 (bits 16–17, 22–27, 32–34, 38–39).
+- **0x328 / 0x32b** — apps 1, 3, 4–12 (bit 31 / bits 35–36 o 24–26 según app).
+- **0x345 / 0x34a / 0x393 / 0x39a / 0x651 / 0x68d / 0x6fc** — solo apps 1 y 3 (bit 23 / bits 16–17 / bits 32–41 / bits 25–26 / bits 38+50–51 / vacía / bits 40–44+48–55).
+- **0x390** — apps 1, 3 (bits 24, 40–47, 52) y apps 4–11 (bits 19–22, 32–39).
+- **0x3ac — el ID más registrado** (8.583 records): apps 1, 3 (bits 17–18 y bits 30+44+53+56), apps 4–14 (bits 32, 52, 53).
+
+**Clusters de app** [I]: apps 1 y 3 son un **par espejo** (mismos IDs/máscara, contadores intercambiados) — candidato a par "información de vehículo" (doble registro QNX↔Linux o primario/secundario); app 2 solo 0x138; app 11 par 0x321+0x323 (×1.797); app 12 par 0x228+0x325 (×1.075); apps 4–8/10 grupo "estado" (0x048/0x138/0x139/0x241/0x328/0x32b/0x390/0x3ac). El mapeo AppID→nombre de servicio queda **[GAP]** (requiere config/código de CANMID).
+
+**TX — 3 IDs**: 0x6B1, 0x6BA, 0x6BB, con `registerInitialData` (datos iniciales mayoritariamente ceros = estado por defecto; framing exacto [GAP]). Cada registro RX lleva además una constante 0x507 (signado desconocido).
+
+**Transporte** [V]: `CANMID_UART` se comunica por `/dev/uart1` (`UARTMessenger`, `CAN_UART_SendMsgBuilder`, namespace `HCUPF::RMCANMiddle`); librería `libcanrcv.so` (QNX early.ifs) con API `CANLIB_Set_rcv_bit_mask`, `CANLIB_Del_rcv_bit_mask`, `CANLIB_Set_rcv_data`, `CANLIB_Reset_fixed_data`, `CANLIB_Notify_DiagMask` y callbacks `CANLIB_cb_vehicle_parameter_confirm`, `CANLIB_cb_power_status`.
+
+### 10.1 Lo que el mapa NO dice [GAP]
+
+El significado de cada ID (no hay DBC en el firmware ni en el trace); en concreto, **qué ID transporta RPM o marcha** requiere DBC o captura en vivo del bus. La vía de captura física pasa por el conector de la HU (§8.3) o el puerto OBD si el segmento de la HU es el del bus principal.
+
+### 10.2 Semántica de la máscara [GAP]
+
+Bits fijos por tupla (ID, app) — patrón de bitmask de suscripción a señales/slots dentro del mensaje. Las apps 4–12 registran 0x138/0x139 con máscara vacía (¿registro a nivel de mensaje entero?). Falta RE de `libcanrcv.so` (Ghidra) para confirmarlo.
