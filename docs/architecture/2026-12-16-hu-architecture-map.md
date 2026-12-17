@@ -57,7 +57,7 @@ All business functionality is packaged as **services** on a proprietary framewor
 **`libVehicleInformationServicesvcontainer.so`** (553 KB, 1,137 exports) — the CAN→services distribution point. Components (each one with a property `Acc`…`VehicleSpeed`):
 `Acc, Adim, BrakeHold, Bright, DrivingRegulation, DrivingStatus, ForcedDayMode, GsHvInfomation, HandlePosition, Ig, IgCan, Ill, LowFuelWarning, NightMode, Odometer, Pkb, `**`Rev`**`, ShiftPos, SteeringAngle, Test2Terminal, TestTerminal, VehicleSpeed`.
 
-> **Finding (corrects nuances of the feasibility verdict):** the service exposes a **`Rev`** (revolutions) component with full API (`vehicleinformationservice_s.Rev` 10 fn / `_u.Rev` 9 fn). That it is **fed from CAN is [GAP]**: there is no DBC or live capture to confirm it. Natural candidate: **0x138** (16-bit signal in bytes 2–3, `0xffff0000`, the most re-registered ID by apps 0/2). Gear (`ShiftPos`) **is** confirmed as fed (consumed by androidauto/carplay). See `2026-12-16-vehicle-data-app-feasibility.md`.
+> **Finding (corrected 2026-12-17):** the service exposes a **`Rev`** component with full API (`vehicleinformationservice_s.Rev` 10 fn / `_u.Rev` 9 fn) — it is **reverse (bool)**, *not* engine RPM: `RevProperty::Setvalue(bool const&)` / `_Rev::Getvalue(bool&)` [V]. The earlier “revolutions” reading (and its 0x138 candidate) was wrong. Engine RPM is not distributed by this service; it circulates on the EC bus as CAN-ID `0x040` bytes 2–3 [V — collaborator multi-bus logging, feasibility §11]. Gear (`ShiftPos`) **is** confirmed as fed (consumed by androidauto/carplay). See `../can/2026-12-16-vehicle-data-app-feasibility.md` and `../ranktec/2026-12-17-ranktec-vehicle-data-cid-investigation.md` §1.
 
 **`libVehicleParametersvcontainer.so`** (450 KB): `Param_Can`, `Param_Indata`, `Param_Meter`, `Param_Current_*`, `Stc_State`, `Data_CPRMKey`, `SetLineParam`, `SetMetAddParam`, `StartParamInit`, `GetParamCurrentIndata`. Per-domain vehicle parameters (CAN / in-data / meter).
 
@@ -141,7 +141,7 @@ Linux: `MySubaruService` (+`.service`), `TravelLinkService` (+`.service`), `Node
 
 ## 23. Gaps and next steps [GAP]
 
-1. **`Rev` (RPM) feed:** which CAN-ID feeds `VehicleInformation::Rev`? Candidate 0x138 (16-bit). Requires DBC or live capture. *(corrects the "no RPM source" nuance in the feasibility doc: the API exists; the feed is yet to be confirmed).*
+1. **`Rev` feed — RESOLVED 2026-12-17:** `VehicleInformation::Rev` is **reverse (bool)**, not RPM [V `RevProperty::Setvalue(bool const&)`]; engine RPM = EC-bus CAN-ID `0x040` bytes 2–3 (feasibility §11). The former 0x138 candidate was based on the wrong `Rev` reading.
 2. **AppID→service-name mapping:** the `service_bus` broker assigns the AppID by connection order; close with a live capture of controlled activity or RE of the broker (see feasibility §10.4).
 3. **Signal-level mask semantics:** the daemon's frame dispatch (`RCV_FRAME` 9 B) would decide bits↔signal; requires live capture at the appropriate log level.
 4. **`devc-*` drivers** (uartmid, metermid, i2cmid, serpci): QNX driver format, not standard ELF; specific RE pending.
