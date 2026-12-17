@@ -106,6 +106,26 @@ Also verified live: `Mvup_regist_service_start_ntiOps` executes via the injector
 `Mvup_Judge_RemoteFunc` is a stub (responds −1). No bus op maps to control ev81/ev82 — those events
 come from the PRCM channel, not the service bus.
 
+### Round 3h/3i — PRCM chain activated, handler runs
+The full PRCM stack (`exfm` + `prcm`, stock binaries) now runs in the VM. After writing the
+EXFM shm (bootFactor 0x20, WUR=2, powerState=1) and restarting the daemon so its ctor writes
+`/tmp/prcm/componentPhaseInfo`, the phase machine dispatches SoftVup to Active.
+
+**Verified live state (soft_vup PID 991):**
+- Bitmask `0xaeacf6 = 0x07` — all three activation modules (rpmc/rprc/rppost) reported success.
+- Control matrix state 2, start matrix state 8 (past the 3g stall at state 1).
+- `PRCMServiceUser` instances present in memory (2 found via vtable scan).
+- `active_wait_flag = 0` (consistent with ev82 having run and cleared it).
+
+**RPC result changed from `-5` to `6`:**
+- `Mvup_req_soft_ver_chkOps` with `req_chk {funckind:1, mediakind:1, slot_num:1}` now returns
+  `reply:6` instead of the state-machine rejection `reply:-5`.
+- The handler `Mvup_req_soft_ver_chkHandler` (0x5a0d90) executes and calls
+  `Mvup_req_soft_ver_chk` (0x4b68e0), which builds a response with result code 6.
+- The dummy stick (REPRO_MNG.csv EU + MSOC/) is mounted at `/media/usb`.
+- Reply 6 is a real update-logic result code (not a state rejection). Exact semantics
+  (no-package / version-OK / scan-complete-no-match) pending further RE.
+
 ### Round 3h — the PRCM path is emulable with real binaries
 - The guest ships **`prcm_cl_tool`** ("Switching %s's state to Active is success",
   `eIasComponentGroupStateActive`, Ufipc channel) and **`prcm_manifest_db_writer`**.
