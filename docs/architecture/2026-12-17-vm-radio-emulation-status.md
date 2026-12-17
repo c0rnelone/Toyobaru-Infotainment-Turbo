@@ -93,10 +93,32 @@ Chain: `OnReceiveMessage` decodes `req_chk{funckind, mediakind, slot_num}` → s
 - **`gState` gate cleared** (see below) — writing `gState=1` via `/proc/pid/mem` changed nothing.
 - **Last gap:** the kernel module (`service_bus.ko`) receives (`dmesg [pid] [BUS] receive`) and wakes the reader (`ioctl 0x62/0x06`), but the reader returns to the `0x62/0x05` wait without consuming. Suspected tid/queue semantics of the receive path — round 3e documents the exact registration vs fetch rules.
 
+### Round 3g — startup state machine fully mapped
+The `-5` rejections and the stalled state share one cause: soft_vup's control state machine
+never receives the PRCM activation chain. Verified chain (all links from live disassembly):
+1. `PRCM_init("ivi.plat_update.SoftVup")` waits for `PRCM_EV_ACTIVE` (never published in the VM —
+   the publisher is a platform service absent from the guest).
+2. → control ev81 → PDM init + `Rpmc/Rprc/Rppost_request_active` (10 retries; failure = stays in state 1 — the observed stall)
+3. → per-matrix callbacks → control ev82 ×3 → `gu1_active_wait_flag=1` → start-matrix ev81 → start 6→7/8 → media scan reachable.
+
+Also verified live: `Mvup_regist_service_start_ntiOps` executes via the injector (`reply:0`,
+`gu1_service_start_nti_flag` 00→01) — but its event `{matrix=0, ev=23}` is a state dump, not an advance.
+`Mvup_Judge_RemoteFunc` is a stub (responds −1). No bus op maps to control ev81/ev82 — those events
+come from the PRCM channel, not the service bus.
+
+### Round 3h — the PRCM path is emulable with real binaries
+- The guest ships **`prcm_cl_tool`** ("Switching %s's state to Active is success",
+  `eIasComponentGroupStateActive`, Ufipc channel) and **`prcm_manifest_db_writer`**.
+- The component-launcher XMLs (`/usr/etc/prcm/component_launcher_static_startup_*.xml`)
+  register **SoftVup** as a component (`StartupPhase3rd`, priority 100).
+- Plan: run the real PRCM daemon/launcher (or stub the Ufipc server, sparktour-style) →
+  `prcm_cl_tool` switches SoftVup to Active → the 3g chain advances naturally → fire the
+  verified RPC → capture the gate trace.
+
 ## Next steps
 
-- [ ] Resolve `service_bus.ko` receive semantics (tid/queue filter) so the Call reaches `Ops::OnReceiveMessage`.
-- [ ] Complete the `connectmanager_ps` handshake so op listeners get wired, then re-fire the RPC. (done, round 3d)
+- [ ] Round 3h: bring up the PRCM channel and switch SoftVup to Active with real tooling.
+- [ ] Resolve `service_bus.ko` receive semantics (tid/queue filter) so the Call reaches `Ops::OnReceiveMessage`. (solved, rounds 3c-3f: bare JSON, registered from, correct op name)
 - [ ] Confirm gate trace with the corrected RPC payload (in progress).
 - [ ] Map `funckind`/`mediakind`/`slot_num` value semantics (barrier: handler-side switch).
 - [ ] Enumerate all `Mvup_*Ops` + `REPRO/*` service calls relevant to update flows.
