@@ -21,15 +21,17 @@ Collaborative project to study and modify the firmware of the Toyota GR86 / Suba
 | `patches/` | Modifications over the original firmware |
 | `dumps/`   | Firmware dumps. **Not uploaded to git** (they are large and copyrighted); shared separately |
 
-## 🚨 Critical next step (what we need from collaborators)
+## 🚨 Critical next step — safety first
 
-**Everything is blocked on one physical step: a bench session with a real unit.** All firmware analysis (CAN map, wireless AA port plan, wallpaper tooling, OTA channel, updater gates) is done or documented; what's missing is data from the hardware:
+**Nothing gets flashed onto a unit without a prior, verified, full flash backup of *that* unit.** That is the one rule this project treats as non-negotiable, and it makes the backup session the critical next step — not because the rest of the work is blocked (the analysis continues in parallel), but because advancing into any modification without the backup means risking the only unit you own with no way back.
 
-1. **A full flash dump** of a unit (backup before anything else — the tools to build the update stick are in `tools/firmware/dump-pkg/` and the session protocol is written).
-2. A **live DLT capture** with verbose CAN middleware logging (closes the mask-semantics and AppID→service gaps).
-3. A **bench WiFi AP test** of the unit's CSR chip (decides the wireless AA port).
+If you own a GR86/BRZ (ZN8/ZD8) head unit and can power it on a bench (12 V supply):
 
-**You can help if you own a GR86/BRZ (ZN8/ZD8) head unit** and can power it on a bench (12 V supply): two plain FAT32 USB sticks are enough (see `tools/firmware/dump-pkg/README.md` — no Raspberry Pi strictly required). Read `docs/2026-12-17-roadmap.md` for the full per-feature work list.
+1. **Take the full flash dump first** — the tools to build the update stick are in `tools/firmware/dump-pkg/`, and two plain FAT32 USB sticks are enough (no Raspberry Pi strictly required).
+2. Verify the backup off-bench (checksums, loop-mount), archive two copies, and only then consider the flash session (`FLASH_ARMED`), which is separate by design.
+3. A **live DLT capture** with verbose CAN logging and a **bench WiFi AP test** of the unit's CSR chip are the other bench wins — they close the mask-semantics/AppID gaps and decide the wireless AA port.
+
+See `docs/2026-12-17-roadmap.md` for the full per-feature work list.
 
 ## Project status — December 2026
 
