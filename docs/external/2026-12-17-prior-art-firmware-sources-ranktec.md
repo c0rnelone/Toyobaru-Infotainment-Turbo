@@ -72,7 +72,10 @@ gives us the roadmap for the QNX side without reverse-engineering it from scratc
   - Another member (Dauntless Devices, diagnostics/customizations vendor) steered away
     from reflashing/rooting direction.
   - OP wants to open-source the method and invites collaboration via DM/repo.
-- **Conclusion:** as of today there is no public, verifiable report of a RankTec-performed
-  flash. The mechanism we have REed (USB REPRO_MNG.csv gate → version → HASHLISTEX) remains
-  the only documented path. The claims can't be validated without either buying the key or
-  hearing from a user with before/after firmware versions.
+- **Conclusion:** no owner report is documented on public forums (gr86.org, ft86club),
+  and no flash methodology is disclosed anywhere public. However, per the project owner
+  (Ian, 2026-12-17), **RankTec's own Discord does contain user reports claiming it works**.
+  Those are vendor-channel testimonials: they confirm customers receive *something* that
+  changes their unit, but not *how* (which gate is bypassed or what gets flashed), so the
+  technical question of the update path remains open. The mechanism we have REed
+  (USB REPRO_MNG.csv gate → version → HASHLISTEX) remains the only publicly documented path.
