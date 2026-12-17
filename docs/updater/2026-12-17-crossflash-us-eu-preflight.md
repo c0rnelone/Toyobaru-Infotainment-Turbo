@@ -26,6 +26,19 @@ Once the EU unit is dumped, diff its flash against the US package payloads — t
 
 
 
+
+## v8 after the third external review (2026-12-17, bench "fable" simulation)
+
+A third reviewer ran a narrative scenario simulation of the whole bench flow against v7. Verdict: **backup-only GO (conditional), flash session NO-GO** — three structural reasons, all fixed in **`hmvup_v8.sh`** (built & packaged, `validate_pkg_v2.py --hmvup hmvup_v8.sh` → 57/57 PASS):
+
+1. **The 3900 MiB cap was a structural flash-blocker** (partitions ≥ cap → SKIP → `DUMP_OK=0` on a tens-of-GB eMMC, tempting to weaken the gate). v8 **dumps big partitions in chunks** (`dd skip=/count=`, files `hdaN.cK.img`, reassembled off-bench) instead of skipping them; `SKIPBIG` no longer exists. Chunk loop ends on a partial (>0 < cap) or empty-after-full chunk; a zero-byte *first* chunk is an ERROR (fail closed). Budget is checked **per chunk**.
+2. **The armed session destroyed the verified backup** (same `HMVUP_DUMP/` dir, prior images deleted first). v8 uses a **per-session directory** (`HMVUP_DUMP/run_<pid>`) and never touches previous sessions — the flash session's fresh dump no longer overwrites the off-bench-verified backup.
+3. **Arming was read hours before the flash and was persistent.** v8 re-verifies `FLASH_ARMED` **after the dump**, requires a **one-shot marker** (`ARMED_USED.TXT`, 8.3-safe, written on the destination at arm time — one flash per destination volume, reset off-bench), checks the updater binary is executable before launching, and appends an on-disk **CORRECTION** to `RESULT.txt` if the destination `umount` fails after writing (v7 left the file claiming `DUMP_OK=1` while memory said 0). Cosmetic: log banner now matches the version.
+
+**Dry-run note:** a no-destination dry run leaves no evidence (log lives in memory; nothing is written without a destination). The useful inventory run is therefore the *first backup-only session WITH destination and WITHOUT `FLASH_ARMED`* — it yields `dev_list.txt`/`fdisk.txt`/`mount.txt` and the real node names, with zero flash risk.
+
+**Bench checklist from the simulation (script for the first sessions)** — environment: real eMMC/USB node names vs `/dev/hda`+`hdaN`; `mount` output format; `ls -l` size field & >2 GiB LFS; `date +%s`; `sync`/`waitfor`/`fdisk` existence and `sync` rc; `dd` rc under ENOSPC (tiny destination on purpose) and mid-dump unplug; `records in/out` vs real partition sizes. Updater/unit: screen behavior during the hook and after an `exit 0` with no flasher; watchdog/timeout on the hook; whether the unit relaunches the update on its own when rebooted with the stick inserted; other package groups flashing on their own; 4 h power endurance on the bench; whether the automounter takes the destination (the `DEST_EXISTING=1` path, which does not unmount). Sizing: per-partition sizes vs the cap, total vs the budget, sustained read+write throughput. Before any `FLASH_ARMED` exists: backup copied off-bench with hashes and inspected, full restore rehearsed end-to-end on a sacrificial unit, and the first thing to do after any flash failure is **pull the destination stick before re-powering** (a re-entry would overwrite the only backup).
+
 ## v7 after two external design reviews (2026-12-17, second round)
 
 Both reviewers re-audited after v6 and returned **NO-GO (very close to GO)** with converging fix lists; all items were applied in **`hmvup_v7.sh`** (built & packaged, `validate_pkg_v2.py --hmvup hmvup_v7.sh` → 57/57 PASS):
