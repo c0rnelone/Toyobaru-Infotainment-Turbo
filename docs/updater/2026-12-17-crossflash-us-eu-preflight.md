@@ -24,9 +24,20 @@ Once the EU unit is dumped, diff its flash against the US package payloads — t
 - [ ] **Units/language defaults**, TPMS, speed units (mph vs km/h defaults).
 - [ ] **CAN set**: does the US firmware register the same 21 RX IDs (our table is from EU `TG7CMM` v11)? A static-table diff of `libcanrcv.so` US vs EU answers this cheaply.
 
+## The dump mechanism and why this pre-flight changed (2026-12-17, v5)
+
+**Correction of an earlier draft of this note:** the flash dump cannot be a separate session from the cross-flash. The dump rides **on** the update flow: our package replaces `hmvup.sh` (the hook the updater runs before flashing) with `hmvup_v4.sh`/`hmvup_v5.sh` (`~/fw-intake/dump-pkg-v2/`), which probes the USB nodes, mounts the **destination volume** (marked `DUMP_TARGET.txt`), dumps the eMMC (`/dev/hda1..31`, 1 MiB blocks, per-partition cap 3900 MiB) to it, and **then always launched** `/usr/bin/hv_soft_vup &` — the official flasher. The flash of the US v14 payload is part of the same session by design (v2–v4 invariant).
+
+Consequences and the v5 changes (`hmvup_v5.sh`, built & packaged):
+
+- **"US without dump" was a real failure mode**: if the destination volume is not mounted/writable at probe time, v4 logs `dump mode = NONE`, dumps **nothing**, and still flashes. v5 turns this into **dump-or-die**: `hv_soft_vup` is only launched if the dump was taken (`WRITE_DIR` non-empty + `RESULT.txt` written). No dump → **abort before any flash write** → the unit keeps its original firmware; the updater screen hangs (power-cycle out; update mode is a manually-invoked screen, nothing is pending).
+- **Dump budget was unrealistic**: v4 allowed 600 s for **all** partitions together. Measured USB throughput on this unit is ~2 MB/s (DLT export ≈ 1.2 GB ≈ 10 min), so 600 s covers ~1.2 GB total and would skip most of the eMMC. v5: **14400 s (4 h)** global, plus a 60 s start margin per partition (no `dd` left half-done by an exhausted budget).
+- **Abort semantics** (what the owner asked): the abort point is **before** the flasher runs — zero partition writes. Open questions to close on the bench: (a) what the updater screen does with `exit 0` and no flasher (hang vs "completed" — either harmless), (b) whether the updater pre-writes anything persistent before the hook (not expected — flasher runs after). The **dry-run abort test** below settles both.
+
 ## Bench protocol (order matters)
 
-1. **Full dump first** (the scheduled test) — this is the restore path; nothing flashes without it.
-2. Build the custom cross-flash package (CSV row + US payload), validate gates in the updater RE harness.
-3. Flash on the bench, capture boot DLT, compare registration map + services against the EU baseline.
-4. Restore path verified (re-flash original dump image) before anything goes near the car.
+1. **Dry-run of the abort** (no destination volume connected): v5 aborts → observe screen hang → power-cycle → normal boot → update screen re-enterable → unit still reports its original version. Validates dump-or-die end to end at zero risk.
+2. **Real dump session**: destination volume connected (and pre-verified writable, with `DUMP_TARGET.txt`, sized ≥ the partitions to take — check the cap: partitions > 3900 MiB are skipped). After the session: read `RESULT.txt`/`hmvup.log` **in hot**, then checksum + loop-mount the dump images before calling it good. Two copies, off the bench machine.
+   - The dump completes **before** `hv_soft_vup` starts, so a flash failure does not destroy the dump — but note the flash to US v14 happens in this same session.
+3. Validate the gates of the cross-flash package in the updater RE harness (§1 above).
+4. Restore path verified before anything goes near the car; keep CONTRIBUTING's rule: never accept an install on the car with anything but a verified official GR86 package.
