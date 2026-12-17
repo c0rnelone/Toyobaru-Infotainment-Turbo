@@ -81,8 +81,16 @@ Chain: `OnReceiveMessage` decodes `req_chk{funckind, mediakind, slot_num}` → s
 - Local-only (not committed): rootfs/kernel images, fake bus scripts, extracted binaries —
   firmware binaries are excluded from this repo by policy.
 
+### Update RPC — round 3b/3c refinements (verified live)
+- Kernel-level ioctl wants **bare JSON** (no `SendMessage:ive:` prefix; that prefix is the WS-7681 framing only). `to` must be the *registered* short name, e.g. `MVUPService@MVUPService`.
+- `from` must be an **endpoint registered on the local bus** (e.g. `RPVCUP@QMVUPService`) — unknown sources are silently dropped.
+- `api.name` is the op name **without** the `Ops` suffix (`Mvup_req_soft_ver_chk`); the framework appends it for lookup (`GetOpsOp`).
+- Delivery and wake-up verified (kernel `dmesg=Y` logs, reader thread wakes ms-synchronized). Remaining blocker: the op's **listener list is empty** — `libcm` cannot complete its handshake with `connectmanager_ps` (`Connection refused` on `@/tmp/SockConnectmanager_`; the process runs but never listens). That handshake is what wires the op listeners; no bus message reaches an op handler until it completes.
+- `gState` (0xb7b528, non-PIE so absolute) was already 1 — it is *not* the gate.
+
 ## Next steps
 
+- [ ] Complete the `connectmanager_ps` handshake so op listeners get wired, then re-fire the RPC.
 - [ ] Confirm gate trace with the corrected RPC payload (in progress).
 - [ ] Map `funckind`/`mediakind`/`slot_num` value semantics (barrier: handler-side switch).
 - [ ] Enumerate all `Mvup_*Ops` + `REPRO/*` service calls relevant to update flows.
