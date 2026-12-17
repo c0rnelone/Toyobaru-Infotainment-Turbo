@@ -24,6 +24,20 @@ Once the EU unit is dumped, diff its flash against the US package payloads — t
 - [ ] **Units/language defaults**, TPMS, speed units (mph vs km/h defaults).
 - [ ] **CAN set**: does the US firmware register the same 21 RX IDs (our table is from EU `TG7CMM` v11)? A static-table diff of `libcanrcv.so` US vs EU answers this cheaply.
 
+
+## v6 after external design review (2026-12-17) — NO-GO fixes
+
+An external design review of the v5 hook (generic embedded-update framing) returned **NO-GO** with a minimal fix list. Findings verified against the script on disk, then fixed in **`hmvup_v6.sh`** (built & packaged, `validate_pkg_v2.py --hmvup hmvup_v6.sh` → 57/57 PASS):
+
+1. **v5 launched the flasher with a failed backup** (critical, false positive): `RESULT.txt` was written unconditionally at the end of the dump phase, so a wrong eMMC node name or every `dd` failing still counted as "backup taken". v6: `DUMP_OK` requires partition-table OK **with verified size**, `OK_COUNT > 0`, `ERR_COUNT == 0`, `SKIP(time) == 0`, and `RESULT` written atomically (`RESULT.tmp` → `mv`, no `|| true` on the final write); stale `RESULT.txt` from previous runs is removed first.
+2. **v5 dump-or-die never fired when the script mounted the destination itself** (order bug): the cleanup loop unmounted and rmdir'd the destination *before* the Phase-3 check, so `RESULT.txt` was gone when checked. v6: decision is evaluated **before** unmounting; logs written before unmount.
+3. **`fsize()` fallback was dead** (`set --` clobbered `$1` → `wc -c` read garbage → returned 0 → truncated file passed the cap check as `OK`). v6: copies `$1` first; empty/zero size is an **ERROR** (fail closed).
+4. **Backup and flash are now decoupled**: v6 is **backup-only by default** — the flasher is launched only if a `FLASH_ARMED` sentinel exists on the update media (deliberately placed for the flash session), and if a destination was present in that session the dump must also be `OK`. The backup session ends without flashing (updater screen hangs → power-cycle; unit keeps its firmware).
+5. Sentinel files are re-verified after the RW remount and **before each `dd`** (hot-unplug of the destination aborts the dump instead of writing into `/tmp`); each `dd`'s stderr is captured per-partition (`dd_hdaN.log`) to audit short reads.
+6. Budget: start margin raised to 2000 s (a capped partition takes ~1950 s at the measured ~2 MB/s); if `date +%s` doesn't work on target, it is **logged** (`TIME=UNKNOWN`) instead of silently disabling the budget.
+
+Bench protocol consequence: **session 2 (backup) ends with the power-cycle and NO flash**; verification + copies happen off-bench; session 3 is the armed flash session. The dry-run abort test (step 1) doubles as validation of the backup-only path.
+
 ## The dump mechanism and why this pre-flight changed (2026-12-17, v5)
 
 **Correction of an earlier draft of this note:** the flash dump cannot be a separate session from the cross-flash. The dump rides **on** the update flow: our package replaces `hmvup.sh` (the hook the updater runs before flashing) with `hmvup_v4.sh`/`hmvup_v5.sh` (`~/fw-intake/dump-pkg-v2/`), which probes the USB nodes, mounts the **destination volume** (marked `DUMP_TARGET.txt`), dumps the eMMC (`/dev/hda1..31`, 1 MiB blocks, per-partition cap 3900 MiB) to it, and **then always launched** `/usr/bin/hv_soft_vup &` — the official flasher. The flash of the US v14 payload is part of the same session by design (v2–v4 invariant).
