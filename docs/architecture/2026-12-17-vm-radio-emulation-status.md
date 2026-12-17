@@ -5,6 +5,10 @@ eventually the UI) so that risky operations are rehearsed on the VM before touch
 
 **Status: boots and runs headless. Update-service RPC under active RE (round 3). HMI not emulated.**
 
+> Reproduction guide (QEMU launch, stack startup, PRCM activation, RPC test,
+> stick layout, pitfalls): `2026-12-17-vm-setup-guide.md` (same folder).
+> Tools: `tools/vm-emulation/` in the repo root.
+
 ## What works
 
 ### Boot
@@ -137,9 +141,14 @@ EXFM shm (bootFactor 0x20, WUR=2, powerState=1) and restarting the daemon so its
 
 ## Next steps
 
-- [ ] Round 3h: bring up the PRCM channel and switch SoftVup to Active with real tooling.
-- [ ] Resolve `service_bus.ko` receive semantics (tid/queue filter) so the Call reaches `Ops::OnReceiveMessage`. (solved, rounds 3c-3f: bare JSON, registered from, correct op name)
-- [ ] Confirm gate trace with the corrected RPC payload (in progress).
+- [x] Round 3h/3i: PRCM channel up with stock binaries; SoftVup reaches Active
+      naturally (bitmask 0xaeacf6=0x07, control state 2, start state 8).
+- [x] RPC reaches `Mvup_req_soft_ver_chkHandler`: reply changed `-5` → `6`
+      (first real update-logic response, 2026-12-17).
+- [ ] Decode reply `6` (result-code enum in `Mvup_req_soft_ver_chk` @0x4b68e0).
+- [ ] Confirm gate trace with a well-formed package: stick must use
+      `SOFTPKG/COMMON/` or `SOFTPKG/<model-id>/ALLUPD-NAVI.pkg` + root
+      `REPRO_MNG.csv` (old dummy used `MSOC/<model>/`, which is not searched).
 - [ ] Map `funckind`/`mediakind`/`slot_num` value semantics (barrier: handler-side switch).
 - [ ] Enumerate all `Mvup_*Ops` + `REPRO/*` service calls relevant to update flows.
 - [ ] Evaluate QNX-side emulation for the HMI (vfio iGPU vs static UI analysis).
