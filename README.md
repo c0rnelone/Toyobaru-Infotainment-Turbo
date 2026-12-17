@@ -21,6 +21,16 @@ Collaborative project to study and modify the firmware of the Toyota GR86 / Suba
 | `patches/` | Modifications over the original firmware |
 | `dumps/`   | Firmware dumps. **Not uploaded to git** (they are large and copyrighted); shared separately |
 
+## 🚨 Critical next step (what we need from collaborators)
+
+**Everything is blocked on one physical step: a bench session with a real unit.** All firmware analysis (CAN map, wireless AA port plan, wallpaper tooling, OTA channel, updater gates) is done or documented; what's missing is data from the hardware:
+
+1. **A full flash dump** of a unit (backup before anything else — the tools to build the update stick are in `tools/firmware/dump-pkg/` and the session protocol is written).
+2. A **live DLT capture** with verbose CAN middleware logging (closes the mask-semantics and AppID→service gaps).
+3. A **bench WiFi AP test** of the unit's CSR chip (decides the wireless AA port).
+
+**You can help if you own a GR86/BRZ (ZN8/ZD8) head unit** and can power it on a bench (12 V supply): two plain FAT32 USB sticks are enough (see `tools/firmware/dump-pkg/README.md` — no Raspberry Pi strictly required). Read `docs/2026-12-17-roadmap.md` for the full per-feature work list.
+
 ## Project status — December 2026
 
 Full per-feature breakdown (done vs missing, with concrete steps) lives in **[docs/2026-12-17-roadmap.md](docs/2026-12-17-roadmap.md)**. Short version:
