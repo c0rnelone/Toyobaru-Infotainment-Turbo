@@ -5,7 +5,7 @@
 **Sources:** QNX v11 (`basefs`+`early.ifs`, extracted) + Linux rootfs **v14** (`gr86/v14_Linux_rfs.img`, mounted at `/mnt/g86v14`).
 **Method:** fully offline analysis; nothing flashed. *Caveat:* the QNX service catalog is v11 and the Linux side is v14; the architecture (AA=USB, cluster=MIDDraw, HMI=.swf views) is consistent across versions.
 **Convention:** **[V]** verified in symbols/strings/RE · **[I]** inference · **[GAP]** no evidence.
-**Companion:** `docs/2026-12-16-hu-architecture-map.md` + `docs/hu-functions-map.json` (full function catalog).
+**Companion:** `docs/architecture/2026-12-16-hu-architecture-map.md` + `docs/architecture/hu-functions-map.json` (full function catalog).
 
 Analysis scope: radio customization — (1) wireless Android Auto, (2) drawing on the dashboard/cluster screen, (3) changing the wallpapers.
 
@@ -13,7 +13,7 @@ Analysis scope: radio customization — (1) wireless Android Auto, (2) drawing o
 
 ## 1. Wireless Android Auto — the GR86 doesn't ship it, **but the Subaru CP1.5 package does** [V]
 
-> **Post-hoc research note:** the wireless AA stack **exists in the Subaru CP1.5 package (FM1W)** (`libaauto-tcp-transport.so`, `libTelWifiServicesvcontainer.so`, `WifiReconnectingStatus`). Full detail and enablement path in **`docs/2026-12-16-wireless-aa-cp15-subaru.md`**. The summary in this section describes only the GR86.
+> **Post-hoc research note:** the wireless AA stack **exists in the Subaru CP1.5 package (FM1W)** (`libaauto-tcp-transport.so`, `libTelWifiServicesvcontainer.so`, `WifiReconnectingStatus`). Full detail and enablement path in **`docs/wireless-aa/2026-12-16-wireless-aa-cp15-subaru.md`**. The summary in this section describes only the GR86.
 
 The Android Auto stack of this HU (GR86) is **wired-only (USB)**, via **AOAP/AOA** (Android Open Accessory Protocol). There is no wireless transport **in the GR86 firmware**.
 
@@ -28,7 +28,7 @@ The Android Auto stack of this HU (GR86) is **wired-only (USB)**, via **AOAP/AOA
 
 **Why it is not wireless [V]:** searching for `wireless`/`wifi`/`wfd`/`miracast`/`p2p`/`direct` across the **entire** AA stack = **0 hits**. The apparent `5G`/`tcp`/`socket` hits are artifacts (length prefixes in mangled names like `_ZN25Gal...`, and generic boost::asio networking). The HU **does have WiFi** (`libwpa_client.so`, `libWifiHotspotServicesvcontainer.so`, `libConnectionServicesvcontainer.so`) but it is **not wired into Android Auto**.
 
-**What would be needed for wireless AA:** a WiFi transport (phone↔HU associating over WiFi) + the wireless AA protocol. **They no longer need to be developed from scratch:** the Subaru CP1.5 package ships them (`libaauto-tcp-transport.so` + `libTelWifiServicesvcontainer.so` + `WifiReconnectingStatus`). The realistic path is to **port those components** to the GR86 (same ADIT/CP1 hardware family) — see `docs/2026-12-16-wireless-aa-cp15-subaru.md`.
+**What would be needed for wireless AA:** a WiFi transport (phone↔HU associating over WiFi) + the wireless AA protocol. **They no longer need to be developed from scratch:** the Subaru CP1.5 package ships them (`libaauto-tcp-transport.so` + `libTelWifiServicesvcontainer.so` + `WifiReconnectingStatus`). The realistic path is to **port those components** to the GR86 (same ADIT/CP1 hardware family) — see `docs/wireless-aa/2026-12-16-wireless-aa-cp15-subaru.md`.
 
 **What does exist (wired AA):** connect the phone via USB → the phone switches to *accessory mode* → AOAP session → `androidauto_ps` renders. Service functions (`AndroidAutoService`, QNX side and Linux user side): `AaScreenModeOn/Off`, `State`, `DispStatus`, `AndroidAutoScreenStatus`, `MediaPlaybackMetadata/Status`, `NavigationStatus`, `NavigationNextTurnInformation`, `DistanceToGuidancePoint`, `GetNextGuidanceInfo`, `KeyInput`, `InvokeApplication`, `RequestCallDispOperation`, `RequestMediaDispOperation`, `RequestMediaPlayOperation`, `NotifyAndroidAutoDeviceConnection`, `NotifyDeviceSettingInfo`, `SetDeviceSetting`, `CancelDeviceSetting`, `DeleteDeviceSetting`, `SplitScreenOperationStatus`, `VRStatus`, `EnableAOAP`/`DisableAOAP`/`PermittedAOAPDevice` (pairing).
 

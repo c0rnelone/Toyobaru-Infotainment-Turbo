@@ -35,10 +35,10 @@ no discrepancy was found. The 9 `bzImage` entries with `ffffffff` sentinel CRC a
    `T47CMM122-080` (GR86 2022, v10 per the USA TSB). That is **not** this project's reference
    unit. The project reference unit is a **GR86 (Europe), HU software `TG7CMM130-680`**, read
    from the HU "System Information" menu and confirmed in DLT on 2026-12-10 — see
-   `docs/2026-12-15-observed-hu-software-versions.md`. `T47CMM122-080` belongs to a different
+   `docs/hardware/2026-12-15-observed-hu-software-versions.md`. `T47CMM122-080` belongs to a different
    (2022MY, USA family) unit, not the one we build against.
 2. **Cross-model identity of key payloads.** The BRZ v14 repack analyzed the same day
-   (`docs/2026-12-16-v14-brz-repack-forensics.md`) shares with the GR86 zips:
+   (`docs/updater/2026-12-16-v14-brz-repack-forensics.md`) shares with the GR86 zips:
    - **[V]** `bzImage` MD5 identical **v13 = v14 = `62ca64da…`** — the kernel is frozen from
      v13 onward across both model lines.
    - **[V]** The CSV (`REPRO_MNG.csv`) is byte-identical **GR86 ↔ BRZ at v14**.

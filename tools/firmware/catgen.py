@@ -2,7 +2,7 @@
 """Generate the per-component function catalog from symbols_map.json:
 - separates C++ boilerplate (std/boost/typeinfo/vtable) from functional functions
 - extracts service components (nativesc::X::YService::Z) and properties (XProperty)
-Output: docs/hu-functions-map.json (compact) + markdown fragments."""
+Output: docs/architecture/hu-functions-map.json (compact) + markdown fragments."""
 import json, re, os, collections
 
 WORK = os.path.expanduser('~/fw-intake')
@@ -89,7 +89,7 @@ def main():
             cat[path] = {'path': path, 'fs': v['fs'], 'size': v['size'], 'kind': v.get('kind')}
             continue
         cat[path] = catalog_component(path, v)
-    out = f'{REPO}/docs/hu-functions-map.json'
+    out = f'{REPO}/docs/architecture/hu-functions-map.json'
     json.dump(cat, open(out, 'w'), indent=1, ensure_ascii=False)
     print('JSON:', out, os.path.getsize(out), 'bytes')
     # human-readable digest for writing the architecture map

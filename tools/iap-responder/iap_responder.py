@@ -2229,6 +2229,13 @@ def main():
                     help="abre UN protocolo EAP (p.ej. 0x22) con ea_sid=0x0001 "
                          "y lo mantiene indefinidamente para navegar menus de "
                          "la HU con el canal vivo")
+    ap.add_argument("--eap-send", metavar="HEXFRAME", default=None,
+                    help="INYECTAR activamente (build #8): frame de app en "
+                         "hex (p.ej. '00A50B01...') enviado por la sesion de "
+                         "enlace EA (0x0C) tras cada EA00 del barrido "
+                         "--eap-probe (o del --eap-hold); la reaccion de la HU "
+                         "queda en el log (EA<) y en su DLT. Implica barrido "
+                         "si no se da --eap-hold")
     ap.add_argument("--msc-lun", metavar="FICHERO", default=None,
                     help="(OPCIONAL, default OFF) imagen p.ej. "
                          "toyo_ntfs.img como LUN0 de una funcion "
@@ -2244,6 +2251,16 @@ def main():
         eap_hold = int(args.eap_hold, 16)
         if eap_hold == 0:
             ap.error("--eap-hold 0x0000 prohibido (ea_sid/proto 0 reservado)")
+    eap_send = None
+    if args.eap_send is not None:
+        try:
+            eap_send = bytes.fromhex(args.eap_send.replace(" ", ""))
+        except ValueError:
+            ap.error(f"--eap-send '{args.eap_send}': hex invalido")
+        if not eap_send:
+            ap.error("--eap-send: frame vacio")
+        if eap_hold is None:
+            args.eap_probe = True   # inyeccion implica barrido salvo --eap-hold
 
     log = Logger(args.logs)
     log.log(f"# ep0 C0 53 -> {carplay_cap.hex()} "
@@ -2267,7 +2284,8 @@ def main():
             log.log(f"===== ronda {rnd} =====")
             try:
                 run_round(tr, log, proactive=(True if args.proactive else None),
-                          eap_probe=args.eap_probe, eap_hold=eap_hold)
+                          eap_probe=args.eap_probe, eap_hold=eap_hold,
+                          eap_send=eap_send)
             except LinkResetError as e:
                 # C2: un RST resetea SOLO el link — sin rearmar el gadget
                 log.log(f"# RST del peer ({e}) — link reseteado, sin tocar el gadget")
@@ -2316,7 +2334,8 @@ def main():
     return 0
 
 
-def run_round(tr, log, proactive=None, eap_probe=False, eap_hold=None):
+def run_round(tr, log, proactive=None, eap_probe=False, eap_hold=None,
+              eap_send=None):
     link = Link(tr, log, proactive=proactive)
     if not link.negotiate():
         log.log("# negociacion fallida (HU muda) — ver PLAN_COCHE.md variantes")
@@ -2336,7 +2355,8 @@ def run_round(tr, log, proactive=None, eap_probe=False, eap_hold=None):
             log.log(f"# post-auth burst abortado: {e}")
     if eap_probe or eap_hold is not None:
         try:
-            _eap_phase(sess, log, eap_probe=eap_probe, eap_hold=eap_hold)
+            _eap_phase(sess, log, eap_probe=eap_probe, eap_hold=eap_hold,
+                       eap_send=eap_send)
         except (TimeoutError, ConnectionError, LinkResetError) as e:
             log.log(f"# fase EAP abortada: {e}")
             return
@@ -2482,8 +2502,22 @@ def _eap_listen(sess, seconds, tag):
                          f"({type(e).__name__}: {e}) descartado — sigo")
 
 
-def _eap_phase(sess, log, eap_probe=False, eap_hold=None):
-    """eap_analisis §2.2: --eap-probe (barrido secuencial) y --eap-hold."""
+def _eap_send_frame(sess, log, ea_sid, data):
+    """Build #8: inyeccion activa del primer frame de app por la sesion de
+    enlace EA (0x0C). La reaccion de la HU (si la hay) la loguea la escucha
+    como EA< y ademas queda en el DLT de la HU (iap2_service enruta el
+    datagrama a la app del protocolo)."""
+    log.log(f"# EA> INYECCION ea_sid={ea_sid:#06x} {len(data)}B: {data.hex()}")
+    try:
+        sess.send_ea_data(ea_sid, data)
+        log.log("# EA> datagrama enviado por 0x0C (ACK del link en el log)")
+    except (TimeoutError, ConnectionError, LinkResetError) as e:
+        log.log(f"# EA> INYECCION fallo: {type(e).__name__}: {e} — sigo")
+
+
+def _eap_phase(sess, log, eap_probe=False, eap_hold=None, eap_send=None):
+    """eap_analisis §2.2: --eap-probe (barrido secuencial) y --eap-hold;
+    build #8: --eap-send inyecta <data> tras cada EA00."""
     if not sess.ea_protocols:
         log.log("# sin protocolos EAP anunciados por la HU (param 0x000A)")
         return
@@ -2500,6 +2534,8 @@ def _eap_phase(sess, log, eap_probe=False, eap_hold=None):
         log.log(f"# EAP hold: abriendo proto {proto_id:#04x} ({name}) "
                 "indefinidamente")
         sess.start_ea(proto_id, 0x0001)
+        if eap_send is not None:
+            _eap_send_frame(sess, log, 0x0001, eap_send)
         _eap_listen(sess, 1e9, "hold")
         return
     # --eap-probe: barrido secuencial con ea_sids 0x0001/2/3 (nunca 0x0000)
@@ -2512,6 +2548,8 @@ def _eap_phase(sess, log, eap_probe=False, eap_hold=None):
         except (TimeoutError, ConnectionError, LinkResetError) as e:
             log.log(f"# EA00 fallo para {name}: {e}")
             continue
+        if eap_send is not None:
+            _eap_send_frame(sess, log, ea_sid, eap_send)
         _eap_listen(sess, 8.0, f"probe {name}")
         try:
             sess.stop_ea(ea_sid)

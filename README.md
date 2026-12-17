@@ -8,10 +8,31 @@ Collaborative project to study and modify the firmware of the Toyota GR86 / Suba
 
 | Folder    | Content |
 |------------|-----------|
-| `docs/`    | Notes: hardware, partitions, access points (UART, USB, JTAG), findings |
+| `docs/`    | Notes: hardware, partitions, access points (UART, USB, JTAG), findings — organized per feature (see below) |
+| `docs/can/` | CAN bus research: decoded RX/TX map, registration model, vehicle signals (RPM, gear) |
+| `docs/wireless-aa/` | Wireless Android Auto: the CP1.5 stack and the port plan |
+| `docs/personalization/` | Wallpapers, themes, cluster customization |
+| `docs/updater/` | Official zips analysis, updater gates, dump package |
+| `docs/architecture/` | HU architecture map (binaries, exports), firmware RE guides |
+| `docs/apps/` | App development and installation |
+| `docs/hardware/` | iAP2/USB interface behavior, observed software versions |
+| `docs/catalog/` | A11–A14 firmware catalog |
 | `tools/`   | Scripts to extract, unpack and repack the firmware |
 | `patches/` | Modifications over the original firmware |
 | `dumps/`   | Firmware dumps. **Not uploaded to git** (they are large and copyrighted); shared separately |
+
+## Project status — December 2026
+
+Full per-feature breakdown (done vs missing, with concrete steps) lives in **[docs/2026-12-17-roadmap.md](docs/2026-12-17-roadmap.md)**. Short version:
+
+- **CAN map** — done [V]: 21 RX + 3 TX IDs decoded and cross-validated; RPM = `0x040` (bytes 2–3 LE, mask `0x3fff`). Open: mask semantics + AppID→service (needs a live DLT capture).
+- **Wireless AA port** — stack located in Subaru CP1.5, port plan (~16 files) written. Open: bench test of the CSR chip's AP mode, receiver ABI.
+- **Wallpapers** — located and decoded; working decoder (`tools/firmware/atf_decode.py`). Open: re-encode round trip + updater hash acceptance.
+- **Updater/USB** — gates understood, custom dump package built. Open: **the real unit flash dump** (current overall blocker).
+- **OTA channel** — client identified; injection ruled out (RSA-signed packages); observation only.
+- **Cluster** — render pipeline mapped; open: `data_id` vocabulary + route decision.
+
+**Current overall blocker:** all open threads converge on one physical step — the real unit dump + a bench setup.
 
 ## Sources
 
