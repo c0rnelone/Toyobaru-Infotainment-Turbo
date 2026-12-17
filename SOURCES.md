@@ -30,7 +30,7 @@ copyrighted firmware is redistributed here (see CONTRIBUTING.md §3).
 [Supra NBT-AAD](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/tree/e9da2164dae20ac0306600ee33f622084f96ceaf)
 (PolyForm Noncommercial 1.0.0), [NBTApps](https://github.com/tom-pryor/nbtapps)
 and its [package catalogue](https://github.com/tom-pryor/nbtapps-packages)
-inform the [wireless projection and distribution study](docs/2026-12-16-supra-idrive6.md).
+inform the [wireless projection and distribution study](docs/wireless-aa/2026-12-16-supra-idrive6.md).
 
 ## Community knowledge (public forums)
 
