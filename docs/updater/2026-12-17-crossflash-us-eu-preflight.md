@@ -25,6 +25,22 @@ Once the EU unit is dumped, diff its flash against the US package payloads — t
 - [ ] **CAN set**: does the US firmware register the same 21 RX IDs (our table is from EU `TG7CMM` v11)? A static-table diff of `libcanrcv.so` US vs EU answers this cheaply.
 
 
+
+## v7 after two external design reviews (2026-12-17, second round)
+
+Both reviewers re-audited after v6 and returned **NO-GO (very close to GO)** with converging fix lists; all items were applied in **`hmvup_v7.sh`** (built & packaged, `validate_pkg_v2.py --hmvup hmvup_v7.sh` → 57/57 PASS):
+
+1. **The `ARMED`-without-destination hole is closed**: flash requires **`ARMED=1` AND `DUMP_OK=1` in the same session** — the flash session carries the destination USB too and re-dumps before flashing; there is no path that launches the flasher without a validated dump present.
+2. **Sentinels are re-verified immediately after each mount/remount and *before* `dir_writable`** (v6 could touch `.hmvup_wtest` on the wrong volume after a re-enumeration).
+3. **`RESULT.txt` write is hard-failed**: `echo` rc checked + non-empty (`-s`) + `sync` + `mv` rc checked, no `|| true` on the critical path; any failure forces `DUMP_OK=0`. Decision and Phase-3 action are logged **before** unmounting.
+4. **`DEST_LOST` flag**: a mid-dump loss of the destination sentinel stops writing anything further to the target (no orphan files in `/tmp`, no blocked `rmdir`).
+5. **Per-run output hygiene**: previous run's `hda*.img` / `dd_*.log` / `RESULT.*` are removed before dumping (no mixed images, no stale-`RESULT.txt` confusion); `mkdir` of the output dir failing aborts instead of falling back to the volume root.
+6. **`umount` of the destination is return-code checked** — a failed unmount (deferred write-cache error) zeroes `DUMP_OK` and blocks flashing.
+7. **`fsize()` no longer falls back to `wc -c`** (which would re-read a 3.9 GiB file over ~32 min at the measured throughput); `ls -l` failing or overflowing returns empty → treated as ERROR (fail closed).
+8. Budget margin raised to 2400 s (2 MB/s decimal → 2045 s worst case per capped partition).
+
+Documented **bench-verifiable uncertainties** (both reviewers flag them; the dry-run settles them): QNX `date +%s` support, `ls -l` field 5 format / >2 GiB LFS, `dd` return codes on short reads, real eMMC node naming (`hda` vs `hd0tNN`), `mount -u -o rw` on `fs-dos`, LFN (8.3) support for the sentinel names, `exit 0` semantics of the update orchestrator, and whether the flasher survives with the media unmounted. Known accepted limits: partitions mounted RW during the dump are captured crash-consistent only; hardware boot partitions (boot0/RPMB) are outside `/dev/hda`; no per-`dd` timeout exists in stock QNX (budget is checked between partitions).
+
 ## v6 after external design review (2026-12-17) — NO-GO fixes
 
 An external design review of the v5 hook (generic embedded-update framing) returned **NO-GO** with a minimal fix list. Findings verified against the script on disk, then fixed in **`hmvup_v6.sh`** (built & packaged, `validate_pkg_v2.py --hmvup hmvup_v6.sh` → 57/57 PASS):
