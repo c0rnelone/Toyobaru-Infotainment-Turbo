@@ -14,7 +14,7 @@ copyrighted firmware is redistributed here (see CONTRIBUTING.md §3).
 3. **FCC ID filings (fccid.io)** — HYQDNNS118 / HYQDNNS114 / HYQDNNS111 / HYQDNNS125: internal
    photos of the Denso CCU, publicly filed with the regulator.
 
-## Open-source tools and projects
+## Tools and reference projects
 
 4. `github.com/sparkcyf/subaru-denso-tools` — `unpack_pkg.py`, `verify_hashlistex.py`,
    `prepare_qnx_host.py`, QEMU-KVM configuration.
@@ -27,10 +27,30 @@ copyrighted firmware is redistributed here (see CONTRIBUTING.md §3).
 10. `askac/dumpifs` — QNX IFS extraction.
 11. Ghidra, radare2, binwalk, qemu — RE/emulation tooling.
 
+[Supra NBT-AAD](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto/tree/e9da2164dae20ac0306600ee33f622084f96ceaf)
+(PolyForm Noncommercial 1.0.0), [NBTApps](https://github.com/tom-pryor/nbtapps)
+and its [package catalogue](https://github.com/tom-pryor/nbtapps-packages)
+inform the [wireless projection and distribution study](docs/2026-12-16-supra-idrive6.md).
+
 ## Community knowledge (public forums)
 
 12. gr86.org, ft86club.com, subaruoutback.org, gen6firmware.com, r/CarHacking, XDA, mhhauto,
     mibwiki — dump methods, dealer-mode findings, OTA behaviour, platform notes.
+
+The [GR86/BRZ community thread](https://www.reddit.com/r/GR86/comments/1ylqaxe/opensource_gr86brz_infotainment_project_looking/)
+contains the following **unverified owner reports** from 15–16 December 2026.
+Keep these separate from versions confirmed by photos or diagnostic logs.
+
+| Vehicle | Report | Evidence still needed |
+|---|---|---|
+| US 2023 BRZ | `FG1CMM140-570` and at least one previous OTA update | Redacted system information screen |
+| 2022 base BRZ, market unspecified | Wi-Fi updates available, no visible hotspot option | Access-point capability cannot be inferred from the menu |
+| European BRZ | Production date reported as 11 October 2023, model year uncertain | Model year and software version |
+| Japanese-market GR86/BRZ | Different head unit and possible missing cluster connector | Part numbers and trim-specific documentation |
+
+Two potential contributions remain unverified. SubPixelThief described an
+Android Auto telemetry app for a ZD8 BRZ. EthanBezz described early work on
+OEM radio customisation. No public source repository was verified for either.
 
 ## Community-shared reference firmware (not redistributed)
 
