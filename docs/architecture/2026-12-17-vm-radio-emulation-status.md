@@ -88,9 +88,15 @@ Chain: `OnReceiveMessage` decodes `req_chk{funckind, mediakind, slot_num}` → s
 - Delivery and wake-up verified (kernel `dmesg=Y` logs, reader thread wakes ms-synchronized). Remaining blocker: the op's **listener list is empty** — `libcm` cannot complete its handshake with `connectmanager_ps` (`Connection refused` on `@/tmp/SockConnectmanager_`; the process runs but never listens). That handshake is what wires the op listeners; no bus message reaches an op handler until it completes.
 - `gState` (0xb7b528, non-PIE so absolute) was already 1 — it is *not* the gate.
 
+### Round 3d — wiring fixed, kernel receive semantics is the last gap
+- **`connectmanager_ps` root cause found:** its main thread died at `mq_open(..., mq_maxmsg=80)` with `EINVAL` because `/proc/sys/fs/mqueue/msg_max=10` (kernel default). With `msg_max=100`, CM binds `@/tmp/SockConnectmanager_` + listens, `libcm` connects — `Connection refused` spam gone, production wiring complete (op map populated, op+0x30 has its listener, handler slot connected, service init flag set).
+- **`gState` gate cleared** (see below) — writing `gState=1` via `/proc/pid/mem` changed nothing.
+- **Last gap:** the kernel module (`service_bus.ko`) receives (`dmesg [pid] [BUS] receive`) and wakes the reader (`ioctl 0x62/0x06`), but the reader returns to the `0x62/0x05` wait without consuming. Suspected tid/queue semantics of the receive path — round 3e documents the exact registration vs fetch rules.
+
 ## Next steps
 
-- [ ] Complete the `connectmanager_ps` handshake so op listeners get wired, then re-fire the RPC.
+- [ ] Resolve `service_bus.ko` receive semantics (tid/queue filter) so the Call reaches `Ops::OnReceiveMessage`.
+- [ ] Complete the `connectmanager_ps` handshake so op listeners get wired, then re-fire the RPC. (done, round 3d)
 - [ ] Confirm gate trace with the corrected RPC payload (in progress).
 - [ ] Map `funckind`/`mediakind`/`slot_num` value semantics (barrier: handler-side switch).
 - [ ] Enumerate all `Mvup_*Ops` + `REPRO/*` service calls relevant to update flows.
