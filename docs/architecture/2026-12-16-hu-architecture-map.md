@@ -4,7 +4,7 @@
 **Date:** 2026-12-16
 **Sources:** QNX `basefs` + `early.ifs` from GR86 v11 (`gr86_rb_update_2022_GR86_HU_A_11.zip`, extracted and mounted with `qnx6`+`dumpifs`) and Linux rootfs v14 (`gr86/v14_Linux_rfs.img`).
 **Method:** fully offline analysis; nothing flashed.
-**Companion:** `docs/hu-functions-map.json` = machine-readable catalog of **all** functions exported/imported by the 200 binaries and libs (134,020 exports). Regenerable from the firmware with `tools/firmware/symextract.py` + `tools/firmware/catgen.py` (not versioned per repo policy).
+**Companion:** `docs/architecture/hu-functions-map.json` = machine-readable catalog of **all** functions exported/imported by the 200 binaries and libs (134,020 exports). Regenerable from the firmware with `tools/firmware/symextract.py` + `tools/firmware/catgen.py` (not versioned per repo policy).
 **Convention:** **[V]** directly verified (symbols/RE/trace) · **[I]** inference · **[GAP]** no evidence yet.
 
 The firmware contains **no** sections (ELF stripped); dynamic symbols are read via `objdump -T` (PT_DYNAMIC). C++ names are demangled with `c++filt`.
@@ -33,7 +33,7 @@ QNX uses **SLM** (System Launch Manager) with `etc/slm-config*.xml` files:
 
 ## 3. CAN stack [V — deep RE]
 
-Full RE detail in `docs/2026-12-16-vehicle-data-app-feasibility.md` §10. Summary:
+Full RE detail in `docs/can/2026-12-16-vehicle-data-app-feasibility.md` §10. Summary:
 
 - **`CANMID_UART`** (daemon, 217 KB): sole linker of `libcanrcv.so`. Classes `UARTMessenger`/`SimpleReceiver`/`SimpleSender` (namespace `HCUPF::RMCANMiddle`); access to `/dev/uart1` via `devctl()`; transport ACK `ACK[ID:0x%03x, seq_no]`; logs raw 9-byte frames (`, RCV_FRAME[`) with M/S bit (bit 7 of byte 4). Notable imports: `DU_ClearDiagCode`, `iofunc_close_ocb_default`, `dispatch_unblock`, `timer_create`.
 - **`libcanrcv.so`** (early, 72 KB, 73 exports): API `CANLIB_Set_rcv_bit_mask`, `CANLIB_Del_rcv_bit_mask`, `CANLIB_Set_rcv_data`, `CANLIB_Reset_fixed_data`, `CANLIB_Notify_DiagMask`, callbacks `CANLIB_cb_vehicle_parameter_confirm`, `CANLIB_cb_power_status`. **Static table of 21 CAN-IDs** @0xaae0 (closed RX set, cross-validated against the trace). Per-CAN-ID store (328 B record: +4 subscriber count, +8 array of 16×u32 AppIDs, +72 array of 16×u64 masks; max 16 subscribers/ID, error `fd over`). Per-message diagnostics (timers `diagCheckCounterFail`, `diagCheckNonArrivalFail`, `diagCountCheckSum`, `Canlib_rcv_can_decision_failure`, `diagFailRecoveryTimer`).
@@ -136,7 +136,7 @@ Linux: `MySubaruService` (+`.service`), `TravelLinkService` (+`.service`), `Node
 
 ## 22. Function catalog (companion) [V]
 
-`docs/hu-functions-map.json`: for each of the 200 binaries/libs (198 ELF), `{path, fs, size, n_exports, n_imports, n_boilerplate, n_funcionales, componentes{dominio::clase: [miembros]}, propiedades{dom_lado.Prop: n}, funciones_planas[], otros[], imports_notables[], imports_cpp[]}`. The 134,020 exports include C++ boilerplate (std/boost/typeinfo/vtable) separated from the functional functions.
+`docs/architecture/hu-functions-map.json`: for each of the 200 binaries/libs (198 ELF), `{path, fs, size, n_exports, n_imports, n_boilerplate, n_funcionales, componentes{dominio::clase: [miembros]}, propiedades{dom_lado.Prop: n}, funciones_planas[], otros[], imports_notables[], imports_cpp[]}`. The 134,020 exports include C++ boilerplate (std/boost/typeinfo/vtable) separated from the functional functions.
 **Regenerate:** `tools/firmware/symextract.py` (extract + `objdump -T` + `c++filt` → `symbols_map.json`) and `tools/firmware/catgen.py` (curation → repo JSON). Require the firmware mounted (not versioned).
 
 ## 23. Gaps and next steps [GAP]

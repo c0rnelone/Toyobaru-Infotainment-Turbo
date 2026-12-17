@@ -139,3 +139,15 @@ The corpus includes the DLT context **`DN_CANMID_LIB`** (appid `CAN2LIBC` = libc
 - Libcanrcv also logs `[CANLIB][OUT]can_id=X,fail=Y,fd_num=Z` (diag state per ID), `[CANLIB]can_id=X, option_ecu_exist=1` (ECU existence per message: observed on 0x32b and 0x651), `[CANLIB][IG][Param]IG [0]->[0]` (ignition state).
 - **AppID→service-name mapping: [GAP]** — no DLT context other than CANMID logs its CAN registration (grep `AppID`/`registerReceive`/`canmid` across the whole corpus: 0 hits outside `DN_CANMID_*`). Ways to close it: (a) live capture with controlled activity (launch CarPlay/AA and observe which AppID receives data), (b) RE of the `service_bus` broker (id assignment on connection), (c) timestamp correlation with each service's init logs at boot (HU clock unreliable across boots).
 - **CAN boot** (`slm-config-uart.xml`): `devc-serpci` (PCI 8086:5aee → /dev/ser2 @921600 8N) → `devc-uartmid` (multiplexer) → `/dev/uart1` → `CANMID_UART` → `can-started` → `stc`, `vsi`. The physical CAN↔UART bridge goes through that PCI serial port.
+## 11. On-vehicle cross-check — collaborator multi-bus logging [V, 2026-12-16]
+
+A collaborator with multi-bus CAN logging on a second unit measured the real traffic and cross-checked our decoded map:
+
+- **The HU ("Navigation ECU" in Toyota terms, "Cockpit Control" in Subaru's) sits on the Exterior Connection (EC) bus.** Consistent with the wiring glossary of the 2023MY BRZ manual (PubNo G4610BE): `(J)_E/C CAN_H/L` = *Exterior connection CAN*, one of the 7 named buses in the car.
+- **RPM travels in CAN-ID `0x040`**: bytes 2–3, little endian, mask `0x3fff`; it circulates on **5 of the 6 active buses**, EC confirmed among them. This **closes the "which CAN-ID carries engine speed" gap** of §10.1: `0x040` is in the HU RX set (subscribed by apps 5, 9, 11–14).
+- **`0x6BA` (one of the 3 TX IDs of the map) never appears** in their logs on any bus. The other two TX IDs (`0x6B1`, `0x6BB`) do circulate, content unknown — remains **[GAP]**.
+- Of the RX set, **`0x048`, `0x228`, `0x321`, `0x322`, `0x323`, `0x325` were never observed** in their logs on any bus — registered by the HU firmware (static table §10.3) but not circulating on their unit. Notably `0x325` was the first registration in our offline DLT trace, so **registrations are not proof of live traffic**; these six look conditional (feature/market-dependent) or emitted in states their unit never reached.
+- The rest of the RX IDs **do circulate on the EC bus**, matching the HU's bus assignment.
+- All listed IDs observed with **DLC 8** — consistent with the 64-bit mask model of §10.2 (subscriptions are per-bit within an 8-byte payload).
+
+**Open tension [I]:** the apps subscribing to `0x040` register mask `0x40008000` (§10) = **bits 15 and 31** of the payload, while the measured RPM field is bytes 2–3 mask `0x3fff` = **bits 16–29**. Non-overlapping: either the HU apps consume *other* signals of `0x040` (bits 15/31) than the RPM field, or the mask semantics need re-reading (§10.2 is inference, not verified). A live capture of `RCV_FRAME` payloads (daemon log level) plus the app consuming them would settle it — remains **[GAP]**.

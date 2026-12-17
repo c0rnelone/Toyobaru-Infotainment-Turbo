@@ -186,7 +186,7 @@ def scan_pkg(zf, member):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dumps", type=Path, default=Path("dumps/gr86_hu_a"))
-    parser.add_argument("--out", type=Path, default=Path("docs/gr86-hu-a11-a14-catalog.json"))
+    parser.add_argument("--out", type=Path, default=Path("docs/catalog/gr86-hu-a11-a14-catalog.json"))
     parser.add_argument("--sha256", type=Path, default=None,
                         help="checksum manifest (default: <dumps>/all.sha256)")
     args = parser.parse_args()

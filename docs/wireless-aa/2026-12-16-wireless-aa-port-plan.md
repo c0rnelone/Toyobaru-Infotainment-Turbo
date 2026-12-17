@@ -1,6 +1,6 @@
 # Port plan — Wireless Android Auto (CP1.5 → GR86)
 
-**Date:** 2026-12-16 · **Base:** findings from `docs/2026-12-16-wireless-aa-cp15-subaru.md` (the wireless stack exists in the Subaru CP1.5 package; the GR86 is a USB-only variant of the **same firmware base**: its PRCM configs already reference `telwifi`).
+**Date:** 2026-12-16 · **Base:** findings from `docs/wireless-aa/2026-12-16-wireless-aa-cp15-subaru.md` (the wireless stack exists in the Subaru CP1.5 package; the GR86 is a USB-only variant of the **same firmware base**: its PRCM configs already reference `telwifi`).
 **Objective:** enable wireless Android Auto on the GR86 HU by porting the missing pieces. **Nothing flashed yet** — this is the plan.
 
 ## Files to port (CP1.5 → GR86)
