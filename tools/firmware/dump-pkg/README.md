@@ -59,4 +59,13 @@ dest-root/
 2. **The flash session is separate and armed on purpose** (`FLASH_ARMED` marker on the update stick), never on the same sitting as the first verification, and **never** before a full restore has been rehearsed on a sacrificial unit.
 3. After any flash failure: **pull the destination stick before re-powering the unit** — a re-entry of the update would overwrite the only backup.
 
+## Safeguards test (issue #44)
+
+```sh
+sh safeguards_test.sh          # 7 cases; exits non-zero on any failure
+```
+
+Offline fixtures proving the rejection paths of `hmvup_v8.sh` on a plain Linux host (no root, no QNX, no real device): backup target absent (no dump, medium untouched), unknown device variant (clean no-op), corrupt input (truncated eMMC → `parttable BAD`, `DUMP_OK=0`, never armed), destination sentinel lost mid-dump (`DEST_LOST`, no RESULT/log written to the destination), `FLASH_ARMED` without a working updater (no flash, no one-shot marker), and one-shot marker reuse (session does not arm). Each case builds a throwaway sandbox — file-backed block devices read by the real `dd`, plus stubs for the QNX-flavoured `mount`/`umount`/`waitfor`/`fdisk` — and asserts the documented outcome. Set `RUN_DEBUG=1` to keep `sh -x` traces, `CASES="t5_sentinel_lost"` to run a single case.
+
+
 Full bench checklist (what to record, which QNX utilities to verify on-target): `docs/updater/2026-12-17-crossflash-us-eu-preflight.md`, last section.
