@@ -142,4 +142,4 @@ Power cut at any step: either the manifest is intact or the new release is activ
 1. **Design** (this note) — done 2026-12-18.
 2. **VM prototype** — daemon side **executed 2026-12-18**: static-C daemon MVP (26/26 host tests), door-baked rootfs image, VM scenarios green (consent accept/reject, upgrade, `DISABLE_ALL`→SAFE_MODE, flock, single-instance, hot-unplug survival, power-cut persistence + boot purge/GC, post-reset install E2E). Internal runbook + image (not versioned). Launcher SWF / Q2 (`loadBytes`) still open — no HMI rendering on the lab host.
 3. **Bench**: verified dump first (owner rule), golden-image flash via stick MSC, menu/tile check, install E2E, uninstall, persistence.
-4. **WiFi channel**: companion-gadget softAP + HTTP poll; signature mandatory.
+4. **WiFi channel**: companion-gadget softAP + HTTP poll; signature mandatory. (HU-side station mode unverified — see the [wireless-AA observation](../wireless-aa/README.md).)

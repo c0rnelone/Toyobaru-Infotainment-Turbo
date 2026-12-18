@@ -27,6 +27,18 @@ Current state of the wireless-AA port from Subaru CP1.5: what exists, what the p
 - Which mechanism actually starts `proc_wifi`: PRCM component launcher vs `telwifi.service` systemd unit.
 - CSR `CsrWifiRouterCtrl` custom daemon (SoftAP with BT up): feasibility + AP capability of the shipped `CSR_4422666C` firmware — unproven (kenpro RE, PR #63).
 
+## Observation (2026-12-18): the persistent-install channel cannot deliver this stack
+
+The appdoor channel ([appdoor design](../apps/2026-12-18-appdoor-persistent-install-design.md)) delivers **SWF apps only** — committed to `/data/apps` by a daemon running as `ivilinux`. The wireless-AA stack is system-level payload and must ride the **custom FW package** instead. Verified against the v14 image [V]:
+
+- The 5 port libraries are absent from `/usr/lib64` and the 5 systemd units from the unit dirs; system paths are `root:root 755` — the door's uid cannot write them.
+- `/data` is a separate ext4 rw mount (`/dev/vdd`, per `blockmount_data.sh`); no runtime overlay/remount mechanism for the rootfs was found in init/systemd — LRFS changes ride the flash/update flow.
+- PRCM registration needs `component_manifests/telwifi.xml` + a `Manifests.bin` regeneration (`prcm_manifest_db_writer`) — privileged, and the binary-manifest generation stays [GAP].
+- telwifi pre-wiring re-verified on GR86 v14 [V]: `usr/etc/prcm/component_launcher_static_startup_{accon,kenpro,canwakeup,emergency}.xml`, `StartupFile.bin` and `reset_exclusion.list` all reference telwifi.
+- Even a perfect FW delivery does not lift the AP barrier above: the radio cannot host the `AAUTO-WiFi` AP, so wireless AA stays blocked at hardware level regardless of the channel. Realistic routes remain (a) wired AA, (b) external bridge (HU side = station mode, unverified), (c) CSR proprietary `CsrWifiRouterCtrl` daemon (research-grade).
+
+Note: the door's own WiFi delivery channel (phase 4, companion-gadget softAP + HTTP poll) depends on the same unverified HU station mode.
+
 ## Precedent
 - Supra NBT-AAD (different platform: Harman/ARM/QNX 6.6, Gen3): tooling transfers, exploits may not — [supra-idrive6](2026-12-16-supra-idrive6.md).
 
@@ -34,4 +46,5 @@ Current state of the wireless-AA port from Subaru CP1.5: what exists, what the p
 - 2026-12-16 [CP1.5 stack](2026-12-16-wireless-aa-cp15-subaru.md) · [port plan](2026-12-16-wireless-aa-port-plan.md) · [Supra precedent](2026-12-16-supra-idrive6.md)
 - 2026-12-17 [port verification & corrections](2026-12-17-wireless-aa-port-verification.md) · [CSR WiFi AP reality](2026-12-17-csr-wifi-ap-reality-gr86.md)
 - 2026-12-18 [kenpro/CSR WiFi path RE](2026-12-18-kenpro-csr-wifi-re.md) — BT and test-WiFi mutually exclusive by design; CSR userspace tooling absent from the consumer rootfs (PR #63, merged).
+- 2026-12-18 observation: delivery channel for this stack = custom FW package, not the appdoor (SWF-only, `ivilinux`); telwifi pre-wiring re-verified on the v14 image — see the observation section above.
 - Port verification landed via PR #57.
