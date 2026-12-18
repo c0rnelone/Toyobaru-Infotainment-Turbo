@@ -128,23 +128,64 @@ command line) — copy into the stick dir, read from `/media/usb` in the guest.
 - `connectmanager_ps` stays resident from the infra phase even when early notes say
   it died; prcm still lists it Dead/Dead (never activated).
 
-## In progress
+## Verified findings (late 2026-12-18, part 2 — RPC path closed end-to-end)
 
-### [I] Era #11 — one-shot power frame with corrected ordering
+### [V] Era #11 result — power event starts the phase machine, then it stalls in Phase 2
 
-Design (running at the time of writing): kill stale emulator + prcm + exfm; clean
-`/tmp/prcm` and `/tmp/ioc_object`; write EXFM shm (byte[8]=0x20, byte[10]=2,
-byte[11]=1); start slc_emulator ONE-SHOT (interval 3600); start exfm (connects,
-receives the frame before prcm is up — notification lost by design); start prcm
-with exfm already present (proven era-#9 order for IOC registration); wait 25 s for
-full init; restart exfm once (fresh connection -> fresh frame -> IOC notify to a
-fully-initialized prcm); wait ~8 min for the manifest-timeout cascade
-(Phase1st -> 2nd -> 3rd, matching the ~+4 min progression of the 2026-12-17 era);
-probe slots/bitmask/cl_tool/current_phase.
+- With slc frames + full stack: MK/TF went 0 -> 15/14 (+75 s) and stabilized at 16/16
+  (no cycling after convergence); `current_phase/2` created ~+60 s; SoftVup reached
+  Active through the MVUP activation chain (bitmask `0xaeacf6`=0x07, slot0=2, slot1=8).
+- The machine NEVER reached Phase 3: nine components got marked **Running** without ever
+  being launched (prcm execve count = 0; `audioapp` has no binary in the image at all).
+  Phase-2 blockers: `vr_ddfw`, `audioapp`, `vr`. Manifest timeouts only arm in the
+  Starting state; a Running component has no timeout -> `waitingNum > 0` forever ->
+  `prcm_mtx_PhaseChange_StartupPhase2nd` never fires.
+- Consequence: `PhaseChangeProc(3)` -> `prcm_cl_matrix_cc_taget_nti` (@0x456b70, only
+  caller `PhaseChangeProc` @0x458050) never runs -> the NTI service never auto-starts ->
+  the version-check RPC gets NO reply (soft_vup DOES receive it — dmesg `[BUS] receive`
+  with the 5-digit-padded pid, e.g. `[ 1277]` — then stays silent).
 
-Success criteria: `soft_vup` slot0=2/slot1=8, bitmask `0xaeacf6`=0x07,
-`SoftVup` currentState != Invalid, then the version-check RPC returns a real result
-(`reply:6` in the 2026-12-17 era) instead of -5.
+### [V] Breakthrough — legitimate NTI start over the service bus + verchk `reply:6`
+
+- **`Mvup_regist_service_start_ntiOps`** (type Call, ver=1, minor_ver=1, **param = the
+  integer 0**, not an object) sent to `MVUPService@MVUPService` -> Response
+  `{"reply":0}` (outlen ~209) and `gu1_service_start_nti_flag` (soft_vup @0xaeaceb)
+  flips to **01**. Same API that started NTI in the 2026-12-17 era (ronda3g_test3:
+  outlen=208, REPLY_RECEIVED True, nti_flag=01 with slot0 still 1).
+- With NTI started, version-check with non-media tuples answers synchronously:
+  - `funckind=3, mediakind=1, slot_num=1` -> `{"reply":6}` in <1 s (outlen 201)
+  - `funckind=1, mediakind=0, slot_num=0` -> `{"reply":6}` in <1 s
+  - `funckind=1, mediakind=1, slot_num=1` (USB media scan) -> **no reply** even with a
+    60 s window and the stick mounted at /media/usb carrying
+    `MSOC/TG7CMM/ALLUPD-NAVI.pkg`; zero activity in /data/swupdate — the media-probe
+    mechanism does not exist in the VM. Confirms the old note: tuple 1/1/1 is NOT the
+    established USB-scan tuple.
+- RE of `Mvup_req_soft_ver_chk` (@0x4b68e0): builds an event struct
+  `{1@0x20, ?@0x22, 6@0x24, 9@0x26 (event id), 3@0x2c, ...}` -> `mvup_matrix_snd_event`
+  (@0x4b6b17). The `reply:6` in the bus Response is that 6 field; semantics still
+  undecoded (treat as "real handler result", not success).
+- `Mvup_get_soft_ver_check_result` (with and without the `Ops` suffix, param=0): no
+  reply — the check never completes without the media path. Other MVUP wire APIs
+  present in soft_vup: `Mvup_get_verup_sta`, `Mvup_get_verup_filepath`,
+  `Mvup_req_soft_dl`, `Mvup_req_soft_ud`.
+
+### [V] Eras #12/#13 — soft_vup restart and no-power-event negatives
+
+- Era #12: soft_vup restarted while `componentPhaseInfo` existed -> re-registers ~30
+  endpoints and re-activates on a fresh power frame (bitmask 07 again in ~2 min), but
+  **PRCMServiceUser stays 0** — and the RPC still works via the bus NTI API + correct
+  tuples. PRCMServiceUser is therefore NOT an RPC prerequisite (the Dec-17 observation
+  was coincidental, not required).
+- Era #13: no power event at all (killed prcm/exfm/slc; cleaned /tmp/prcm,
+  /tmp/ioc_object and /dev/mqueue/prcm_mq_*; wrote shm power-on bytes; started prcm
+  fresh WITHOUT exfm) -> MK=0/TF=0 even after 5+ min. The phase machine does NOT
+  self-start in the current VM; the Dec-17 "progresses on its own (~4 min)" is
+  environment-dependent and unreproduced so far.
+- `slc_emulator.py` interval bug (fixed in this branch): the recv wait used to break
+  on the 2 s socket timeout, sending a frame every ~2 s regardless of `interval_s`.
+  Now the timeout continues the wait until the interval elapses (true one-shot with
+  interval=3600). Repeated frames no longer cycle a converged machine (era #11:
+  MK 15 -> 16 stable), but they are no longer one-shot either.
 
 ## Gaps
 
@@ -156,8 +197,17 @@ Success criteria: `soft_vup` slot0=2/slot1=8, bitmask `0xaeacf6`=0x07,
 - [GAP] Which power-state values (j) / sequences drive progression vs cycling.
   Only j=1 tested so far.
 - [GAP] Whether soft_vup (or the bus layer) validates the sender of
-  `OverWriteStatus` pushes — determines whether the bus stub can impersonate
-  prcm or must ride the fakebus QNX-side relay (control port 65433).
+  `OverWriteStatus` pushes. No longer a blocker: the update RPC path works without any
+  stub (legitimate `Mvup_regist_service_start_ntiOps` + correct verchk tuples). Kept
+  open only for other push consumers.
+- [GAP] Media-probe mechanism: how does the real HU's verchk USB scan discover media
+  (udev / mount notifications / raw block probing)? Required for true end-to-end
+  package validation inside the VM (tuple 1/1/1 never answers here).
+- [GAP] Semantics of `reply:6` (event field @0x24 sent via `mvup_matrix_snd_event`,
+  event id 9 @0x26).
+- [GAP] What marks components as phantom Running on the power-event path, and whether
+  a legitimate clearing path exists (launching the components, a power-off frame,
+  h=0x24 Shutdown_Req, ...).
 - [GAP] The QNX-side protocol of the 60001 channel (never observed a speaker).
 - [GAP] bus_proxy discovery in the VM: it sends `{"MsgType":"discover","DeviceName":"ive"}`
   over UDP 54321 and logs a 42-byte receive (its own echo?) — no visible IVS

@@ -63,7 +63,7 @@ def handle(conn, addr, base, interval):
                     buf += d
                     log("RECV %d bytes: %s" % (len(d), d.hex()))
                 except socket.timeout:
-                    break
+                    continue  # no data yet: keep waiting until interval elapses
                 except OSError as e:
                     log("recv err: %r" % (e,))
                     return
