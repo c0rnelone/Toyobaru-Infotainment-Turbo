@@ -59,6 +59,21 @@ OEM radio customisation. No public source repository was verified for either.
     copyright-holder firmware; **this repo does not redistribute them** — only analysis and text.
     Reverse engineering for interoperability is protected under EU Directive 2009/24/EC art. 6.
 
+## Community CAN-bus decoding (external)
+
+14. **timurrrr/ft86** — [`can_bus/gen2.md`](https://github.com/timurrrr/ft86/blob/main/can_bus/gen2.md)
+    and [`RaceChronoDiyBleDevice/can_db/ft86_gen2.md`](https://github.com/timurrrr/RaceChronoDiyBleDevice/blob/master/can_db/ft86_gen2.md)
+    — public community RE of the 2022-model-year GR86/BRZ CAN bus (per-ID decodes, idle
+    histogram, physical tap points); early legwork credited to Ken Houseal.
+15. **gr86.org — "GR86 RAW CAN BUS DATA" thread**
+    ([#16755](https://www.gr86.org/threads/gr86-raw-can-bus-data.16755), OP ar.86) and the OP's
+    [public Google Sheet](https://docs.google.com/spreadsheets/d/e/2PACX-1vTz27G22HENP2GPRD4g7D3N4_sGhy4m1P3S33vwlj_i4d0mTPtLfP01N2g2lKs148AKsWOERlaoJ7gB/pubhtml)
+    — raw byte-level observations from a GCC-spec 2025 GR86 MT (sheet last edited 2026-08-29).
+
+Both are single-sample community decodes; this repo cross-references them in
+[docs/can/2026-12-18-external-gen2-can-decode-sources.md](docs/can/2026-12-18-external-gen2-can-decode-sources.md)
+and treats every item as **[E]** (external, unverified on our unit) until tested.
+
 ## Reference unit
 
 The GR86-specific data (DLT diagnostic exports, on-screen behaviour, USB sessions) comes from the
