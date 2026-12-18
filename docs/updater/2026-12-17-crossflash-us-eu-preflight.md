@@ -24,7 +24,8 @@ Once the EU unit is dumped, diff its flash against the US package payloads — t
 - [ ] **Cluster link (MET)**: `METER DATA` / data_ids 0–15 vocabulary and `MeterEcuSoftwareVersion` handshake — does a US HU talk to the EU cluster?
 - [ ] **Tuner/radio**: DAB (EU) vs SXM/HD (US) — band plans, `XM DATA`, antenna config.
 - [ ] **Units/language defaults**, TPMS, speed units (mph vs km/h defaults).
-- [ ] **CAN set**: does the US firmware register the same 21 RX IDs (our table is from EU `TG7CMM` v11)? A static-table diff of `libcanrcv.so` US vs EU answers this cheaply.
+- [x] **CAN set — US leg answered (2026-12-17) [V]**: the US v14 `libcanrcv.so` (72,024 B, from US v14 `early.ifs`) static 21-entry CAN-ID table sits at the **same offset 0xaae0** as the published v11 RE (`docs/can/2026-12-16-vehicle-data-app-feasibility.md` §10.3) and is **byte-identical in set and order** (21 u32: `0x040 0x048 0x138 0x139 0x241 0x228 0x321 0x322 0x323 0x325 0x328 0x32b 0x345 0x34a 0x390 0x393 0x3ac 0x6fc 0x39a 0x651 0x68d`) — US v11 ↔ US v14 stable. The EU leg stays open [GAP]: no EU `TG7CMM` payload exists in any public package to diff against (original question below).
+  - Original question: does the US firmware register the same 21 RX IDs (our table is from EU `TG7CMM` v11)? A static-table diff of `libcanrcv.so` US vs EU answers this cheaply.
 
 
 
