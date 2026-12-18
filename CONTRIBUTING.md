@@ -36,7 +36,7 @@ The repository documents the radio **per section**, not per discovery. See [docs
 ## 6. Writing style (applies to living docs, dated notes and code comments)
 - **All documentation is written in English.** No Spanish (or other language) prose in `docs/`, `SOURCES.md`, code comments or JSON data fields. Quoting a device's on-screen string in its original language is fine if an English translation accompanies it.
 - **This is a technical data repository, not a session log.** No narrative framing (dates-as-diary, "the question was…", first person). Write compact data headers (Unit / Firmware / Region / Date / Sources / Method) and structured content (tables, bullets).
-- **Every claim carries a confidence marker:** `[V]` verified directly (symbols/strings/firmware/logs/reproducible measurement), `[I]` inference, `[GAP]` no evidence yet. Never state an inference as verified; when new evidence supersedes an older claim, keep the correction visible (cross-reference the correcting document).
+- **Every claim carries a confidence marker:** `[V]` verified directly (symbols/strings/firmware/logs/reproducible measurement), `[I]` inference, `[GAP]` no evidence yet, `[E]` external community decode/source — not verified on our unit or bus, treat as a candidate until tested. Never state an inference as verified; when new evidence supersedes an older claim, keep the correction visible (cross-reference the correcting document).
 - Before proposing a patch, note in `docs/` the model, firmware version and region of your radio.
 - If you test something in the car, state in the PR what you tested and what happened, including if it went wrong.
 
