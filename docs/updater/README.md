@@ -12,7 +12,7 @@ Current state of the firmware update path: how the HU accepts (or rejects) packa
 - Fallback legacy path: root `HASHLIST.DAT` + `LOADING_{VCP,ADP,TUN}.KWI` when no valid CSV exists.
 - **Package gates** (in order): header sanity (BE32 `header_size` ≠ 0, ≥ 116, < file size) → record parse → version gate (13-char format `[-0-9A-Z]`, comparison on the **last 7 chars only**) → anti-rollback implicit (`ver_after <= current` → silent "nothing to do") → integrity check across shipped groups (minimum **HVOS+LRFS**; a single-group package is rejected) → `.sign` verification derived per software list from `PGVERCHK.DAT` (RSA, PKCS#1 v1.5).
 - **No family/model check** against the package: the only barrier is the assy→CSV-row match plus the gates above.
-- Detection reached live on the real unit with a rebuilt stick («Se ha detectado una actualización», OK never pressed). The failing gate for dummy packages is always package analysis, never detection/CSV/assy.
+- Detection reached live on the real unit with a rebuilt stick («Se ha detectado una actualización» = "an update has been detected"; OK never pressed). The failing gate for dummy packages is always package analysis, never detection/CSV/assy.
 
 ### Package format (`ALLUPD-NAVI.pkg`)
 - TIFF/NAVI container; groups `NAVIQRFS` (QNX qnx6 rootfs), `NAVILRFS` (Linux ext4 rootfs), `NAVIHVOS` (bzImage + `linux.config_N` + `.sign` files, `hvImage_abl_emmc.img`, `hmvup.sh` → `hv_soft_vup`, mount scripts), `NAVIVR` (natp).
@@ -32,14 +32,14 @@ Current state of the firmware update path: how the HU accepts (or rejects) packa
 - **No official zip contains `MSOC/TG7CMM/`** (the reference unit's family) → still no base package for the EU unit.
 
 ### Cross-flash US→EU
-- Pre-flight in [crossflash-us-eu-preflight](2026-12-17-crossflash-us-eu-preflight.md) (corrected by PR #55): the US v14 CSV **does** cover EU assys; what is missing is the `MSOC/TG7CMM/` payload folder — cross-flash means adding that folder (or editing the MSOC field of an existing row), **never** a synthetic CSV row. Version gate passes. Post-install risks (STC confirm, MET link, tuner, CAN table) close only with a real dump.
+- Pre-flight in [crossflash-us-eu-preflight](2026-12-17-crossflash-us-eu-preflight.md) (corrected by PR #55): the US v14 CSV **does** cover EU assys; what is missing is the `MSOC/TG7CMM/` payload folder — cross-flash means adding that folder (or editing the MSOC field of an existing row), **never** a synthetic CSV row. Version gate passes. Post-install risks (STC confirm, MET link, tuner; CAN table — **US leg answered [V]**: US v14 `libcanrcv.so` carries the same static 21-ID table at the same offset, byte-identical set and order; **EU leg open**) close only with a real dump.
 
 ### OTA channel (RedBend) — closed
 - Client `smm.exe` (OMA-DM/SyncML over WBXML) + `ua_rb.exe`; TLS validated against the CA store only (no pinning, no hostname check) → server impersonation possible, **but** packages are SHA-256 + RSA-PSS signed with expiry → **injection ruled out**. Observation only. Backend answers 404/dead for EU.
 
 ## Open questions [GAP]
 - **Real unit flash dump** — the critical safety step: nothing gets flashed without a prior verified backup of *that* unit. Rig prepared; execution pending.
-- sign_verify observation on real hardware (needs a real GR86 package).
+- sign_verify behavior on real hardware — the RE is [V] (PGVERCHK.DAT → `Rpdac_request_sign_verify` → RSA PKCS#1 v1.5); live observation of a rejection needs a custom GR86 package with a failed signature, which ties to the rebuild-pipeline GAP above.
 - Anti-rollback beyond the version gate (no evidence either way on this platform).
 
 ## Tools
