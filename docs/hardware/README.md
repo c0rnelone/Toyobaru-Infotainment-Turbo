@@ -27,7 +27,7 @@ Community registry of observed/bench-tested versions — add your unit with a PR
 
 ## Open questions [GAP]
 - Collaborator A: model year / registration country / navigation presence.
-- SOS/eCall antenna fault: the DTC lives in the DCM's ECU, not the HU — exact DTC needed before any part replacement.
+- ~~SOS/eCall antenna fault~~ — **out of scope** (project decision 2026-12-18): eCall/SOS diagnostics are handled in a separate project; this repo does not track them. (Historical note: the DTC lives in the DCM's ECU, not the HU.)
 
 ## Tools
 - `tools/iap-responder/` — iAP2 device-side responder (stdlib-only) + `fake_hu.py` loopback + framing test suite (clean-environment run: PR #61; the suite runs in CI on every PR — `.github/workflows/offline-tests.yml`, PR #72).
