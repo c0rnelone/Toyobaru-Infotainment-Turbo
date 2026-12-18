@@ -93,7 +93,7 @@ CP1.5's `VIEW_MODE_WIFI_SETTING.swf`, `VIEW_MODE_STATUS_BAR.swf`, `VIEW_MODE_SOF
 ## 6. Risks (updated)
 
 - **Receiver ABI (plan row 5):** CP1.5 is a different build; `libaauto-receiver.so`/`androidauto_ps` may drag other CP1.5 libs. Verify `NEEDED`/load on the bench first. (Dependency closure in §3.1 covers the *current* NEEDED sets; a version mismatch can still break at runtime.)
-- **Wi-Fi chip AP mode:** lowered risk (§4 — CarPlay already uses hostapd AP on GR86) but **must be confirmed on the bench** for the AA flow. [I]
+- **Wi-Fi chip AP mode — RE-FLAGGED (2026-12-18):** earlier marked "lowered risk" (§4 — CarPlay already uses hostapd AP on GR86). Concurrent offline RE of the US v14 image (collaborator PR #55) reports the opposite with binary evidence: hostapd/nl80211 **cannot bind `unifi_sdio`** (zero cfg80211 strings, `CONFIG_MWIFIEX` unset) and CSR SoftAP on this radio only comes up via kenpro scripts that **kill Bluetooth** — plus the CarPlay-WiFi AP never starts on stock. If that holds on the bench, the CP1.5 hostapd-config path is **not viable as-is**, and the AA-wireless AP bring-up must ride the kenpro/CSR path, which conflicts with the Bluetooth pairing the AA flow itself needs. The bench test is now **decisive**, not confirmatory. [I — pending #55 review + bench]
 - **`Manifests.bin` regeneration:** binary aggregate, generation mechanism unknown. **[GAP]** — blocking for component start.
 - **BT double-start:** `aauto-bluetooth.service` vs GR86's current bluetoothd launch. **[GAP]**
 - **DHCP subnet/coexistence:** units set `192.168.0.1/24` while the RE'd AA flow uses the `192.168.60.x` subnet; `Conflicts=` with CarPlay's dhcpd. Port as-is, resolve on the bench. [I]
@@ -102,7 +102,7 @@ CP1.5's `VIEW_MODE_WIFI_SETTING.swf`, `VIEW_MODE_STATUS_BAR.swf`, `VIEW_MODE_SOF
 
 ## 7. Next
 
-1. **Bench (needs the unit):** CSR AP-mode test, `ldd`/load test of the 5 ported libs + updated receiver, observe whether PRCM or systemd starts `proc_wifi`, DLT trace of `TelWifiService` init.
+1. **Bench (needs the unit):** **CSR AP-mode bring-up is now the decisive experiment** (see §6 re-flag) — CSR AP-mode test, `ldd`/load test of the 5 ported libs + updated receiver, observe whether PRCM or systemd starts `proc_wifi`, DLT trace of `TelWifiService` init.
 2. **VM (autonomous):** smoke-test the systemd unit dependency adaptation + investigate how `Manifests.bin` is built (search the rootfs/QNX side for a manifest-compiler).
 3. **QNX-side RE:** the `libAndroidAutoServicesvcontainer` wireless property.
 4. Nothing gets flashed without the verified backup dump of that unit (safety precondition, unchanged).
