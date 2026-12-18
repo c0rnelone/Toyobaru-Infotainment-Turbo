@@ -39,8 +39,8 @@ From the offline HU trace (contexts `DN_DISP`, `DN_MET_APP`, `DN_CANMID_AP`; ECU
 - `[SVC][PRO]DspInfo_RevRpm(dsp=70|20,conn=0|1,failure=0,min=20,max=74,confirm=0)` ×169.
 - `ECOgaugeAreaDispInfoFunc` ×267 — consumption gauge (ECO).
 - HU↔cluster (MET): `DISPLIB_Met_Send OK` ×1137, `[PII][SEQ]CCU to MET SEND` ×580, `MET to CCU RECV` ×157, `MeterEcuSoftwareVersion` ×134, `MIDDraw` ×181, `SEND_SPEED_LIMIT` ×131.
-- Odometer/speed cross the HU→cluster UART: `devc_metermid` carries `OdoVal[..] DigitalSpeed[..] AnalogSpeed[..]` and the trace logs `SKIP ODOMETER value update` (DN_DISP) [V, 2026-12-17 re-read — `../ranktec/2026-12-17-ranktec-vehicle-data-cid-investigation.md` §1].
-- TPMS reaches the HU only as *mode* (`EN_TpmsCstmMode`: Normal/Loading/Towing, customization API); no tire-pressure values appear on any HU-side path — EU GR86 shows pressures on the cluster MID [V, same doc §2].
+- Odometer/speed cross the HU→cluster UART: `devc_metermid` carries `OdoVal[..] DigitalSpeed[..] AnalogSpeed[..]` and the trace logs `SKIP ODOMETER value update` (DN_DISP) [V, 2026-12-17 re-read].
+- TPMS reaches the HU only as *mode* (`EN_TpmsCstmMode`: Normal/Loading/Towing, customization API); no tire-pressure values appear on any HU-side path — EU GR86 shows pressures on the cluster MID [V, 2026-12-17 cluster-feed re-read].
 
 ## 4. `DspInfo_RevRpm` is configuration, not measurement [V]
 
