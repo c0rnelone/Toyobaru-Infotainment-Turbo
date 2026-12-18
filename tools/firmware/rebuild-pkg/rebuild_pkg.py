@@ -3,12 +3,14 @@
 
 Usage:
   python3 rebuild_pkg.py --pkg IN.pkg --out OUT.pkg [--mod NAME=FILE]...
-                         [--group GROUPNAME] [--quiet]
+                         [--group GROUPNAME] [--version VERSION] [--quiet]
 
 Implements the documented recipe (guide §4 "Rebuild recipe"):
   1. The header is kept byte-identical except the per-entry `size` (u64BE
      @+0x88) and `offset` (u64BE @+0x90) fields, which are re-packed for the
      new layout. Group descriptors, order and header_size are preserved.
+     With --version, each group's version counted-string is additionally
+     rewritten in place (fixed 32-byte slot; header_size stays unchanged).
   2. Entry data is rewritten contiguous in table order (group order, then
      entry order) starting at header_size. Unmodified entries are streamed
      verbatim from the input; modifications replace one entry's payload.
@@ -33,7 +35,7 @@ import zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pkgfmt import (E_SIZE, E_OFFSET, GD_ENTRY_BASE, HLX_NAME,
                     must_keep_identical, parse_header_region,
-                    rebuild_hashlistex)
+                    rebuild_hashlistex, write_group_version)
 
 CHUNK = 1 << 20
 
@@ -49,8 +51,14 @@ def main():
     ap.add_argument("--out", required=True, help="output .pkg path")
     ap.add_argument("--mod", action="append", default=[],
                     help="NAME=FILE replacement (repeatable)")
-    ap.add_argument("--group", help="restrict --mod to this group name "
-                                    "(needed when a name exists in >1 group)")
+    ap.add_argument("--group", help="restrict --mod and --version to this group "
+                                    "name (needed when a name exists in >1 group)")
+    ap.add_argument("--version",
+                    help="rewrite the version field of every group to this "
+                         "string (e.g. TG7CMM140-680). In-place counted-string "
+                         "rewrite: the version slot is a fixed 32-byte region, "
+                         "so the header size and all entry offsets are "
+                         "unchanged. Combine with --group to set one group only.")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args()
 
@@ -126,6 +134,25 @@ def main():
 
     # --- layout: contiguous in table order from header_size -------------------
     hdr = bytearray(hdr)
+
+    # --- optional: rewrite the per-group version field(s) in the header ------
+    # The version slot is a fixed-size region, so this never changes header_size
+    # or entry offsets; it is applied to the header buffer before the layout pass.
+    if args.version:
+        target = groups
+        if args.group:
+            target = [g for g in groups if g.name == args.group]
+            if not target:
+                sys.exit("error: --group '%s' matches no group" % args.group)
+        old_vers = [(g.name, g.version) for g in target]
+        try:
+            for g in target:
+                write_group_version(hdr, g.goff, args.version)
+        except ValueError as e:
+            sys.exit("error: %s" % e)
+        for name, old in old_vers:
+            log("  version %s: %r -> %r" % (name, old, args.version), args.quiet)
+
     plan = []  # (entry, source) source = ("mod", path) | ("orig",) | ("hlx", bytes)
     cursor = header_size
     for g in groups:
