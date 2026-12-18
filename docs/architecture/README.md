@@ -26,11 +26,13 @@ Current state of the platform knowledge: how the unit is built, how it boots, an
 
 ### VM emulation
 - The v14 Linux rootfs boots under QEMU; PRCM activation and the update RPC path were exercised end-to-end in the VM (PRs #23, #56).
+- **The update RPC path is closed end-to-end in the VM [V]** — via the legitimate bus route, no stub and no phase machine: `Mvup_regist_service_start_ntiOps` (Call, param = integer 0) starts NTI (`reply:0`, `gu1_service_start_nti_flag` → 01), then `Mvup_req_soft_ver_chkOps` with a non-media tuple (`funckind=3`, or `1/0/0`) answers **`reply:6` synchronously** (outlen 201). The USB-scan tuple `1/1/1` never answers in the VM — the media-probe mechanism does not exist there [GAP]. `reply:6` semantics still undecoded [GAP]. Detail: [vm-prcm-activation](2026-12-18-vm-prcm-activation-findings.md) §Breakthrough.
 - Setup guide: [vm-setup-guide](2026-12-17-vm-setup-guide.md) · status: [vm-radio-emulation-status](2026-12-17-vm-radio-emulation-status.md) · findings: [vm-prcm-activation](2026-12-18-vm-prcm-activation-findings.md) · tools: `tools/vm-emulation/`.
 
 ## Open questions [GAP]
 - Full RE of the QNX-side services (update RXSWIN path is UDS-gated seed-key; DataDump internals partially traced).
 - Boot-chain signature details beyond CRC (BootGuard/fuses) — only revealable with an eMMC programmer.
+- VM bench end-to-end package validation is blocked by two open items: the media-probe mechanism (how the real HU's verchk USB scan discovers media) and the `reply:6` semantics.
 
 ## Evidence log
 - 2026-12-11 [cp15/gen6 RE + GR86 oracle](2026-12-11-cp15-gen6-firmware-re-and-gr86-oracle.md)
