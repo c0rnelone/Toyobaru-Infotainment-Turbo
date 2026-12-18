@@ -1,0 +1,68 @@
+# Offline test suites — run on every pull request and on main.
+#
+# Scope & safety:
+#   - Everything runs offline on a plain Linux runner: no hardware, no root,
+#     no QNX, no firmware corpus. Corpora stay outside git (CONTRIBUTING §3);
+#     nothing in this workflow reads a real package or touches a real unit.
+#   - Tests use invented fixtures only: file-backed block devices, stubbed
+#     QNX commands, a simulated head unit (fake_hu.py).
+#   - No secrets, no writes: the token is contents:read only; the workflow
+#     never packages, publishes or touches a release. It deliberately runs ON
+#     pull requests — that is the point: independent verification of every
+#     contribution.
+#   - Bounded: every job has timeout-minutes; a hung job goes red, not silent.
+#
+# Deliberately NOT here (need the corpus or a vendor SDK — local/bench only):
+#   - validate_pkg_v2.py   -> requires the official ZIP (--zip/--meta required)
+#   - ATF round-trip test  -> needs the stock Design_Home.atf from a real HU
+#   - gr86_catalog.py      -> needs the official ZIPs
+#   - air-template build   -> needs the Adobe AIR SDK download
+name: offline-tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  dump-pkg-safeguards:
+    name: dump-pkg safeguards (hmvup_v8 rejection paths)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 7 offline fixture cases (issue #44)
+        run: sh tools/firmware/dump-pkg/safeguards_test.sh
+
+  iap-framing:
+    name: iAP2 framing suite (336 tests vs fake_hu.py)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: framing / link layer / EAP / MSC / SUSPEND-RESUME
+        run: python3 tools/iap-responder/test_framing.py
+
+  python-smoke:
+    name: syntax smoke (py_compile every tool script)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: compile all python files under tools/
+        run: |
+          find tools -name '*.py' -print0 | xargs -0 python3 -m py_compile
+          echo "py_compile OK"

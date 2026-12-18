@@ -23,6 +23,7 @@ Current state of the physical/interface knowledge: USB/iAP2 behaviour, the units
 | GR86 (collaborator A) | unknown (Spanish UI) | `T41CMM121-870` | v10 — the most update-behind unit known; best live test of the detection path |
 
 Mapping against T-SB-0110-24 Rev1 (thresholds, OTA ladder): [observed-hu-software-versions](2026-12-15-observed-hu-software-versions.md).
+Community registry of observed/bench-tested versions — add your unit with a PR: [version-matrix.md](version-matrix.md).
 
 ## Open questions [GAP]
 - Collaborator A: model year / registration country / navigation presence.
