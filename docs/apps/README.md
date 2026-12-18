@@ -31,7 +31,9 @@ Current state of app development and installation on the HU: what an "app" is he
 ## Tools
 - `tools/air-template/` — offline AIR template + synthetic data viewer (PR #64).
 - VM emulation for running compiled views without hardware: `tools/vm-emulation/` (see `docs/architecture/README.md`).
+- **Stock app RE reference** — per-app docs of the 65 factory `VIEW_MODE_*` apps (structure, services, screens, launch mechanics): `docs/apps/re/` (in progress, draft PR).
 
 ## Evidence log
 - 2026-12-13 [app development & installation — state of the art](2026-12-13-app-development-and-installation.md)
+- 2026-12-18 [stock app RE — per-app reference](re/README.md) (draft, in progress)
 - 2026-12-17 [engine app: Director surgery](2026-12-17-engine-app-director-surgery.md)
