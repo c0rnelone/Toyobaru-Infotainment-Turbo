@@ -42,8 +42,17 @@ Notes:
 - The serial console accepts **one connection at a time**. Use
   `tools/vm-emulation/vm_console.py` (marker-based request/reply).
 - virtio-net panics this kernel: the network is a **USB cdc_ether hotplug**
-  (step 2), attached in the order hub → net → storage.
+  (step 2), attached in the order hub → net → storage. Do **not** add
+  `-device virtio-net-pci` — verified live that this kernel panics under
+  virtio-net traffic (2026-12-18); usb-net + `cdc_ether` is the only safe NIC.
 - `hostfwd udp::54322-:54321` exposes the bus discovery port to the host.
+- KVM access: if your session predates being added to the `kvm` group, the
+  process won't inherit the group and `/dev/kvm` gives `Permission denied`.
+  Launch with `sg kvm -c '...'` (or `sudo`, passwordless here) or open a fresh
+  terminal.
+- Before launching, kill any previous instance — it holds ports 4444/4445 and
+  a new `-daemonize` QEMU dies on bind:
+  `pgrep -af qemu-system-x86_64; kill <PID>; ss -ltn | grep -E ':(4444|4445)\b'`
 
 ## 2. Network (USB hotplug + host alias)
 
@@ -80,38 +89,60 @@ All guest commands below assume a root shell on the serial console.
 
 ```sh
 # 3.1 basics
+dmesg -n 1                                  # keep the serial console usable
 mount -t proc proc /proc
 mount -t sysfs sysfs /sys
-echo 100 > /proc/sys/fs/mqueue/msg_max     # VOLATILE: re-apply after every boot
+mount -t devtmpfs dev /dev                  # "already mounted" is fine
+
+# 3.1b FIX 1 (REQUIRED): /dev/shm does not exist under the bare devtmpfs —
+# create the mountpoint, then mount it. Without it, `exfm` and `prcm` die
+# silently (exit 1, empty log).
+mkdir -p /dev/shm
+mount -t tmpfs -o mode=1777 tmpfs /dev/shm
+
+# 3.1c FIX 2 (REQUIRED): prcm opens POSIX queues with mq_maxmsg up to 2048;
+# the old `echo 100` left the limit below that and mq_open failed with EINVAL
+# → silent exit(1). 4096 covers it. VOLATILE: re-apply after every boot.
+echo 4096 > /proc/sys/fs/mqueue/msg_max
 
 # 3.2 kernel service bus (dmesg trace optional but useful)
+export PATH=/sbin:$PATH                     # insmod lives in /sbin, not in the
+                                            # init=/bin/sh default PATH
 insmod /lib/modules/denso/service_bus.ko    # creates /dev/service_bus
+echo "service_bus rc=$?"                    # must be 0
 
-# 3.3 bus proxy (talks to the host over usb0)
+# 3.3 DLT daemon BEFORE exfm (it creates the /tmp/shared/dlt/dlt socket)
+mkdir -p /tmp/shared/dlt
+dlt-daemon >/tmp/dltd.log 2>&1 &
+
+# 3.4 bus proxy (talks to the host over usb0)
 LD_LIBRARY_PATH=/usr/lib64:/usr/lib \
   nohup /usr/bin/bus_proxy --timeout=-2 --nic=usb0 --ip=10.0.2.2 \
   --buscomport=65432 --dscvrtxport=54321 --dscvrrxport=54321 \
   --debugout=stdout > /tmp/busproxy.log 2>&1 &
 
-# 3.4 service manager + connect manager (as the production user)
-LD_LIBRARY_PATH=/usr/lib64:/usr/lib \
-  nohup su ivilinux -c '/usr/bin/service_manager' > /tmp/sm.log 2>&1 &
-LD_LIBRARY_PATH=/usr/lib64:/usr/lib \
-  nohup /usr/bin/connectmanager_ps > /tmp/cm.log 2>&1 &
+# 3.5 service manager + connect manager + exfm (as the production user,
+# ~2 s apart; they register on the bus in this order)
+su ivilinux -c '/usr/bin/service_manager'   >/tmp/sm.log   2>&1 & sleep 2
+su ivilinux -c '/usr/bin/connectmanager_ps' >/tmp/cm.log   2>&1 & sleep 2
+su ivilinux -c '/usr/bin/exfm'              >/tmp/exfm.log 2>&1 & sleep 2
 # connectmanager only listens after msg_max>=80 (it mq_opens with maxmsg=80);
 # verify: ls /tmp/Sock* and 2 ESTABLISHED connections on @/tmp/SockConnectmanager_
 
-# 3.5 PRCM power framework (stock binaries)
-LD_LIBRARY_PATH=/usr/lib64:/usr/lib nohup /usr/bin/exfm  > /tmp/exfm.log 2>&1 &
+# 3.6 PRCM power framework (stock binaries)
 rm -rf /tmp/prcm                               # IMPORTANT: daemon ctor aborts
                                               # ("MAKE PATH False") if the dir
                                               # already exists
-LD_LIBRARY_PATH=/usr/lib64:/usr/lib nohup /usr/bin/prcm  > /tmp/prcm.log 2>&1 &
+su ivilinux -c '/usr/bin/prcm'              >/tmp/prcm.log 2>&1 & sleep 3
 
-# 3.6 update service LAST, after /tmp/prcm/componentPhaseInfo exists
+# 3.7 update service LAST, after /tmp/prcm/componentPhaseInfo exists
 LD_LIBRARY_PATH=/usr/lib64:/usr/lib HOME=/home/ivilinux \
   nohup su ivilinux -c '/usr/bin/soft_vup' > /tmp/sv.log 2>&1 &
 ```
+
+Stack-up check: `pidof service_manager connectmanager_ps exfm prcm` must show
+4 PIDs, `ls /dev/shm/` shows `exfm_shm_001`, `ls -l /dev/service_bus` shows
+the char device (247:0).
 
 Timing rules discovered the hard way:
 - `/usr/bin/prcm` creates its POSIX queues (`/prcm_mq_main`, `/prcm_mq_psm`,
@@ -211,8 +242,15 @@ style reply. Model id for the 2023 EU unit: `TG7CMM130-680` (short form
 
 ## 8. Pitfalls checklist
 
-- `msg_max=100` is volatile — re-apply after every reboot or connectmanager
-  dies with `mq_open(...) = EINVAL` and nothing wires the op listeners.
+- `msg_max` must be **≥2048** (use 4096) — it is volatile, re-apply after every
+  reboot or `prcm` dies with `mq_open(...) = EINVAL` (silent exit 1, empty
+  log); `connectmanager` additionally needs ≥80.
+- `/dev/shm` must exist and be mounted (FIX 1 above) — otherwise `exfm`/`prcm`
+  also die silently. Diagnostic pair:
+  `ls -ld /dev/shm; cat /proc/sys/fs/mqueue/msg_max`.
+- To trace a still-crashing daemon: `su ivilinux -c 'strace -f -s 160
+  /usr/bin/prcm'` and look for the first `mq_open(... maxmsg=N ...) = -1
+  EINVAL`, then raise `msg_max` above that N.
 - Serial console: one connection; if the shell hangs (echo but no execution),
   the only recovery is `system_reset` on the monitor + full stack rebuild.
 - Do not `cp` into the vVFAT mount from inside the guest while the console is
@@ -239,3 +277,40 @@ style reply. Model id for the 2023 EU unit: `TG7CMM130-680` (short form
 - `fake_bus.py` — inbound WS servers (7681/7682) standing in for the QNX side.
 - `sweep_params.py` — parameter sweep helper for RPC field discovery
   (set `VMBUS_DIR` env to the artifacts directory).
+
+## 10. HMI display — current status (2026-12-18)
+
+Why the HMI does **not** render natively in QEMU on a host without an Intel
+iGPU:
+
+- The kernel's only DRM driver is `i915` (built-in); no virtio-gpu, no bochs,
+  no vkms. `i915` needs a real (or GVT-g virtual) Intel GPU; QEMU emulates
+  none.
+- GVT-g (vfio-mdev) requires an **Intel iGPU on the KVM host**. On a host that
+  is itself a VM (only a virtio-gpu device visible) there is no path to one.
+- The rootfs weston 2.0 ships only `drm-backend.so` and `wayland-backend.so`
+  (no headless/fbdev/rdp), and its mesa (`/usr/lib64/mesadri`) has only
+  `i915_dri.so`/`i965_dri.so` — no swrast. With no DRM device, weston cannot
+  start regardless of QEMU's `-display`.
+- Whatever is on the VGA framebuffer (e.g. the console) can be captured from
+  the monitor with `screendump <out.ppm>`.
+
+Working display route (full-system systemd boot, §23 of
+`2026-12-18-hmi-lab-visualization-findings.md`): boot the real rootfs with
+systemd (`service_bus.ko` loads, `service_manager`/`stc` active) and make the
+AIRPlayer a **wayland client of a host weston** through a TCP bridge:
+
+```
+AIRPlayer(guest, WAYLAND_DISPLAY=/tmp/wbridge.sock)
+  → unix→TCP bridge (slirp 10.0.2.2) → host socat → host weston socket
+```
+
+The chain was verified ESTABLISHED end-to-end (AIRPlayer renders with
+host-built swrast at `/opt/swgl/lib/dri`); the **remaining blocker** is that
+wayland passes file descriptors (SCM_RIGHTS: keymaps, shm buffers) and a
+byte-only bridge (socat or a plain socket proxy) drops them — the client
+fails with `file descriptor expected, object (10), message keymap(uhu)`.
+Next step: rewrite the bridge with `recvmsg`/`sendmsg` ancillary-data
+forwarding on both ends, or use `waypipe`. Guest-side requirements found the
+hard way: add `172.16.21.2/32` to the guest loopback before starting `stc`
+(it binds the unit's IP).
