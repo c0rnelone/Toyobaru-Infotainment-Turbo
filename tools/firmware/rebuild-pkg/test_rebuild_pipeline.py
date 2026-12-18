@@ -146,7 +146,73 @@ def main():
         rc, out, _e = run("verify_pkg.py", "--pkg", rebuilt2, "--crc", "--quiet")
         step("no-op rebuild verifies PASS", rc == 0, out.strip()[-160:])
 
-        # 7. negative gate controls
+        # 7. --version rewrite (in-place counted-string, header size unchanged)
+        ver = "TG7CMM140-680"
+        with open(pkg, "rb") as f:
+            hdr_o = f.read(facts["header_size"])
+        _hso, groups_o = parse_header_region(hdr_o)
+        orig_vers = {g.name: g.version for g in groups_o}
+        layout_o = {(g.name, e.name): (e.size, e.offset)
+                    for g in groups_o for e in g.entries}
+
+        rebuilt3 = os.path.join(tmp, "rebuilt3.pkg")
+        rc, out, err = run("rebuild_pkg.py", "--pkg", pkg, "--out", rebuilt3,
+                           "--version", ver, "--quiet")
+        step("rebuild --version exits 0", rc == 0, err.strip()[:120])
+        step("--version keeps output size identical (header size preserved)",
+             os.path.getsize(rebuilt3) == os.path.getsize(pkg),
+             "%d vs %d" % (os.path.getsize(rebuilt3), os.path.getsize(pkg)))
+        with open(rebuilt3, "rb") as f:
+            hdr3 = f.read(facts["header_size"])
+        _hs3, groups3 = parse_header_region(hdr3)
+        step("all groups now %r" % ver,
+             [g.version for g in groups3] == [ver] * len(groups3),
+             str([g.version for g in groups3]))
+        layout_v = {(g.name, e.name): (e.size, e.offset)
+                    for g in groups3 for e in g.entries}
+        step("--version leaves entry layout untouched", layout_o == layout_v)
+        rc, out, _e = run("verify_pkg.py", "--pkg", rebuilt3, "--crc", "--quiet")
+        step("--version rebuild verifies PASS", rc == 0, out.strip()[-160:])
+
+        # --version combined with --mod (both apply)
+        rebuilt4 = os.path.join(tmp, "rebuilt4.pkg")
+        rc, _o, err = run("rebuild_pkg.py", "--pkg", pkg, "--out", rebuilt4,
+                          "--mod", "beta.bin=" + modfile, "--version", ver,
+                          "--quiet")
+        step("rebuild --version + --mod exits 0", rc == 0, err.strip()[:120])
+        with open(rebuilt4, "rb") as f:
+            hdr4 = f.read(facts["header_size"])
+        _hs4, groups4 = parse_header_region(hdr4)
+        step("--version + --mod: versions set",
+             [g.version for g in groups4] == [ver] * len(groups4))
+        step("--version + --mod: beta still grew to 260",
+             [e for g in groups4 if g.name == "GROUPA" for e in g.entries
+              if e.name == "beta.bin"][0].size == 260)
+
+        # --group restricts --version to a single group
+        rebuilt5 = os.path.join(tmp, "rebuilt5.pkg")
+        rc, _o, err = run("rebuild_pkg.py", "--pkg", pkg, "--out", rebuilt5,
+                          "--group", "GROUPB", "--version", ver, "--quiet")
+        step("rebuild --group --version exits 0", rc == 0, err.strip()[:120])
+        with open(rebuilt5, "rb") as f:
+            hdr5 = f.read(facts["header_size"])
+        _hs5, groups5 = parse_header_region(hdr5)
+        vmap = {g.name: g.version for g in groups5}
+        step("--group sets only GROUPB, others keep original",
+             vmap == {"GROUPA": orig_vers["GROUPA"], "GROUPB": ver,
+                      "GROUPC": orig_vers["GROUPC"]}, str(vmap))
+
+        # refusals: version longer than the 32-byte cap; --group matching nothing
+        rc, _o, err = run("rebuild_pkg.py", "--pkg", pkg,
+                          "--out", os.path.join(tmp, "x5.pkg"),
+                          "--version", "X" * 33, "--quiet")
+        step("refuses --version longer than 32 bytes", rc != 0, err.strip()[:120])
+        rc, _o, err = run("rebuild_pkg.py", "--pkg", pkg,
+                          "--out", os.path.join(tmp, "x6.pkg"),
+                          "--group", "NOPE", "--version", ver, "--quiet")
+        step("refuses --group matching no group (with --version)", rc != 0)
+
+        # 8. negative gate controls
         rc, out, _e = run("neg_test_gates.py")
         step("neg_test_gates all cases", rc == 0,
              out.strip().splitlines()[-1] if out.strip() else "")

@@ -17,7 +17,7 @@ re-pack `size`/`offset` fields, regenerate each group's `HASHLISTEX.DAT`
 |---|---|
 | `pkgfmt.py` | Shared format primitives: offsets, counted strings, header/group/entry parsing, HASHLISTEX parse + CRC-patched rebuild, HU parse gates (§6.2), KEY_REVOKE name matcher (§5). |
 | `analyze_pkg.py` | Structure + HU gates + `.sign` map + per-group HASHLISTEX records; `--crc` streams every entry and compares real CRC-32 (OK / SENTINEL / MISMATCH / NO_RECORD); `--json` writes `pkg_analysis.json`-compatible output. Structure mode reads only the header region — fast on multi-GB packages. |
-| `rebuild_pkg.py` | The rebuild: `--mod NAME=FILE` (repeatable, `--group` to disambiguate). Refuses `bzImage` / `*.sign` / `linux.config_*` (cannot be re-signed) and `HASHLISTEX.DAT` (regenerated automatically). Preserves trailing bytes if any. |
+| `rebuild_pkg.py` | The rebuild: `--mod NAME=FILE` (repeatable, `--group` to disambiguate) and `--version STR` (rewrite each group's version field — the string the HU update gate reads). Refuses `bzImage` / `*.sign` / `linux.config_*` (cannot be re-signed) and `HASHLISTEX.DAT` (regenerated automatically). Preserves trailing bytes if any. |
 | `verify_pkg.py` | Offline validation: gates, TIFF tag, bounds/overlap, HASHLISTEX format, `--crc` CRC comparison, `--orig` / `--orig-json` structural diff. Exit 1 on any hard failure. |
 | `neg_test_gates.py` | Negative controls: the HU's three parse rejections on `header_size` (§6.2: `== 0`, `< 116`, `>= file size`) + KEY_REVOKE matcher cases. Fully offline. |
 | `fixture.py` | Synthetic multi-group package builder (deterministic payloads, real CRCs, one sentinel record, one orphan record, one group without HASHLISTEX) — the tests need no firmware corpus. |
@@ -32,6 +32,12 @@ python3 analyze_pkg.py --pkg ALLUPD-NAVI.pkg --json analysis.json
 # 2. Rebuild with modifications
 python3 rebuild_pkg.py --pkg ALLUPD-NAVI.pkg --out rebuilt.pkg \
     --mod hmvup.sh=my_hmvup.sh
+
+# 2b. Set the package version (the string the HU update gate compares against
+#     the unit's installed version) — e.g. for a custom appdoor build.
+#     Rewrites every group's version field in place; --group narrows to one.
+python3 rebuild_pkg.py --pkg ALLUPD-NAVI.pkg --out rebuilt.pkg \
+    --version TG7CMM140-680
 
 # 3. Verify (CRCs + diff vs the original analysis)
 python3 verify_pkg.py --pkg rebuilt.pkg --orig-json analysis.json --crc
@@ -55,6 +61,14 @@ python3 test_rebuild_pipeline.py
    tolerated — §5).
 5. **Preserved:** TIFF header fields, group descriptors, table order, trailing
    bytes (if any).
+
+> **Version field (`--version`):** each group descriptor carries a version
+> counted-string — the string the HU update gate compares against the unit's
+> installed version. `--version STR` rewrites it in place for every group (or
+> one with `--group`); the slot is a fixed 32-byte region, so the header size
+> and all entry offsets are unchanged. This sets the *package* version the gate
+> reads. The on-unit `msoc_ver` file inside the rootfs (`/usr/etc/version/linux/
+> msoc_ver`) is a separate matter and is **not** touched by this tool.
 
 ## Real-package trial (corpus lives outside git — CONTRIBUTING §3)
 
