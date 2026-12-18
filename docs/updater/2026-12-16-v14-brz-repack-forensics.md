@@ -55,6 +55,31 @@ script in the working notes, `~/fw-intake/rsa/find_digest.py`). Target digest ob
 `8506559613df7ec2ad462b5d34dbe78f13cd29d6173a045e194bc7fd75db57c0`. The exact input to the
 signature (padding, header fields, in-memory layout) remains unknown.
 
+### 5.1 Update (2026-12-17): scheme confirmed SHA-256 PKCS#1 v1.5 — input still [GAP]
+
+RSA-public-decrypt (s^e mod n, pure Python, no vendor tooling) of the **US v14**
+(`TG1CMM160-980`) `bzImage.sign` with the carved IFS public key (`public-key.pem`,
+RSA-2048, e=65537 — same key scheme as §4) yields a **PKCS#1 v1.5 block** whose
+DigestInfo prefix `3031300d060960864801650304020105000420` identifies **SHA-256** [V].
+The padding/digest-algorithm question above is therefore resolved; what remains unknown
+is only the *input construction* (which bytes are hashed).
+
+- **[V] Cross-build consistency:** the US v14 target digest is
+  `8506559613df7ec2ad462b5d34dbe78f13cd29d6173a045e194bc7fd75db57c0` — **identical to the
+  BRZ digest above**, consistent with the `.sign` files being byte-identical across all
+  9 cataloged packages (catalog §6). US and BRZ v14 sign the same digest.
+- **[V] 16 further candidates ruled out** (SHA-256 of each ≠ target), expanding the
+  negative space beyond the prefix/suffix/chunk search above: whole bzImage; the
+  3×100 KiB boot-verifier chunk layout at offsets 0/2 MiB/4 MiB concatenated; each of
+  those chunks individually; first 100 KiB; last 100 KiB; first 4 KiB; merkle
+  `sha256(h0‖h1‖h2)`; chunks with LE/BE offset+length headers; chunks with LE/BE
+  offset-only headers; 3×100,000-byte (decimal) chunks at 0/2,000,000/4,000,000.
+- **Status:** still [GAP] on the exact digest input. Next offline step: RE the
+  guest-auth verifier in the extracted hypervisor IFS (`guestos-setup.sh` + helper
+  binary) to read the input construction directly (see also
+  `2026-12-17-qnx-boot-verification.md`, which flags the sampled-only nature of this
+  bzImage gate).
+
 ## 6. Verdict
 
 **[V] No detectable tampering in the repack's contents**: official structure, all catalog CRCs
