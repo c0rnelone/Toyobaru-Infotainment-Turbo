@@ -10,7 +10,8 @@ Current state of the customization knowledge: wallpapers, cluster (MID) drawing,
 - Substitution path: decode → edit PNG (power-of-two, RGBA) → re-encode → drop `wallpaper.atf` into `hmi_contents/resource/design/home/` on a test stick. HMI views are `.swf`/`.xml` + AnimationManager; there is **no "set wallpaper X" API** — static assets only, no stock runtime theming.
 
 ### Cluster (painting on the dash display)
-- Pipeline mapped end-to-end: `MeterAppSvc` → `libdispmet` (`DISPLIB_Met_Send`) → `/dev/MeterCom` (`devc-metermid`) → **MIDDraw** (self-contained GLES renderer). ~80 `SEND_*` message types; **no free-form "draw this" API** — either feed the structures or patch MIDDraw.
+- Pipeline mapped end-to-end: `MeterAppSvc` → `libdispmet` (`DISPLIB_Met_Send`) → `/dev/MeterCom` (`devc-metermid`) → **MIDDraw** (self-contained GLES renderer). **No free-form "draw this" API** — either feed the structures or patch MIDDraw.
+- The MET channel vocabulary is **fully mapped** (PR #66): 110 dispatch-table entries (ids 5–117) + 4 off-table ids (1–4) — mechanics, receive chain and the full table in [`docs/cluster/README.md`](../cluster/README.md).
 - Gauge/layout definitions are **code** (embedded textures + draw routines); layout/state selection is **data** (`SetMetLayoutState`, `ECO_GAUGE_AREA_DISP_INFO`, `CSTM_UNIT`).
 - Two stock-supported wins: **boot animation** — `OpeningAnimation_Meter` reads PNG frame sets (`%s/%d-%d.png`) from `AnimationImages/Opening/Meter/`, a slot that **ships empty** → asset-only firmware win; **nav map on cluster** — MeterService "navi Image path" → MIDDraw `navi_imagepath`/`map_mode` pipeline, gated by `DispMetMapDispChangeFunctionPresent`.
 
@@ -19,8 +20,8 @@ Current state of the customization knowledge: wallpapers, cluster (MID) drawing,
 - Cluster content path = three channels, so the route answer is "both" (feed structures AND patch, depending on target).
 
 ## Open questions [GAP]
-- Encoder round trip on the bench: verify the HMI loads a modified `.atf` (and whether the updater's `HASHLIST.DAT` hashes accept regenerated assets).
-- `data_id` 0–15 vocabulary of the MET channel (what each slot controls).
+- Encoder round trip on the bench: the HMI load test of a re-encoded `.atf` is pending (offline round-trip is [V]: byte-identical container, 31.6 dB PSNR; the VM cannot run the Stage3D HMI); also whether the updater's `HASHLIST.DAT` hashes accept regenerated assets.
+- ~~`data_id` 0–15 vocabulary of the MET channel~~ — **closed by PR #66**: 110 dispatch entries (ids 5–117) + 4 off-table ids; see [`docs/cluster/README.md`](../cluster/README.md). Remaining cluster GAPs (16 anonymous handlers, wire-format verification) live there.
 - Route decision: feed existing structures (safer) vs patch MIDDraw (full control, heavier).
 - RE of the `OpeningAnimation_Meter` asset loader (validate the frame-set on a unit) + CP1.5 `MIDDraw` binary diff (5.3 MB larger — dormant layouts?).
 - Shortcuts are data-driven (`ShortcutService`) — third-party extensibility bench-testable [GAP].
@@ -32,4 +33,4 @@ Current state of the customization knowledge: wallpapers, cluster (MID) drawing,
 ## Evidence log
 - 2026-12-16 [HU customization: AA, cluster drawing, wallpapers](2026-12-16-hu-customization-aa-cluster-wallpapers.md)
 - 2026-12-17 [MIDDraw RM texture bank](2026-12-17-middraw-rm-texture-bank.md)
-- In review: PR #62 adds the wallpaper ATF round-trip note + `tools/firmware/atf_encode.py` (round-trip verified offline).
+- 2026-12-18 [Wallpaper mod: pure-Python ATF round-trip (no wine, no AIR SDK)](2026-12-18-wallpaper-atf-roundtrip.md) — PR #62 merged; `tools/firmware/atf_encode.py`.
