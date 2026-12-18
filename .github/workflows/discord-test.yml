@@ -1,0 +1,36 @@
+name: Discord Integration Test
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  discord-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send test embed to Discord
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_TEST_WEBHOOK_URL }}
+        shell: bash
+        run: |
+          if [[ -z "$WEBHOOK_URL" ]]; then
+            echo "::error::DISCORD_TEST_WEBHOOK_URL is missing."
+            exit 1
+          fi
+
+          # Ask Discord to confirm delivery. Keep response bodies and curl diagnostics out of logs.
+          if ! status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --connect-timeout 10 --max-time 30 --url-query 'wait=true' \
+            --json '{"embeds":[{"title":"Integration test passed","description":"The integration between GitHub and Discord is working."}]}' \
+            "$WEBHOOK_URL" 2>/dev/null); then
+            echo "::error::Discord webhook request failed. Check the URL and connectivity."
+            exit 1
+          fi
+
+          if [[ ! "$status" =~ ^2[0-9]{2}$ ]]; then
+            echo "::error::Discord webhook returned HTTP $status."
+            exit 1
+          fi
+          echo "Discord confirmed delivery (HTTP $status)."
