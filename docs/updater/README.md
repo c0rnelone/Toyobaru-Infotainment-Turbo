@@ -22,7 +22,7 @@ Current state of the firmware update path: how the HU accepts (or rejects) packa
 
 ### Rebuild pipeline
 - Recipe fully documented: [HU software modification guide](../architecture/2026-12-12-hu-software-modification-guide-denso-cp1.md) §3–§5. Offline-proven on the CP1.5 prototype package (rebuild + verify + negative gate tests all pass): keep header fields and `.sign` entries byte-identical, modify rootfs, recompute CRCs, no KEY_REVOKE.
-- **[GAP] The pipeline scripts themselves are not in the repo yet** (they lived in a scratch workspace and were pruned). Regeneration from the documented format is a tracked follow-up — see `docs/README.md`.
+- **The pipeline scripts are in the repo** (regenerated 2026-12-18 after the original scratch copies were pruned): `tools/firmware/rebuild-pkg/` — `analyze_pkg.py` / `rebuild_pkg.py` / `verify_pkg.py` / `neg_test_gates.py` + a synthetic-fixture end-to-end suite that runs in CI (`.github/workflows/offline-tests.yml`). Real-package trials run against the official ZIP corpus (outside git per §3); commands and expected tallies in the tool's README.
 
 ### Dump package (backup before any flash)
 - `tools/firmware/dump-pkg/` (canonical): `hmvup_v8.sh` hook + `build_pkg_v2.py` / `validate_pkg_v2.py`. Backup-only by default; flashing requires `ARMED` **and** `DUMP_OK=1` in the same session, one-shot (`ARMED_USED.TXT`), per-session directories, chunked dd for large partitions, hardened RESULT accounting. Two plain FAT32 sticks suffice for a backup session (README documents stick layout + session protocol). Offline rejection-path fixtures: PR #60 (`safeguards_test.sh`).
@@ -44,7 +44,7 @@ Current state of the firmware update path: how the HU accepts (or rejects) packa
 
 ## Tools
 - `tools/firmware/dump-pkg/` — dump package build/validate + hmvup hook (+ safeguards fixtures, PR #60).
-- Package rebuild pipeline scripts — pending commitment (gap above).
+- `tools/firmware/rebuild-pkg/` — package rebuild pipeline (analyze/rebuild/verify/negative gates; fixture suite in CI).
 
 ## Evidence log
 - 2026-12-16 [official zips analysis](2026-12-16-gr86-official-zips-analysis.md) · [updater gates + dump-pkg design](2026-12-16-updater-gates-and-dump-pkg.md) · [BRZ v14 repack forensics](2026-12-16-v14-brz-repack-forensics.md)
