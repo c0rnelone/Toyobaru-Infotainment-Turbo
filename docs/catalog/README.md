@@ -10,7 +10,7 @@ Current state of the official-firmware knowledge: the GR86 HU A v11–A14 update
 - 9 complete `ALLUPD-NAVI.pkg` files scanned (2+2+2+3), every member of their 3 groups: aggregate CRC **171 OK / 9 SENTINEL** (`bzImage` = `ffffffff`) **/ 27 NO_RECORD** (the `HASHLISTEX.DAT` files) **/ 0 MISMATCH**.
 - `bzImage` + its `.sign`, the 6 `linux.config_N` + signatures, `hmvup.sh` and the 2 mount scripts are **byte-identical across all 9 packages**; `hvImage_abl_emmc.img` and the rootfs vary by model/version.
 - v14 adds `MSOC/TJ1CMM/` (`TJ1CMM040-480`, MY2025) + 5 CSV rows; the audio domain is frozen v11→v14.
-- **[GAP] No ZIP contains `MSOC/T47CMM/` nor `MSOC/TG7CMM/`** although the CSV lists those families → still no package base for the reference unit. This is the bottleneck for custom installs.
+- **No ZIP contains `MSOC/T47CMM/` nor `MSOC/TG7CMM/`** although the CSV lists those families [V] → no *native EU* package base exists. The base for custom installs on the reference unit comes from the **cross-flash path** (US TG1CMM v14 payload + one-field CSV edit — gates verified [V], `docs/updater/README.md` §Cross-flash); what remains open is the post-install cross-market risk and the verified dump of the unit.
 
 ### Package format (from the catalog forensics)
 - TIFF/NAVI container, groups NAVIQRFS/NAVILRFS/NAVIHVOS(+NAVIVR); `HASHLISTEX.DAT` = 16-byte header (`>4H`: size, count, record_size 160, flags 0x8000) + 160-byte records (128-byte name + CRC-32 BE). Full parser-level detail in `docs/updater/README.md` and the modification guide.
