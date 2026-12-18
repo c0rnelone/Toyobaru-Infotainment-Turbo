@@ -155,6 +155,8 @@ because they are large scripts; the logic is documented here):
 - **`verify_pkg.py`**: gates + structure + CRC + diff vs original (`--orig-analisis`).
 - **`neg_test_gates.py`**: replicates the HU's 3 rejections on `header_size` (see §6.2).
 
+**Correction (2026-12-18):** the scripts were **regenerated and are now in git** — `tools/firmware/rebuild-pkg/` (lean stdlib reimplementation: `analyze_pkg.py`, `rebuild_pkg.py`, `verify_pkg.py`, `neg_test_gates.py`, shared `pkgfmt.py`, plus a synthetic-fixture end-to-end suite `test_rebuild_pipeline.py` that runs in CI). The original 12-12 scratch copies were pruned and are lost. Re-proven the same day on a real GR86 v14 package (`MSOC/TG1CMM/ALLUPD-NAVI.pkg`, 4,339,236,930 B, 3 groups / 23 entries): structure analysis 0.3 s; rebuild modifying `hmvup.sh` (34→36 B) in 6.2 s (+2 B output); verify PASS — CRC tally **19 OK / 1 SENTINEL / 0 MISMATCH / 3 NO_RECORD** (matches the official-zips analysis per-package tally), diff = exactly the modified entry, and the original `hmvup.sh` record CRC **`65798c36`** reproduced byte-identically to the CP1.5 trial below (the 34 B hook stub is the same across platforms).
+
 ### Real trial (CP1.5 package, 4,667,449,176 B)
 - `rebuild_pkg.py` → **8.8 s**, output 4,667,449,207 B (original + 31 B from `hmvup.sh` 34→65 B).
 - `verify_pkg.py` → **PASS**: 19/20 entries with intact CRC register + 1 deliberately modified

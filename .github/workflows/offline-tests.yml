@@ -41,6 +41,18 @@ jobs:
       - name: 7 offline fixture cases (issue #44)
         run: sh tools/firmware/dump-pkg/safeguards_test.sh
 
+  rebuild-pipeline:
+    name: package rebuild pipeline (synthetic fixture, end-to-end)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: analyze -> rebuild -> verify -> negative gates (fixture only, no corpus)
+        run: python3 tools/firmware/rebuild-pkg/test_rebuild_pipeline.py
+
   iap-framing:
     name: iAP2 framing suite (336 tests vs fake_hu.py)
     runs-on: ubuntu-latest
