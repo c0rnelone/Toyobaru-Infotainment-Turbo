@@ -15,6 +15,7 @@ Current state of app development and installation on the HU: what an "app" is he
 - **iAP2/EAP does not install anything** — strict per-build protocol whitelist + broker without write access + updater without an iAP2 hook (verdict in `docs/hardware/README.md` §iAP2; detail in the 2026-12-13 note §4).
 - Granular flash today: `Mvup_regist_verup_tsk` registers 13 verup_kinds; the 9 with version report on the real unit include NAVIHVOS/NAVIQRFS/NAVILRFS (NAVI), VCPU core (kind 4, `LOADING_VCP.KWI`) and CLARION audio (kind 8, AUDIO domain → `LOADING_ADP.KWI`). Detection of a rebuilt AUDIO-domain stick reached «update detected» live (OK never pressed).
 - First install almost surely rides the updater path [V experiment]; the post-install mechanism is open [GAP].
+- Route onto the reference EU unit: **US v14 cross-flash** — the US v14 CSV covers the EU assy family (`468700481*/485*/489*/490*` → `TG7CMM`) and the version gate passes (`160-980` > `130-680`) [V — PR #55 correction]. The stock zip still can't flash as-is (it ships no `MSOC/TG7CMM/` payload folder), so the vehicle is a **one-field CSV edit** (`TG7CMM`→`TG1CMM`) in a custom package — machinery already built. Detail + post-install risk checklist: `docs/updater/README.md`.
 - Commercial accessory-key precedent: composite iPod/iAP2 activation + MSC re-based, installed through the updater (see `docs/hardware/README.md`).
 
 ### Toolchain (verified end-to-end)
@@ -23,7 +24,7 @@ Current state of app development and installation on the HU: what an "app" is he
 - Engine-data app: **Director surgery (Plan U) verified** — 4-class overwrite, ABC byte-compatible, launch anchor located; deployment phase 3 not executed, bench checklist documented ([engine-app-director-surgery](2026-12-17-engine-app-director-surgery.md), PR #58 merged).
 
 ## Open questions [GAP]
-- The real GR86 base package (no official zip ships `MSOC/TG7CMM/`) — still the bottleneck for any install on the reference unit.
+- **Base package for the reference unit** — corrected per PR #55: no public zip ships the native EU family (`MSOC/TG7CMM/`) [V], but the base is **not** missing: the **US TG1CMM v14 payload via cross-flash** (one-field CSV edit, gates verified [V]) serves as the build base for custom packages. What is genuinely open is **everything after install**: cross-market risks on EU hardware (STC vehicle-parameter confirm, MET cluster link, tuner DAB vs SXM, units/language) — they close only with the real dump diff — and the verified full dump of the unit itself (safety precondition, execution pending).
 - Post-install delivery mechanism for third-party content.
 - APP isolation/lifecycle on this platform (issue #43).
 

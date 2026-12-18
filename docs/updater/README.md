@@ -29,7 +29,7 @@ Current state of the firmware update path: how the HU accepts (or rejects) packa
 
 ### Version ladder & official zips
 - GR86 HU A v11→v14 ladder (ZIP sizes, SHA-256, pkg sizes, CSV growth) in [firmware diff report](2026-12-17-firmware-diff-report.md); forensic catalog in `docs/catalog/`. Audio domain frozen v11→v14; v14 adds `MSOC/TJ1CMM` (MY2025).
-- **No official zip contains `MSOC/TG7CMM/`** (the reference unit's family) → still no base package for the EU unit.
+- **No official zip contains `MSOC/TG7CMM/`** (the reference unit's family) → no native EU base package exists; the cross-flash path below provides the base for custom packages on the reference unit.
 
 ### Cross-flash US→EU
 - Pre-flight in [crossflash-us-eu-preflight](2026-12-17-crossflash-us-eu-preflight.md) (corrected by PR #55): the US v14 CSV **does** cover EU assys; what is missing is the `MSOC/TG7CMM/` payload folder — cross-flash means adding that folder (or editing the MSOC field of an existing row), **never** a synthetic CSV row. Version gate passes. Post-install risks (STC confirm, MET link, tuner, CAN table) close only with a real dump.

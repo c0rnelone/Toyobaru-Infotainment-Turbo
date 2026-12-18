@@ -14,7 +14,7 @@ NBT-AAD runs a resident receiver on ARMv7 little-endian QNX. Its iDrive app
 provides a menu entry and settings. This separation lets the user leave the
 projection view without necessarily tearing down the phone connection.
 
-On Denso, the [AIR interface](2026-12-13-app-development-and-installation.md)
+On Denso, the [AIR interface](../apps/2026-12-13-app-development-and-installation.md)
 runs on x86-64. The [architecture study](https://github.com/c0rnelone/Toyobaru-Infotainment-Turbo/blob/42cff73/docs/2026-12-16-mapa-arquitectura-hu-gr86.md)
 places the interface and vehicle services on the QNX host and the projection
 receiver in a Linux guest, with Hydra and service_bus bridging the two. The
