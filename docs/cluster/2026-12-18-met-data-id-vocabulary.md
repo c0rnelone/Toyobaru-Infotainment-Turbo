@@ -1,35 +1,35 @@
-# Vocabulario `data_id` del canal MET (cluster) — RE completo (2026-12-18)
+# Cluster MET channel — complete `data_id` vocabulary RE (2026-12-18)
 
-| Unit | Cluster instrument (MeterCore, QNX x86-64) — corpus binary `MeterCore_g86.bin` (189736 B) |
+| Unit | Cluster instrument (MeterCore, QNX x86-64) — corpus binary `MeterCore_g86.bin` (189,736 B) |
 | Firmware | GR86 v14 corpus |
 | Region | EU |
 | Date | 2026-12-18 |
 | Sources | `MeterCore_g86.bin` (Ghidra 11.3.2 headless RE: decompile + table dump) |
 | Method | Function decompile, dispatch-table field dump (`0x327760`), string xrefs |
 
-Cierra el GAP del roadmap («map the data_id 0–15 vocabulary»): el mapeo real cubre
-**110 entradas de dispatch (ids 5–117)** más 4 ids tratados fuera de la tabla (1–4),
-extraído de `MeterCore_g86.bin` (ELF x86-64 QNX, 189 736 B) con Ghidra headless 11.3.2.
+Closes the roadmap GAP («map the data_id 0–15 vocabulary»): the real mapping covers
+**110 dispatch entries (ids 5–117)** plus 4 ids handled outside the table (1–4),
+extracted from `MeterCore_g86.bin` (ELF x86-64 QNX, 189,736 B) with Ghidra headless 11.3.2.
 
-## Mecánica del dispatch [V]
+## Dispatch mechanics [V]
 
-- **Tabla de dispatch @ `0x327760`**: entradas de 16 B `{ int data_id; pad; void* handler }`,
-  **110 entradas** (ids 5–117), terminadas por un sentinel con `data_id == 0x7a`.
-- El lookup de nombres vive en `FUN_00111096` (cadena if/else `data_id → "SEND_*"`,
-  ~100 xrefs a strings) — los nombres son sólo para logging; el dispatch real es la tabla.
-- El almacén de datos es `pdmctrl_get_data/set_data` (`FUN_00113082`/`FUN_001131ba`):
-  un registro global single-slot con mutex (`_DAT_00327ea0` = id esperado,
+- **Dispatch table @ `0x327760`**: 16 B entries `{ int data_id; pad; void* handler }`,
+  **110 entries** (ids 5–117), terminated by a sentinel with `data_id == 0x7a`.
+- The name lookup lives in `FUN_00111096` (if/else chain `data_id → "SEND_*"`,
+  ~100 xrefs to strings) — the names are for logging only; the real dispatch is the table.
+- The data store is `pdmctrl_get_data/set_data` (`FUN_00113082`/`FUN_001131ba`):
+  a global single-slot record with mutex (`_DAT_00327ea0` = expected id,
   `memcpy(dst, PTR_00327eb8, size_00327eb0)`); error `pdmdata_id=%d is not found!`
-  si el id no coincide.
+  when the id does not match.
 
-## Cadena de recepción [V]
+## Receive chain [V]
 
-`/dev/MeterCom` (strings xref) → read loop → dispatch por `data_id` → handler
-(la tabla de arriba) → `pdmctrl` store → render MIDDraw.
+`/dev/MeterCom` (string xref) → read loop → dispatch by `data_id` → handler
+(the table above) → `pdmctrl` store → MIDDraw render.
 
-## Tabla completa data_id → mensaje
+## Full data_id → message table
 
-| data_id | mensaje | frame del handler (proxy de struct) | en tabla de dispatch |
+| data_id | message | handler frame (struct proxy) | in dispatch table |
 |---|---|---|---|
 | 1 | `SEND_CSTM_UNIT` | - | no |
 | 2 | `SEND_XMODE_SW` | - | no |
@@ -71,11 +71,11 @@ extraído de `MeterCore_g86.bin` (ELF x86-64 QNX, 189 736 B) con Ghidra headless
 | 38 | `SEND_IPOD_ERROR_STATE` | - | sí |
 | 39 | `SEND_IPOD_DEVICE_INFO` | - | sí |
 | 40 | `SEND_IPOD_PLAY_STATE` | - | sí |
-| 41 | `(sin nombre en lookup)` | - | sí |
-| 42 | `(sin nombre en lookup)` | - | sí |
-| 43 | `(sin nombre en lookup)` | 304 | sí |
-| 44 | `(sin nombre en lookup)` | 304 | sí |
-| 45 | `(sin nombre en lookup)` | 304 | sí |
+| 41 | `(no name in lookup)` | - | sí |
+| 42 | `(no name in lookup)` | - | sí |
+| 43 | `(no name in lookup)` | 304 | sí |
+| 44 | `(no name in lookup)` | 304 | sí |
+| 45 | `(no name in lookup)` | 304 | sí |
 | 46 | `SEND_AM_FREQUENCY` | - | sí |
 | 47 | `SEND_USRADIO_SONG_TITLE` | - | sí |
 | 48 | `SEND_AM_INFO` | - | sí |
@@ -106,7 +106,7 @@ extraído de `MeterCore_g86.bin` (ELF x86-64 QNX, 189 736 B) con Ghidra headless
 | 73 | `SEND_CARPLAY_AUDIO_META_INFO` | 416 | sí |
 | 74 | `SEND_CARPLAY_CALL_STATE` | - | sí |
 | 75 | `SEND_CARPLAY_CALL_INFO` | 432 | sí |
-| 76 | `(sin nombre en lookup)` | - | sí |
+| 76 | `(no name in lookup)` | - | sí |
 | 77 | `SEND_VR_DISPLAY` | - | sí |
 | 78 | `SEND_VR_CHANGE_ICON` | - | sí |
 | 79 | `SEND_DECK_TRACK_INFO` | 416 | sí |
@@ -128,8 +128,8 @@ extraído de `MeterCore_g86.bin` (ELF x86-64 QNX, 189 736 B) con Ghidra headless
 | 96 | `SEND_GOODBYE_FNC_STATUS` | - | sí |
 | 97 | `SEND_AUX_CONNECT_INFO` | - | sí |
 | 98 | `SEND_NOTIFY_APL_START_INIT` | - | sí |
-| 99 | `(sin nombre en lookup)` | - | sí |
-| 100 | `(sin nombre en lookup)` | - | sí |
+| 99 | `(no name in lookup)` | - | sí |
+| 100 | `(no name in lookup)` | - | sí |
 | 101 | `SEND_DAB_DABFREQUENCY` | - | sí |
 | 102 | `SEND_DAB_SERVICENAME` | - | sí |
 | 103 | `SEND_DAB_SERVICECOMPONENTNAME` | - | sí |
@@ -142,28 +142,28 @@ extraído de `MeterCore_g86.bin` (ELF x86-64 QNX, 189 736 B) con Ghidra headless
 | 111 | `SEND_WELINK_STATUS` | - | sí |
 | 112 | `SEND_WELINK_MEDIA_DATA` | 288 | sí |
 | 114 | `SEND_BANKINFO_STATUS` | - | sí |
-| 115 | `(sin nombre en lookup)` | - | sí |
-| 116 | `(sin nombre en lookup)` | - | sí |
+| 115 | `(no name in lookup)` | - | sí |
+| 116 | `(no name in lookup)` | - | sí |
 | 117 | `SEND_DAB_BANKINFO` | - | sí |
 
-## Notas
+## Notes
 
-- **frame del handler** = `sub rsp, N` del handler (proxy del tamaño de estructura que
-  procesa; [I] — no verificado contra el wire format real).
-- Los ids **5–10** (ECO gauge area, TBT interrupt, status area, MET layout state,
-  MET map disp state, set lang) son los ya conocidos del engine app
-  (`SetMetLayoutState`, `ECO_GAUGE_AREA_DISP_INFO`) — aquí queda su índice exacto.
-- Ids **41–45, 76, 99–100, 115–116** existen en la tabla pero sin nombre en la cadena
-  de logging (16 handlers anónimos) [GAP: identificar por decompile individual].
-- Coincidencias con la traza DLT real: `SEND_SPEED_LIMIT` (×131) = id 12 ✓,
+- **handler frame** = the handler's `sub rsp, N` (proxy for the size of the structure it
+  processes; [I] — not verified against the real wire format).
+- Ids **5–10** (ECO gauge area, TBT interrupt, status area, MET layout state,
+  MET map disp state, set lang) are the engine-app ones already known
+  (`SetMetLayoutState`, `ECO_GAUGE_AREA_DISP_INFO`) — here they get their exact indices.
+- Ids **41–45, 76, 99–100, 115–116** exist in the table but have no name in the logging
+  chain (16 anonymous handlers) [GAP: identify via individual decompile].
+- Matches with the real DLT trace: `SEND_SPEED_LIMIT` (×131) = id 12 ✓,
   `SEND_MET_LAYOUT_STATE` ✓, `SEND_ECO_GAUGE_AREA_DISP_INFO` ✓.
-- Implicación para features custom (F): cualquier elemento nuevo del clúster se
-  alimenta por estos ids con su struct correspondiente (ruta «feed structures» del
-  roadmap), o parcheando MIDDraw (pesada).
+- Implication for custom features (F): any new cluster element is fed through these ids
+  with its corresponding struct (the roadmap's «feed structures» route), or by patching
+  MIDDraw (heavy).
 
-## Método
+## Method
 
-Ghidra headless 11.3.2 (Jython), auto-análisis + decompile: `FUN_00111096`
-(cadena de nombres), tabla @0x327760 (110 handlers), `pdmctrl_get_data/set_data`
-(FUN_00113082/FUN_001131ba). Volcados: `FUN_00111096` completo, tabla por campos
-(`getInt`/`getLong`/`getByte` — el `getBytes(addr,len)` de Jython no coercea).
+Ghidra headless 11.3.2 (Jython), auto-analysis + decompile: `FUN_00111096`
+(name chain), table @0x327760 (110 handlers), `pdmctrl_get_data/set_data`
+(FUN_00113082/FUN_001131ba). Dumped: complete `FUN_00111096`, table by fields
+(`getInt`/`getLong`/`getByte` — Jython's `getBytes(addr,len)` does not coerce).
