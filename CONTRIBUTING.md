@@ -20,12 +20,25 @@ We are few and we trust each other, so GitHub blocks nothing: these rules work b
 - Uploading firmware dumps or binaries (`.bin`, `.img`, `.zip`…). They are large and copyrighted, so they are shared outside of git. `.gitignore` already excludes them.
 - Uploading keys, passwords or personal data (VIN, serial numbers of your radio).
 
-## 4. Documentation
+## 4. Documentation: living docs per section
+The repository documents the radio **per section**, not per discovery. See [docs/README.md](docs/README.md) for the model and the section map.
+
+- **Each section has a living doc**: `docs/<section>/README.md`. It is the current consolidated state of that section — what is verified `[V]`, what is inferred `[I]`, what is open `[GAP]`, which tools exist, and the evidence log.
+- **New discoveries update the living doc of their section** (and correct older claims in place, keeping the correction visible). Do not create a new standalone `YYYY-MM-DD-*.md` per discovery as the primary artifact.
+- **Dated notes remain valid as evidence/deep dives**: long-form RE reports, session records and forensics may live in `docs/<section>/YYYY-MM-DD-<topic>.md`, referenced from the living doc's evidence log. When a dated note lands, fold its conclusions into the living doc in the same PR.
+- **Every PR that changes knowledge updates the affected living doc(s).** The PR description records what was discovered and how; the living doc is what future readers (and collaborators) rely on.
+
+## 5. Code: every script goes to the repo
+- **Scripts we generate are part of the deliverable, not scratch.** Anything used to extract, decode, rebuild, validate, emulate or measure goes into `tools/<area>/` with a short README (what it does, inputs, how to run it, what it verifies).
+- Purpose: any collaborator must be able to **reproduce and independently verify** our findings from the repo alone. A finding whose script is not in the repo is half-reported — link or commit the script in the same PR.
+- Scripts must not contain local paths, credentials or personal data (same rules as §3). Firmware corpora stay outside git; tools take paths as arguments.
+
+## 6. Writing style (applies to living docs, dated notes and code comments)
 - **All documentation is written in English.** No Spanish (or other language) prose in `docs/`, `SOURCES.md`, code comments or JSON data fields. Quoting a device's on-screen string in its original language is fine if an English translation accompanies it.
 - **This is a technical data repository, not a session log.** No narrative framing (dates-as-diary, "the question was…", first person). Write compact data headers (Unit / Firmware / Region / Date / Sources / Method) and structured content (tables, bullets).
 - **Every claim carries a confidence marker:** `[V]` verified directly (symbols/strings/firmware/logs/reproducible measurement), `[I]` inference, `[GAP]` no evidence yet. Never state an inference as verified; when new evidence supersedes an older claim, keep the correction visible (cross-reference the correcting document).
 - Before proposing a patch, note in `docs/` the model, firmware version and region of your radio.
 - If you test something in the car, state in the PR what you tested and what happened, including if it went wrong.
 
-## 5. Safety
+## 7. Safety
 Before flashing anything, keep a full dump of the original. Do not flash a patch that nobody else has reviewed.

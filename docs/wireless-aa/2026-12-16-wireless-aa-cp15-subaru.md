@@ -82,7 +82,7 @@ Follow-up research to make the port actionable:
 5. QNX side: `WifiReconnectingStatusProperty` in `libAndroidAutoServicesvcontainer.so` (CP1.5 QNX AA service).
 6. WiFi AP configuration (TelWifi) — `wifi-setup.conf` already matches; the enable config is missing.
 
-**Risks [I]:** (a) the CP1.5 receiver may require other CP1.5 libs (verify `CarConnectedDevices`/protobuf against the GR86 `libaauto-common`); (b) the QNX change (WifiReconnectingStatus) implies rebuilding/patching the QNX AA service; (c) **it is unknown how wireless mode is enabled** (config/manifest/VIN read by `FeatureDiscovery` to pick wireless vs USB) — [GAP]; (d) it is a firmware mod → brick risk (original backup dump, CONTRIBUTING §5).
+**Risks [I]:** (a) the CP1.5 receiver may require other CP1.5 libs (verify `CarConnectedDevices`/protobuf against the GR86 `libaauto-common`); (b) the QNX change (WifiReconnectingStatus) implies rebuilding/patching the QNX AA service; (c) **it is unknown how wireless mode is enabled** (config/manifest/VIN read by `FeatureDiscovery` to pick wireless vs USB) — [GAP]; (d) it is a firmware mod → brick risk (original backup dump, CONTRIBUTING §7).
 
 ## 4ter. Concrete wireless AA mechanism (hostapd AP + telwifi + TCP) [V]
 
@@ -116,7 +116,7 @@ Complete wireless flow, identified:
 3. **Wireless AP enable trigger:** the mechanism is already identified (§4ter: hostapd `aauto-hostapd.conf` + `telwifi` + dnsmasq + TCP). RE remains on **who/what starts `start_telwifi_service.sh`** and how wireless vs generic hotspot is decided (does FeatureDiscovery detect a wireless phone → launch telwifi? user setting? option coding?). RE of `start_telwifi_service.sh` + the connection manager + `libfeature-discovery`.
 4. ~~**TCP/WiFi lib dependencies**~~ **ALMOST RESOLVED [V]:** `libaauto-tcp-transport.so` → only `libaauto-receiver`+`libaauto-common` (the GR86 has them) + system libs; `libTelWifiServicesvcontainer.so` → system libs only. **Isolated port**, BUT the CP1.5 `libaauto-receiver` (+216 KB, `CarConnectedDevices`) must be updated → verify the CP1.5 receiver's ABI against the GR86 AA stack (remains as a risk, §4bis).
 5. **QNX hardware identity:** is the GR86's QNX board (TG7CMM/D8CP1M) the same as the CP1.5's (FM1W)? Look at device tree / partitions / SoC. This conditions path (b).
-6. **Bench test:** mount CP1.5 (or port the libs) and verify whether wireless AA starts + pairs. **With an original backup dump (CONTRIBUTING §5).**
+6. **Bench test:** mount CP1.5 (or port the libs) and verify whether wireless AA starts + pairs. **With an original backup dump (CONTRIBUTING §7).**
 
 ## 6. Concrete implementation of wireless AA (CP1.5) [V]
 
