@@ -27,6 +27,7 @@ Current state of the platform knowledge: how the unit is built, how it boots, an
 ### VM emulation
 - The v14 Linux rootfs boots under QEMU; PRCM activation and the update RPC path were exercised end-to-end in the VM (PRs #23, #56).
 - **The update RPC path is closed end-to-end in the VM [V]** — via the legitimate bus route, no stub and no phase machine: `Mvup_regist_service_start_ntiOps` (Call, param = integer 0) starts NTI (`reply:0`, `gu1_service_start_nti_flag` → 01), then `Mvup_req_soft_ver_chkOps` with a non-media tuple (`funckind=3`, or `1/0/0`) answers **`reply:6` synchronously** (outlen 201). The USB-scan tuple `1/1/1` never answers in the VM — the media-probe mechanism does not exist there [GAP]. `reply:6` semantics still undecoded [GAP]. Detail: [vm-prcm-activation](2026-12-18-vm-prcm-activation-findings.md) §Breakthrough.
+- **Full-system boot achieved** (§23 of the findings doc): `vmtest_rfs.img` is a full copy of the real rootfs — systemd boots it, `service_bus.ko` loads (`/dev/service_bus`), `service_manager`/`stc` active. Display goes through a TCP wayland bridge to the host weston; remaining blocker is SCM_RIGHTS fd passing through the bridge. NIC must be `usb-net` hotplug (virtio-net panics this kernel).
 - Setup guide: [vm-setup-guide](2026-12-17-vm-setup-guide.md) · status: [vm-radio-emulation-status](2026-12-17-vm-radio-emulation-status.md) · findings: [vm-prcm-activation](2026-12-18-vm-prcm-activation-findings.md) · tools: `tools/vm-emulation/`.
 
 ### HMI lab (host-chroot bench) [V]

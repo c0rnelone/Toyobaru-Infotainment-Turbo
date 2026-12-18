@@ -814,3 +814,88 @@ apps UI; NO ejercita el stack de datos real (para eso: §21 o la VM completa).
   padre); repetir apuntando al pid hijo si se retoma esa vía.
 - NOTA repo: la rama fue reseteada a origin/main (merges squash #73-#75) y los commits locales del
   lab quedaron huérfanos; recuperados en commit de restauración + este §22. Sigue SIN push.
+
+## §23 — VM FULL-SYSTEM: el guest Linux completo arranca con systemd + service_bus real (2026-12-18, noche-2)
+
+Cierre de la sesión: la emulación completa (guest v14 real, todo systemd) está **arrancada y con
+el bus real funcionando**; la ruta de display (puente wayland guest→host) está conectada
+end-to-end y le falta solo el paso de file descriptors. Ian pidió documentar y parar aquí.
+
+### [V] La imagen VM es el rootfs REAL completo (no recortada)
+
+- `vmtest_rfs.img` = **3.67 GB ext4, copia del rootfs v14 real** (no la "trimada" que creíamos):
+  231 unidades systemd, `/usr/etc/hmi_contents/` (Director20FHI + VIEW_MODEs), AIRPlayer,
+  `/usr/bin/weston`, `/lib/modules/denso/service_bus.ko`, `/usr/lib64/mesadri` (solo
+  `i915_dri.so`+`i965_dri.so` — **sin swrast**).
+- Boot REAL en QEMU (q35, `-accel kvm`, kernel `NAVIHVOS_09_bzImage`, root=/dev/vda): systemd →
+  `multi-user.target` → **`service_bus_load` carga el `.ko` → `/dev/service_bus` (chr 247:0)
+  existe**, `service_manager` **active**, `stc` **active** (ver abajo), `bus_proxy` falla (exit
+  55, no fatal). Sin `init=/bin/sh`.
+- Cmdline usado: `systemd.mask=mount-data.service mount-pdm.service adobeair.service
+  weston.service` (sin particiones de datos ni GPU en la VM; AIRPlayer se lanza a mano).
+
+### [V] Ediciones offline a la imagen (reproducibles)
+
+1. `serial-shell.service` (shell en ttyS0, Restart=always) habilitada en
+   `multi-user.target.wants` — systemd NO da shell en consola serie por defecto (con
+   `init=/bin/sh` la teníamos; con systemd real el serial quedaba mudo).
+2. `/opt/swgl/lib` (108 MB: libEGL/GLESv2/libLLVM-3.9/libdrm + `dri/{swrast,kms_swrast}_dri.so`
+   de 62 MB) y `/opt/swgl/hb/ld.so` copiados del host al MISMO path del rootfs.
+3. `/opt/hmi_vm/bridge.py` (puente unix↔TCP) y `/opt/hmi_vm/hmi_launch.sh` (env del chroot:
+   `LD_LIBRARY_PATH=/opt/swgl/lib:/usr/lib64:/usr/etc/adobeair/lib`,
+   `LIBGL_DRIVERS_PATH=/opt/swgl/lib/dri`, `GALLIUM_DRIVER=softpipe`,
+   `LIBGL_ALWAYS_SOFTWARE=1`, `WAYLAND_DISPLAY=/tmp/wbridge.sock`).
+
+### [V] CORRECCIONES de info anterior
+
+- **AIRPlayer NO lleva parche PT_INTERP**: interp del binario del chroot idéntico al backup
+  (`/lib64/ld-linux-x86-64.so.2`). Corre tal cual con el ld del rootfs (glibc 2.24); las libs GL
+  de `/opt/swgl/lib` cargan bajo ese glibc (probado: chroot y ahora VM).
+- **virtio-net-pci PANIQUEA este kernel** (ya estaba en la guía §1 — lo violé al añadirlo): red
+  correcta = **`usb-net` por hotplug** desde el monitor (`device_add usb-net,id=net0,netdev=n0`)
+  → guest ve `usb0` (driver `cdc_ether`) → `udhcpc -i usb0` → 10.0.2.15/24 gw 10.0.2.2.
+  Confirmado funcionando.
+- La config del kernel NO es extraíble del bzImage: `IKCFG_ST` existe pero el stream gzip lleva
+  flags reservados + "FNAME" binario (mangle Denso) → abandonado (no es un rabbit hole rentable).
+
+### [V] stc exige la IP del HU en el loopback del guest
+
+`stc` no arranca (o el app queda en `SYN_SENT` a `172.16.21.2:54534/65004`) si el guest no tiene
+la IP. Fix: `ifconfig lo:0 172.16.21.2 netmask 255.255.255.255 up` + `systemctl restart stc` →
+active. (En el lab chroot esa IP vivía en el `lo` del host — mismo patrón.)
+
+### [V] Ruta de display: puente wayland guest→host conectado end-to-end
+
+Guest sin GPU ni KMS (kernel i915-gvt no bindea a QEMU; rootfs sin swrast; weston del rootfs solo
+tiene backends drm+wayland). Solución: el AIRPlayer del guest es cliente wayland del **weston del
+host** a través de un puente TCP:
+
+```
+AIRPlayer(guest) → unix /tmp/wbridge.sock → bridge.py(guest, threads)
+  → TCP 10.0.2.2:14444 (slirp) → socat host TCP-LISTEN:14444,fork
+  → unix /mnt/g86v14c/var/volatile/tmp/wldir/nest112 (weston del host, DISPLAY :0)
+```
+
+- Estado verificado: cadena completa **ESTABLISHED** (guest `10.0.2.15:41130 → 10.0.2.2:14444`
+  + host `127.0.0.1:36512 → 127.0.0.1:14444`); AIRPlayer vivo y consumiendo CPU (softpipe).
+- Env igual al del chroot (mismo par app↔weston ya probado allí: libwayland guest 0.3.0 contra
+  weston Debian — negociación de versión OK por wire).
+- Comando QEMU final: ver §23 guía actualizada (pendiente volcar a
+  `tools/vm-emulation/`+`vm-setup-guide.md` cuando se retome).
+
+### [GAP] Bloqueador actual: file descriptors de wayland (SCM_RIGHTS)
+
+`/tmp/air.log`: `file descriptor expected, object (10), message keymap(uhu)` — el puente pasa
+**bytes** pero wayland envía eventos con **fds adjuntos** (keymap de wl_keyboard, buffers shm).
+Un proxy byte-stream los pierde → el client-side se desincroniza. **Siguiente paso único**:
+reescribir `bridge.py` (y el lado host, socat también pierde fds — cambiar a un proxy python con
+`recvmsg`/`sendmsg` + `SCM_RIGHTS` en ambos extremos) para forward de ancillary data. Si eso
+no alcanza, alternativa: `waypipe` (binario estático inyectado igual que las libs).
+
+### [GAP] Abiertos menores
+
+- Listener `127.0.0.1:53000` en el guest (el app abre conexiones locales ahí) — qué servicio es.
+- `bus_proxy.service` exit 55 (¿espera el lado QNX/serial? no bloquea service_manager).
+- Render final en el DISPLAY :0 del host sin verificar (bloqueado por el GAP de fds).
+- El modo dev (§22, patch de `Capabilities.os`) sigue como atajo de render alternativo si el
+  puente con fds no sale; decisión de Ian pendiente.
