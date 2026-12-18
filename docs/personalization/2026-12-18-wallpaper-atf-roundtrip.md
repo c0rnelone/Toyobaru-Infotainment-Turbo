@@ -1,5 +1,12 @@
 # Wallpaper mod: pure-Python ATF round-trip (no wine, no AIR SDK needed)
 
+| Unit | GR86 HU (TG7CMM130-680) |
+| Firmware | v14 EU (`hmi_contents` atlases) |
+| Region | EU |
+| Date | 2026-12-18 |
+| Sources | `Design_Home.atf` (2048x2048, BC3, stock) + round-trip outputs |
+| Method | Decode (atf_decode.py) -> re-encode (atf_encode.py, numpy BC3) -> decode -> PSNR comparison |
+
 The HU's HMI textures (`hmi_contents/resource/design/**/*.atf`) use an empirical
 container, reverse-engineered and verified [V] against `Design_Home.atf`:
 

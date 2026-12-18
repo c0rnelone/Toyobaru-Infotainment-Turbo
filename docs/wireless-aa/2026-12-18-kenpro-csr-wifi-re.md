@@ -1,5 +1,12 @@
 # kenpro / CSR WiFi path — reverse-engineered on the v14 rootfs (2026-12-18)
 
+| Unit | GR86 HU (TG7CMM130-680) |
+| Firmware | v14 EU rootfs |
+| Region | EU |
+| Date | 2026-12-18 |
+| Sources | Rootfs binaries/scripts: `unifi_sdio.ko`, `unifi_sdio_load.sh`+`.service`, `judge_kenpro.sh`, `kns_wifi*.sh`, `hostapd`, service units |
+| Method | String scan, script read, symbol/protocol inventory |
+
 Input for the wireless-AA pivot decision (workstream B). Everything below is
 verified against the v14 rootfs (`/usr/bin`, `/lib/modules/denso`, `/lib/systemd/system`,
 `/usr/etc/prcm`) — binary evidence, no speculation.

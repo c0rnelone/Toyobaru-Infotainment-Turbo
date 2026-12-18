@@ -18,7 +18,7 @@ strings, and VIN/serial patterns.
 | Binaries/firmware (`.bin/.zip/.img/.swf/.atf/.hcf/.xbv/...`) | **0 — clean** |
 | RankTec material | **0 — clean** (removed in PR #23's cleanup commit) |
 | AI-tool mentions | **0 — clean** |
-| Personal LAN addresses (192.168.1.x) | **0 — clean** |
+| Personal LAN addresses (home subnet range) | **0 — clean** |
 | Local host paths (`/home/<user>`, `.hermes`) | **4 hits — FIXED in this PR** |
 | Credential-shaped strings | 1 benign prose hit ("no Apple secret material", iAP2 README) |
 

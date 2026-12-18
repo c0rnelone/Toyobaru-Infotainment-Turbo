@@ -1,5 +1,12 @@
 # Vocabulario `data_id` del canal MET (cluster) — RE completo (2026-12-18)
 
+| Unit | Cluster instrument (MeterCore, QNX x86-64) — corpus binary `MeterCore_g86.bin` (189736 B) |
+| Firmware | GR86 v14 corpus |
+| Region | EU |
+| Date | 2026-12-18 |
+| Sources | `MeterCore_g86.bin` (Ghidra 11.3.2 headless RE: decompile + table dump) |
+| Method | Function decompile, dispatch-table field dump (`0x327760`), string xrefs |
+
 Cierra el GAP del roadmap («map the data_id 0–15 vocabulary»): el mapeo real cubre
 **110 entradas de dispatch (ids 5–117)** más 4 ids tratados fuera de la tabla (1–4),
 extraído de `MeterCore_g86.bin` (ELF x86-64 QNX, 189 736 B) con Ghidra headless 11.3.2.
