@@ -6,6 +6,8 @@ Collaborative project to study and modify the firmware of the Toyota GR86 / Suba
 
 ## Structure
 
+Documentation is organized **per section of the radio**, not per discovery: each `docs/<section>/` has a **living doc** (`README.md`) with the current consolidated state (verified `[V]` / inferred `[I]` / open `[GAP]`), and dated notes inside act as the evidence log. See [docs/README.md](docs/README.md) for the model and the section map, and [CONTRIBUTING.md](CONTRIBUTING.md) §4–§5 for the rules (living docs + every script goes to the repo).
+
 | Folder    | Content |
 |------------|-----------|
 | `docs/`    | Notes: hardware, partitions, access points (UART, USB, JTAG), findings — organized per feature (see below) |

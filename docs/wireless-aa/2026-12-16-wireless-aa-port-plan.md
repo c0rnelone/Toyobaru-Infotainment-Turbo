@@ -32,7 +32,7 @@
 
 ## Steps
 
-1. **Prepare bench + original backup dump** (CONTRIBUTING §5). Nothing gets flashed without this.
+1. **Prepare bench + original backup dump** (CONTRIBUTING §7). Nothing gets flashed without this.
 2. **Copy files 1–10** to the test rootfs (corresponding partition; package with the repo's `tools/firmware/dump-pkg*`).
 3. **Verify startup:** the PRCM launcher must bring up `telwifi` (already wired in the GR86 configs → no startup changes needed). Check in `ps` that `proc_wifi` runs and in DLT that `TelWifiService` initializes.
 4. **Verify AP:** `hostapd` brings up `AAUTO-WiFi` (GR86's **CSR/unifi_sdio** chip via `nl80211` — risk point, see below). Verify with `iwconfig`/scan from the phone.
