@@ -86,6 +86,24 @@ def read_cstr(buf, base, cap):
     return buf[base + 4:base + 4 + ln].decode("latin-1")
 
 
+def write_group_version(hdr, goff, version):
+    """Rewrite a group's version counted-string in the header buffer, in place.
+
+    Mirrors the counted-string layout read by `read_cstr` / written by the
+    fixture builder: u32BE length at goff+GD_VER_LEN, bytes at goff+GD_VER_BYTES,
+    zero-fill to GD_VER_CAP. The version slot is a fixed GD_VER_CAP-byte region
+    (it ends exactly at GD_ENTRYCOUNT), so rewriting it never changes the header
+    size or any entry offset. Raises ValueError if `version` does not fit in
+    GD_VER_CAP bytes. Used by rebuild_pkg.py --version."""
+    vb = version.encode("latin-1")
+    if len(vb) > GD_VER_CAP:
+        raise ValueError("version %r is %d bytes, cap is %d"
+                         % (version, len(vb), GD_VER_CAP))
+    struct.pack_into(">I", hdr, goff + GD_VER_LEN, len(vb))
+    hdr[goff + GD_VER_BYTES:goff + GD_VER_BYTES + GD_VER_CAP] = \
+        vb + b"\x00" * (GD_VER_CAP - len(vb))
+
+
 class Entry:
     __slots__ = ("name", "etype", "size", "offset", "raw", "goff", "idx")
 
