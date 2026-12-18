@@ -6,7 +6,7 @@ Current state of app development and installation on the HU: what an "app" is he
 
 ### What an "app" is on this HU (structural finding)
 - There is **no declarative app registry**. A single AIR process (`AIRPlayer 3.8.0.1520`, x86-64, bespoke 2021 build) launches `Director20FHI-app.xml` as user `ivilinux` under Weston.
-- **Director** (SWF v21, ~155 MB; robotlegs + Feathers + Starling) loads the **56 `VIEW_MODE_*.swf` views** in its own process via Loader/ApplicationDomain.
+- **Director** (SWF v21, ~155 MB; robotlegs + Feathers + Starling) loads the **56 `VIEW_MODE_*.swf` views** in its own process via Loader/ApplicationDomain. GR86 v14 image [V 2026-12-18]: **66 views** (66 swf↔app.xml pairs), `Director20FHI.swf` = 14,780,989 B.
 - The apps menu is compiled AS3 with hardcoded Feathers buttons (CarPlay/AndroidAuto active; Starlink/TravelLink disabled; MySubaru hidden), XLIFF texts and ATF icons loaded at runtime.
 - **9 unsigned ANEs** give native access (one with `CommandExecution → system()`).
 - Implication: adding an HMI app = putting a new SWF/XML into the **LRFS** image (+ optionally touching the compiled menu). There is no "install this loose swf" channel.
@@ -17,7 +17,7 @@ Current state of app development and installation on the HU: what an "app" is he
 - First install almost surely rides the updater path [V experiment]; the post-install mechanism was open [GAP] → **designed 2026-12-18** (appdoor v2, see install routes + design note).
 - Route onto the reference EU unit: **US v14 cross-flash** — the US v14 CSV covers the EU assy family (`468700481*/485*/489*/490*` → `TG7CMM`) and the version gate passes (`160-980` > `130-680`) [V — PR #55 correction]. The stock zip still can't flash as-is (it ships no `MSOC/TG7CMM/` payload folder), so the vehicle is a **one-field CSV edit** (`TG7CMM`→`TG1CMM`) in a custom package — machinery already built. Detail + post-install risk checklist: `docs/updater/README.md`.
 - Commercial accessory-key precedent: composite iPod/iAP2 activation + MSC re-based, installed through the updater (see `docs/hardware/README.md`).
-- **Persistent-install channel ("appdoor") — design v2 (2026-12-18)**: `/data` store + `appdoor` daemon + baked launcher view loading app SWFs dynamically; stick MVP, WiFi later; the first custom flash still rides the official MSC flow. Design, versioning decision (`TG7CMM140-680`), VM plan and open questions: [2026-12-18-appdoor-persistent-install-design](2026-12-18-appdoor-persistent-install-design.md). **Not built yet** (phase 1 = design).
+- **Persistent-install channel ("appdoor") — design v2 (2026-12-18)**: `/data` store + `appdoor` daemon + baked launcher view that dynamically loads app SWFs; stick MVP, WiFi later; first custom flash still via the official MSC flow. Design, versioning decision (`TG7CMM140-680`), VM plan and open questions: [2026-12-18-appdoor-persistent-install-design](2026-12-18-appdoor-persistent-install-design.md). **Daemon MVP built and VM-verified (2026-12-18)**: 26/26 host tests + VM E2E (consent/reject/upgrade/SAFE_MODE/power-cut persistence/hot-unplug/flock) on a door-baked image (internal runbook, not versioned). Installer HMI design: [installer-app-design](2026-12-18-appdoor-installer-app-design.md) (`VIEW_MODE_APPDOOR`: anchors A1–A3, stock skeleton, daemon IPC over localhost HTTP; design only).
 
 ### Toolchain (verified end-to-end)
 - `amxmlc -swf-version=21` with the free Adobe AIR SDK 32 (`AIRSDK_Compiler.zip` + JDK ≥11) produces SWFs **format-identical to the HU's in <1 s**; no certificates needed. Menu editing via FFDec reusing hidden buttons. Hello-world compiled and run in the VM emulation.
@@ -37,3 +37,4 @@ Current state of app development and installation on the HU: what an "app" is he
 - 2026-12-13 [app development & installation — state of the art](2026-12-13-app-development-and-installation.md)
 - 2026-12-17 [engine app: Director surgery](2026-12-17-engine-app-director-surgery.md)
 - 2026-12-18 [appdoor: persistent-install design v2](2026-12-18-appdoor-persistent-install-design.md)
+- 2026-12-18 [appdoor: installer app — HMI design (VIEW_MODE_APPDOOR)](2026-12-18-appdoor-installer-app-design.md)
