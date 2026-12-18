@@ -365,13 +365,13 @@ def build_group_descriptor(name, version, entries, base_hdr):
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser(description="Reconstruye ALLUPD-NAVI.pkg con 2 grupos.")
-    ap.add_argument("--zip", default="/home/ian/fw-intake/gr86_rb_update_2025_GR86_HU_A_14.zip",
+    ap.add_argument("--zip", required=True,
                     help="ZIP del update v14 (fuente, solo lectura).")
     ap.add_argument("--entry", default="MSOC/TG1CMM/ALLUPD-NAVI.pkg",
                     help="Entrada del pkg original dentro del ZIP.")
     ap.add_argument("--hmvup", default=os.path.join(here, "hmvup_v2.sh"),
                     help="Script hmvup_v2.sh que sustituye al hmvup.sh original.")
-    ap.add_argument("--repro", default="/home/ian/fw-intake/dump-pkg/stick/REPRO_MNG.csv",
+    ap.add_argument("--repro", required=True,
                     help="REPRO_MNG.csv del v0 (se copia identico).")
     ap.add_argument("--out-stick", default=os.path.join(here, "stick"),
                     help="Directorio raiz del stick de salida.")

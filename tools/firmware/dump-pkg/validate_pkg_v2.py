@@ -273,10 +273,10 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser()
     ap.add_argument("--pkg", default=os.path.join(here, "stick", "MSOC", "TG7CMM", "ALLUPD-NAVI.pkg"))
-    ap.add_argument("--zip", default="/home/ian/fw-intake/gr86_rb_update_2025_GR86_HU_A_14.zip")
+    ap.add_argument("--zip", required=True)
     ap.add_argument("--entry", default="MSOC/TG1CMM/ALLUPD-NAVI.pkg")
     ap.add_argument("--hmvup", default=os.path.join(here, "hmvup_v2.sh"))
-    ap.add_argument("--meta", default="/home/ian/fw-intake/gr86/v14_meta.json")
+    ap.add_argument("--meta", required=True)
     args = ap.parse_args()
 
     r = Reporter()
