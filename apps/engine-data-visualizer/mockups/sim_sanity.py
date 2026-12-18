@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Sanity del ciclo del CarSimulator (espejo compacto de src/sim/CarSimulator.as).
-# Verifica invariantes: fases, rangos de speed/rpm, odo monotón, combustible, AVH/HBA, REV.
+# Sanity check of the CarSimulator cycle (compact mirror of src/sim/CarSimulator.as).
+# Verifies invariants: phases, speed/rpm ranges, monotonic odo, fuel, AVH/HBA, REV.
 import math
 import random
 random.seed(42)
@@ -15,7 +15,7 @@ def mt_gear(s):
     return g
 
 def moving_rpm(s, t):
-    r = IDLE + s * RATIO[mt_gear(s)] + 25 * math.sin(t * 11)  # jitter aprox
+    r = IDLE + s * RATIO[mt_gear(s)] + 25 * math.sin(t * 11)  # jitter (approx)
     return min(r, REDLINE + 100)
 
 class Sim:
@@ -75,7 +75,7 @@ class Sim:
             elif self.rev_t < 5.5: self.rpm = 7200 - ((self.rev_t - 4) / 1.5) * (7200 - IDLE)
             else:
                 self.rpm = IDLE; self.target = 40 + random.random() * 80; self.set_phase("DRIVE")
-        # común
+        # common to all modes
         if self.speed > 0: self.odo += self.speed * dt / 3600
         if self.ig: self.fuel = max(0, self.fuel - FUEL_BURN * dt)
         self.low_fuel = self.fuel < 0.10
@@ -101,19 +101,19 @@ for i in range(1500):  # 150 s a 10 Hz
     if s.odo < prev_odo: odo_mono = False
     prev_odo = s.odo
     if i % 100 == 0:
-        visits.append(f"t={s.t:5.1f}s fase={s.phase:6s} v={s.speed:5.1f} rpm={s.rpm:6.0f} "
-                      f"marcha={s.gear_pos} trans={s.trans} avh={s.avh} hba={s.hba} "
+        visits.append(f"t={s.t:5.1f}s phase={s.phase:6s} v={s.speed:5.1f} rpm={s.rpm:6.0f} "
+                      f"gear={s.gear_pos} trans={s.trans} avh={s.avh} hba={s.hba} "
                       f"fuel={s.fuel*100:4.1f}% odo={s.odo:.3f}")
 print("\n".join(visits))
 print("---")
-print(f"max_rpm={max_rpm:.0f} (esperado <=7500, REV pico={rev_peak:.0f})")
+print(f"max_rpm={max_rpm:.0f} (expected <=7500, REV peak={rev_peak:.0f})")
 print(f"max_speed={max_speed:.1f} (target<=120)  avh_ok={avh_ok}  rev_seen={rev_seen}  odo_mono={odo_mono}")
 print(f"fuel final={s.fuel*100:.1f}%  low_fuel={s.low_fuel}  oil={s.oil_t:.0f}C water={s.water_t:.0f}C oilp={s.oil_p:.1f}")
-assert max_rpm <= 7500, "RPM fuera de rango"
-assert max_speed <= 120.5, "speed fuera de rango"
-assert avh_ok, "AVH activo fuera de STOP"
-assert rev_seen, "nunca llegó a fase REV"
-assert rev_peak > 7000, "REV no alcanzó el limitador"
-assert odo_mono, "odómetro no monótono"
-assert s.fuel < 0.42, "combustible no baja"
-print("OK — invariantes del ciclo verificadas (150 s simulados)")
+assert max_rpm <= 7500, "RPM out of range"
+assert max_speed <= 120.5, "speed out of range"
+assert avh_ok, "AVH active outside STOP"
+assert rev_seen, "never reached REV phase"
+assert rev_peak > 7000, "REV did not reach the limiter"
+assert odo_mono, "odometer not monotonic"
+assert s.fuel < 0.42, "fuel did not decrease"
+print("OK — cycle invariants verified (150 s simulated)")

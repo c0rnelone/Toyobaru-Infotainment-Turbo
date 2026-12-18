@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""VIEW_MODE_ENGINEDATA — v5 'GR Motorsport Telemetry' (fusión de las 2 refs del usuario).
-Layout: arco RPM con shift-LEDs multicolor arriba, RPM digital dentro del arco,
-badge de marcha + velocidad + ODO al centro, paneles telemetría a izq/der,
-fila inferior de chips (temps/combustible/batería/ángulo/reloj).
-Fondo carbono. Fuentes reales marcadas; GAP = sin fuente en ANE (helper CAN pendiente).
+"""VIEW_MODE_ENGINEDATA — v5 'GR Motorsport Telemetry' (fusion of the 2 user refs).
+Layout: RPM arc with multicolor shift-LEDs on top, digital RPM inside the arc,
+gear badge + speed + ODO in the center, telemetry panels left/right,
+bottom chip row (temps/fuel/battery/steering/clock).
+Carbon background. Real sources marked; GAP = no ANE source (CAN helper pending).
 Design 800x480, 4x supersampled."""
-import math, os
+import math, os, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 S = 4
@@ -97,7 +97,7 @@ def led_arc(lit_frac, demo):
             ov.alpha_composite(layer.filter(ImageFilter.GaussianBlur(3*S)))
         r=5.5
         d.ellipse([(x-r)*S,(y-r)*S,(x+r)*S,(y+r)*S],fill=hexc(col(i) if on else 0x23252B),outline=hexc(0x3A3F4A,180),width=1*S)
-    # números 0..8 + x1000 RPM
+    # numbers 0..8 + x1000 RPM
     for nn in range(9):
         x=110+(nn/8)*580; phi=phi_for_x(x); px,py=arc_pt(phi,AR-26)
         text(str(nn),px,py,13,WHITE,"b")
@@ -110,7 +110,7 @@ def led_arc(lit_frac, demo):
 def render(demo, path):
     global ov,d
     carbon_bg()
-    # título
+    # title
     text("GR86  ///  MOTORSPORT TELEMETRY",400,14,15,WHITE,"o")
     para(300,24,200,3,6,RED)
 
@@ -201,6 +201,8 @@ def render(demo, path):
     out=Image.alpha_composite(img,ov).convert("RGB").resize((1600,960),Image.LANCZOS)
     out.save(path); print("ok:",path)
 
-os.makedirs("/home/ian/.hermes/cache/scratch/engine-app-mockup",exist_ok=True)
-render(True,"/home/ian/.hermes/cache/scratch/engine-app-mockup/enginedata_gt_demo.png")
-render(False,"/home/ian/.hermes/cache/scratch/engine-app-mockup/enginedata_gt_inicial.png")
+# Output dir: next to this script by default; override with argv[1].
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
+os.makedirs(OUT, exist_ok=True)
+render(True, os.path.join(OUT, "enginedata_gt_demo.png"))
+render(False, os.path.join(OUT, "enginedata_gt_inicial.png"))
