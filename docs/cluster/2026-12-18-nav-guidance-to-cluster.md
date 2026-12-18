@@ -86,6 +86,8 @@ FFDec 26.6.0 CLI (`-export script <outdir> <infile>`) over the stock `ServiceCon
 
 **Verdict:** layout + orientation = door app, today, sanctioned. Full raster map = blocked on the image-channel setter; next RE = route (a) feasibility (MeterService icon generation, filePath origin, Linux↔QNX visibility), then bench: does `LAYOUT_STATE_MAP` even show a map pane on the owner's cluster trim, and what feeds it.
 
+> **Round 3 update:** the full cluster vocabulary, per-content paths (temps, TPMS, song) and the door-app surface table now live in [cluster drawing surfaces](2026-12-18-cluster-drawing-surfaces.md); route (a) is blocked on Linux↔QNX file visibility (exfm shm carries power/reboot state only today).
+
 ## Evidence log
 - 2026-12-18 owner observation: cluster shows AA-nav turn arrows/guidance (EU unit, stock pipeline alive).
 - 2026-12-18 RE: strings/symbols quoted above from GR86 v14 binaries + catalog; cross-refs PR #66 (MET ids 13/19/20/22) and the MIDDraw note §4 (PPS fields, `navi_imagepath` channel).

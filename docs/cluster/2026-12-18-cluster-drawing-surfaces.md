@@ -1,0 +1,103 @@
+# Cluster drawing surfaces — complete field vocabulary and per-content paths
+
+**Date:** 2026-12-18 · **Convention:** [V] verified · [I] inference · [GAP] no evidence yet.
+Companion to [nav-guidance-to-cluster](2026-12-18-nav-guidance-to-cluster.md) (chains + exploitation routes). This note covers **everything the cluster can draw** per the owner's request: nav/map, oil & water temperature, tire pressure, now-playing song — plus the full field vocabulary, the writer chain, and the door-app surface for each content class.
+
+**Method (RE round 3):** MIDDraw field-table dump + descriptor table (carved binary, early.ifs); `MeterCore` carve (early.ifs, 189,736 B) field + message tables; stock `ServiceContainer.ane` AS3 export (FFDec 26.6.0, 5,075 classes); `libexfmlib` carve (QNX); Linux rootfs strings (`androidauto_ps`, `carplay_ps`).
+
+## 1. The cluster field vocabulary [V]
+
+MIDDraw maps ~200 PPS field names to 256-byte state buffers via a 40-byte-entry table (`{name_ptr, flag, ?, ?, state_buf}` @ vaddr ≈ 0x2dfaa40; buffers in .bss with 0x100 stride). `MeterCore`'s encode table carries the same vocabulary (598 field-like strings). Categories (representative fields, exact names as in binary):
+
+- **Nav / map (31):** `navi_condition`, `navi_guide_state`, `navi_guide_icon/type`, `navi_road_shield_icon`, `navi_road_name`, `navi_guide_point_name`, `navi_exit_num`, `navi_distance`, `navi_dist_unit`, `navi_update_flag`, `navi_imagepath`, `navi_vehicle_positon_valid` *(sic)*, `navi_vehicle_direction`, `navi_direction_icon/text`, `aa_navi_guide_status`, `cp_navi_guide_status`, `aa/cp_navi_guide_update_flag`, `aa/cp_navi_guide_next_turn_info_icon_flag`, `aa/cp_navi_guide_next_turn_distance(_unit)`, `aa/cp_navi_guide_next_turn_road_name`, `aa/cp_navi_connection_state`.
+- **Temperatures / oil:** `tempseg_val` (gauge segments), `temp_icon`, `otemp_disp_sts` (outside temp), `tt_oiltemp_sts`, `tt_oillv_sts` (oil level), `tt_oilprss_sts` (oil pressure), `tt_ice_sts` (coolant/ice warning), `tt_rdifftmp_sts` (rear diff temp), `fuelseg_val` (fuel segments).
+- **Tire pressure (TPMS, 11+):** `tpms_fl_va`, `tpms_fr_va`, `tpms_rl_va`, `tpms_rr_va` (per-wheel values), `tpms_state`, `tpms_unit`, `tpms_val_color`, `tpms_front_tire_color`, `tpms_rear_tire_color`, `tpms_sup`, `tpmsdisp_sup`, `rdiff_temp_sup`, `tt_tpms_sts` (warning).
+- **Audio metadata (40):** per source — `tracktitleandroidauto`/`artistnameandroidauto`, `tracktitlecarplay`/`artistnamecarplay`, `tracktitlestarlink`/`artistnamestarlink`, `tracktitleipod`/`artistnameipod`, `tracktitlebta`/`artistnamebta`, `tracknamecdda`/`artistnamecdda`, `artistnamecdr`/`filenamecdr`, `tracknameusbaudio`/`filenameusbaudio`, `songnameradio`/`stationnameradio`/`am|fm*`, `songnamesxm`/`channelnamesxm`/`sxm*`, `carlife_songname`/`carlife_artistname`, `welink_songname`/`welink_artistname`; + `*valid` flags per source, `audiosource`, connect/play states (`*connectstate`, `*playstate`, `usbplaymode`, `btastreamingstate`…), `volume_icon/value/mute`.
+- **Telltales (49 `tt_*`):** lights (lobeam/hba/beam/poslamp/ffog/rfog/turn_l/r), engine (chkeng/chg/ice/oiltemp/oillv/oilprss/dbelt), safety (bsdfail/bsdoff/fctb/srh/rab/ped_airbag/trac/vdc/v2v/avh/hdc/abs…), DMS (dmsact/dmsfail/dmshalt/dmsoff/dmsrcg/elkoff), doors (door/hood), tpms, washer, locator, gpf, re_alkboff, revredzone, clrsonar, spd, srf, autolv, iss, laneoff, lfw, pcr…
+- **EyeSight / ADAS (95 `eye_*`):** lane lines/colors, sonar/radar (rader_fl/fr/rl/rr), target car, distances, ACC/cruise lamps, traffic sign recognition (tsr),ALK, RAEB, pre-crash, my-way, road shape, attention tollgate…
+- **Speed / odo / trip / fuel:** `odo_val`, `trip_val`, `trip_disp_type_select_ab`, `odo_fail`, `odo_lock`, `dmspd_val`, `amspd_val`, `avsp_tripa/b_val`, `aven_tripa/b_val`, `ignondist_val`, `ignontm_hour/min_val`, `rng_val` (range), `instcnsp_val` (instant consumption), `iss_*` (start-time/save-fuel trip A/B), `si_mode`/`si_icon_state`, `gsi_up/down/sup` (gear shift indicator), `speed_limit`, `speed_limit_icon_type`, `inattention_distance(unit)`.
+- **Config / support flags:** `dest`, `dest_vehicle`, `hdl_sup`, `epb_sup`, `adas_sup`, `tsr_sup`, `tja_sup`, `sidrive_sup`, `xmode_sup`, `eyesight_sup`, `mission_type` — these mirror the vehicle trim parameters (`STR_Param_Meter`: tpms, eyesight, iss, xmode, sidrive, dms, gsi, dab, smx, amp, camsys_info, sport_content, smt_rearview, …).
+- **Screen / mode:** `screen_status`, `powermode_type`, `met_ign`, `interrupt_id`, `display_num`, `info_type`, `simple_mode`, **`map_mode`**, `midnew`, `transparency_type`, `base_type`, `vr_change_icon`, `phonestatus`, `tel*`/`carplaytel*` (phone fields), `dms_*` (driver monitoring), `sec_arm`, `sft_disp`, DRUF popup fields.
+- **Units / misc:** `cstm_metunit`, `cstm_lang`, `datetime_format/hour/minute`, `eco_gauge_area`, `volume_*`.
+
+## 2. The writer chain [V]
+
+```
+Linux side                          QNX side (cluster)
+─────────                           ─────────────────
+androidauto_ps ─┐                   MIDDraw  (early usr/bin, 48.3 MB)
+carplay_ps     ├─ service bus ───►  MeterService (basefs; 30 svcontainer libs;
+naviservice    │                    /tmp/naviImage%d.png; SocketTask ImagePathData)
+vehicle stack  │                         │  Meter control service msg
+(CAN→params)  ─┘                         ▼
+weston/HMI (ANE apps) ──► MeterCore (early usr/bin, 189 KB)  ◄── exfm shm bridge (libexfmlib)
+                                          │  pps_encoder_* → /pps/ppsH  (field vocabulary §1)
+                                          │  107 SEND_* → MeterCom (devc-metermid)
+                                          │  SOCKET_SEND_NAVI_IMAGE_UPDATE
+                                          ▼
+                                       MIDDraw: field table (~200 names → 256 B state buffers)
+                                       + RM texture scenes (TBT1/TOP/IND/…) → cluster display
+```
+
+- **`MeterCore` is the universal PPS/MeterCom encoder**: its table carries every category of §1 (navi 31, tt_* 49, eye_* 95, tpms 11, temp/oil 6, audio-meta 40, vehicle/routine 368+) and the 107 `SEND_*` message names (guidance, display control `SEND_MET_MAP_DISP_STATE`/`SEND_MET_LAYOUT_STATE`/`SEND_TBT_INTERRUPT_DISP_CHANGE`/…, audio meta per source, DRUF, telephone). `map_mode`/`simple_mode` are **not** in MeterCore — written by another agent [GAP; candidates: LayoutControl / ModeMediator services — ANE packages `mediator`, `viewmanager` exist].
+- **`MeterService` is the QNX service-bus hub** (links 30 svcontainer libs: AndroidAuto, CarPlay, StarLink, NaviServices, MeterAppSvc, DrufRefre, LayoutControl, ModeMediator, VehicleCustomization, VolumeDisps, …). It logs `Android/CarPlay_naviNextTurnInfo[InfoNo(%d)]` + `IsValid`, gets `NaviRep_getNextGuideInfo[GuidIcon(%d)]`-style icon **indices**, writes `/tmp/naviImage%d.png` (QNX side) and pushes `SocketTask ImagePathData → MeterCore`.
+- **Linux-side icon files:** `androidauto_ps` builds `/tmp/naviImage%d.png` from the AA next-turn callback (`navigationNextTurnCallback filename:%s`, unlinks stale files) — for the **HU** display; AA cluster arrows come from `InfoIconFlg` → `aa_navi_guide_next_turn_info_icon_flag` → embedded TBT textures. `carplay_ps`: TBT icons are indices (`icon=%d, ext_info=%d`); its `filePath=%s` strings belong to **cover art** (`/tmp/carplay/coverart`, `NotifyCoverArtInfo`). The CP struct `NaviNextTurnInformation_t.filePath` exists but its TBT wiring is [GAP].
+- **Linux↔QNX bridge today:** `libexfmlib` (QNX) = shm/ioc bridge with HCUPF read/write locks — current payloads: reboot causes, power state, runtime (`EXFMLibShm_read_pwrstate`, `write_rptime`, `EXFM_registLinuxOnlyReboot`). **No file/image transfer observed**; `/tmp` visibility Linux↔QNX = [GAP]. The sanctioned bridge for app→cluster is the service bus (ANE → svcontainer → MeterService/MeterCore).
+
+## 3. Per-content paths (owner's list)
+
+### 3.1 Nav guidance arrows (AA/CP) — works today [V]
+AA: phone → `androidauto_ps` (`EvtNavigationNextTurnCallback`, `NotifyNavigationNextTurnInformation`, `NextTurnDistance_t`{distance, unit}) → bus → `MeterService` → `MeterCore` → PPS `aa_navi_guide_*` + `SEND_AA_NAVIGATION_*` → MIDDraw TBT/IND scenes (embedded textures via icon flag). CP: same with `cp_navi_guide_*` + `SEND_CP_NAVIGATION_INFO_UPDATA` + `g_cp_tbt_meter_disp_on` («TBT Meter Disp ON»). Owner-confirmed on his unit.
+
+### 3.2 Full map on cluster (owner primary goal)
+- **Controllable today via door app (sanctioned ANE):** `SetMetLayoutStateOps(LAYOUT_STATE_MAP)` (cluster has a MAP layout: TWO_EYES/MAP/ADVANCED), `SetMetMapDispStateOps(NORTH_UP|HEADING_UP2D|HEADING_UP3D)`, `DispMetMapFpsState`/`SetTBTInterruptDisplayChangeInformationOps`; read side: `navi_vehicle_direction`, `navi_direction_icon/text` fields exist.
+- **Pixels:** the only image setter found is QNX-internal (`MeterService` `/tmp/naviImage%d.png` → `SocketTask ImagePathData` → `MeterCore` → `navi_imagepath` PPS + `SOCKET_SEND_NAVI_IMAGE_UPDATE` → MIDDraw resizes any decodable image into a slot: candidates **272×480 ×3 / 512×1024** from the descriptor table). Stock uses it for maneuver icons. Routes: (a) piggyback the icon-file flow — blocked on Linux↔QNX file visibility [GAP]; (b) QNX-side helper (defect class; FW/pkg route); (c) MIDDraw texture-bank patch (static; not viable for live map); (d) HU-side capture (weston present, `libaauto-gstreamer` in rootfs) + delivery = same problem as (a).
+- **Verdict:** layout/orientation/fps = door app, today. Live map pixels need the image-channel setter — see §5 RE plan.
+
+### 3.3 Oil & water temperature [V fields + ANE surface]
+- Display: `tempseg_val` + `temp_icon` (gauge), telltales `tt_oiltemp_sts`/`tt_oillv_sts`/`tt_oilprss_sts`/`tt_ice_sts`, `otemp_disp_sts` (outside).
+- **Door-app surface (vehicle_customization ANE):** `DspInfo_VsmFavorite_OilTempProperty` {display, connect, failure, confirm, **temp_unit**, **range**}, `DspInfo_VsmFavorite_WaterTempProperty` {display, connect, failure, confirm, **water_status**, **range**}, `EN_TempUnit` {C, F} — read/set the VSM-favorite temp display config. Live values ride CAN → vehicle stack → `MeterCore` PPS.
+- Related: `maintenance` package (MaintenanceReminderProperty, MaintDate/Dist/Kind) for service reminders.
+
+### 3.4 Tire pressure (TPMS) [V fields + ANE surface]
+- Display: `tpms_fl/fr/rl/rr_va` (per-wheel), `tpms_state`, `tpms_unit`, `tpms_val_color`, `tpms_front/rear_tire_color`, `tt_tpms_sts`; support flags `tpms_sup`/`tpmsdisp_sup`.
+- **Door-app surface (vehicle_customization ANE):** `DspInfo_TpmsProperty` {display, connect, failure}, `DspInfo_TpmsCstmProperty`, `Set_TpmsOps.call(setinfo)` + `EN_SetTpms` {PSI, KPA} (unit), `Set_TpmsCstmOps` + `EN_TpmsCstmMode` {2MODE, 3MODE}, `EN_ColorTire` {NONE, GREEN, BLUE, YELLOW, YELLOW_FLASH}, `EN_DspTpms` {PSI, KPA} — a door app can set TPMS unit/mode/tire colors and read display state. Per-wheel live values: ANE read surface not found [GAP — check diagnamespace/diagcoreservice].
+
+### 3.5 Now-playing song [V fields + chain]
+- Display: `tracktitle*`/`artistname*` per source + `*valid` flags + `audiosource` + play/connect states.
+- Chain: source service (AA/CP/StarLink/iPod/BT/USB/CD/radio/SXM/CarLife/WeLink) → bus → `MeterService` → `MeterCore` → `SEND_*_AUDIO_META_INFO/STATE` + `SEND_DECK/IPOD/BTAUDIO/USB*` track messages + PPS `tracktitle*` → MIDDraw.
+- **Door-app surface:** `androidautoservice/MediaPlaybackMetadataProperty` [V] (AA media metadata readable); CP media classes not found in the carplay package [GAP]; `audioapp` package = sound settings (modes/EQ/Gracenote), `volumemanager`/`voldisp` = volume display.
+
+### 3.6 Bonus surfaces found [V]
+- **vehicleinformation ANE (live vehicle reads):** `VehicleSpeedProperty`, `RevProperty` (rpm), `OdometerProperty`, `ShiftPosProperty`, `SteeringAngleProperty`, `IgProperty`/`IgCanProperty`, `AccProperty`, `BrakeHoldProperty`, `LowFuelWarningProperty`, `PkbProperty`, `HandlePositionProperty`, `DrivingStatusProperty`, `NightModeProperty`/`BrightProperty`/`ForcedDayModeProperty` — a door app can read speed/rpm/odo/gear/steering.
+- **vehicle_parameter ANE:** `Param_Current_MeterProperty` (STR_Param_Meter — trim/feature flags incl. tpms/eyesight/iss/xmode/sport_content…), `SetMetAddParamOps` (STR_Param_metadd_sp: ad_drv, sidrive_sw, sport_content, smt_rear_view, sidrive_re7 + statuses), `GetParamCurrentIndataOps`, `SetLineParamOps`, `StartParamInitOps`, `Param_CanProperty`/`Param_Current_CanProperty`, `Stc_StateProperty`.
+- **metersvc ANE (display control):** as per companion note §1.4 + `TBTInterruptDisplayChangeFunctionPresentProperty`, `Set_TbtScrnIntrptOps`/`DspInfo_TbtScrnIntrptProperty` (vehicle_customization).
+
+## 4. Door-app exploitation summary (what we can build today, sanctioned)
+
+| Content | Door app can… | Surface |
+|---|---|---|
+| Cluster layout | switch to MAP layout, TWO_EYES, ADVANCED | `SetMetLayoutStateOps` |
+| Map orientation | NORTH_UP / HEADING_UP2D / 3D | `SetMetMapDispStateOps` |
+| TBT interrupt pane | trigger/read TBT screen interrupt | `SetTBTInterruptDisplayChangeInformationOps`, `Set_TbtScrnIntrptOps` |
+| Status/ECO areas | set area content (temp/time, range/compass, ECO gauge) | `SetStatusAreaDisplayInformationOps`, `SetECOgaugeAreaDisplayInformationOps` |
+| Units | km/h vs mph, °C vs °F, TPMS PSI/KPA | `SetCstmUnitInfoOps`, `EN_TempUnit`, `Set_TpmsOps` |
+| TPMS | display mode 2/3-wheel, tire colors | `Set_TpmsCstmOps`, `EN_ColorTire`, `EN_TpmsCstmMode` |
+| Temp display config | oil/water temp favorite display (unit, range, status) | `DspInfo_VsmFavorite_OilTemp/WaterTempProperty` |
+| Switches | ISS/VDC/XMODE info | `SetIssSWInfoOps`, `SetVdcSWInfoOps`, `SetXModeSWInfoOps` |
+| Nav reads | AA/CP next-turn info, distance, state (mirror HU-side) | `NavigationNextTurnInformationProperty`, `NextTurnInformation_t`, CP `filePath` field |
+| Vehicle reads | speed, rpm, odo, gear, steering angle, IG, low fuel | vehicleinformation package |
+| Audio meta reads | AA media metadata | `MediaPlaybackMetadataProperty` |
+| **Map pixels** | **not yet** — image setter is QNX-internal | §3.2 routes |
+
+## 5. GAP / next RE
+
+1. **Linux↔QNX file/image visibility** — does any shared mount/shm path exist for image files (exfm shm payloads today = power/reboot only)? Decides route 3.2(a).
+2. **CP `filePath` TBT wiring** — who populates `NaviNextTurnInformation_t.filePath`, and does MeterService copy it to `/tmp/naviImage%d.png`?
+3. **Scene↔slot mapping** — which descriptor-table slot (272×480 ×3 / 512×1024) the `navi_imagepath` handler feeds (texid constants at the handler call sites; field-table entry located @ ~0x2dfaa88, handler trace pending).
+4. **`map_mode`/`simple_mode` writer** — not MeterCore; check LayoutControl/ModeMediator (ANE `mediator`, `viewmanager` packages) and QNX agents.
+5. **Per-wheel TPMS / temp live values ANE read surface** — check diagnamespace/diagcoreservice + `Param_Current_IndataProperty`/`GetParamCurrentIndataOps`.
+6. **Bench:** `LAYOUT_STATE_MAP` effect on the owner's cluster trim; `Set_TpmsOps`/`EN_ColorTire` effect; gate property numeric read.
+
+## Evidence log
+- 2026-12-18 RE round 3: MIDDraw field table + descriptor table parsed (carved binary); `MeterCore` carved + 598-field/107-message tables dumped; ANE AS3 export (5,075 classes) — vehicle_customization TPMS/temp structs, vehicle_parameter STR_Param_*, vehicleinformation live-vehicle properties, androidauto MediaPlaybackMetadataProperty; `libexfmlib` carve (shm bridge payloads); `androidauto_ps` `/tmp/naviImage%d` + unlink flow; `carplay_ps` icon-index + coverart paths. Owner request: document every drawing path (map, oil/water temp, tire pressure, song).
