@@ -1,6 +1,6 @@
 # Cluster (MET) — living doc
 
-Current state of the meter/cluster channel: the MET `data_id` vocabulary, dispatch mechanics and the HU→cluster receive chain. The rendering side (MIDDraw, gauges, wallpapers, texture bank) lives in [`docs/personalization/README.md`](../personalization/README.md). Deep dives are the dated notes in this folder (evidence log at the bottom).
+Current state of the meter/cluster channel: the MET `data_id` vocabulary, dispatch mechanics, the HU→cluster receive chain and the nav-guidance pipeline. The rendering side (MIDDraw, gauges, wallpapers, texture bank) lives in [`docs/personalization/README.md`](../personalization/README.md). Deep dives are the dated notes in this folder (evidence log at the bottom).
 
 ## Verified state [V]
 
@@ -15,10 +15,16 @@ Current state of the meter/cluster channel: the MET `data_id` vocabulary, dispat
 ### Implication for custom cluster content
 - Any new cluster element rides one of these ids with its struct (the «feed structures» route) — or MIDDraw patching (full control, heavy). The route decision itself stays open (personalization living doc).
 
+### Nav guidance → cluster (AA/CP/stock) + custom-app surface [V 2026-12-18]
+- **The stock pipeline is alive on the EU unit**: the cluster shows turn-by-turn arrows/guidance while Android Auto navigation runs (owner observation). Chains: `androidauto_ps`/`carplay_ps` → service bus (`nativesc::androidautoservice`/`carplayservice`: `NavigationState` + `_NextTurnInformation_t`) → `MeterService` (QNX; `/tmp/naviImage%d.png`, `SocketTask ImagePathData → MeterCore`) → PPS `aa_navi_guide_*`/`cp_navi_guide_*` + MET ids 19/20/22 → `MIDDraw` TBT/IND scenes. CarPlay carries its own TBT flag (`g_cp_tbt_meter_disp_on`, «TBT Meter Disp ON»).
+- **The metersvc API is exposed to HMI apps through the stock ServiceContainer ANE**: read properties (incl. the gate `DispMetMapDispChangeFunctionPresentProperty`, `DispMetMapDispStateProperty`, `DispMetMapFpsStateProperty`) and **write ops** (`SetMetMapDispStateOps`, `SetTBTInterruptDisplayChangeInformationOps`, `SetMetLayoutStateOps`, `SetStatusAreaDisplayInformationOps`, …) — plus AA/CP nav properties in the same catalog → door-installed apps can read nav and drive cluster knobs. Full chain, exploitation routes and GAPs: [Nav guidance to cluster](2026-12-18-nav-guidance-to-cluster.md).
+
 ## Open questions [GAP]
 - 16 anonymous handlers (ids 41–45, 76, 99–100, 115–116) — no name in the logging chain; identify via individual decompile.
 - Handler-frame struct sizes are [I] (proxy `sub rsp, N`) — not verified against the real wire format.
 - Cross-market MET link (US HU ↔ EU cluster) — part of the post-install checklist in `docs/updater/README.md`.
+- Nav-pipeline struct layouts (`TBT_INTERRUPT_DISP_INFO_FUNC`, `MET_MAP_DISP_STATE_INFO`, `_NextTurnInformation_t`), PPS writers and `SocketTask ImagePathData` semantics — see the nav-guidance note §4.
 
 ## Evidence log
 - 2026-12-18 [Cluster MET channel: complete data_id vocabulary (110 dispatch entries)](2026-12-18-met-data-id-vocabulary.md) — Ghidra headless 11.3.2 RE of `MeterCore_g86.bin` (PR #66, merged).
+- 2026-12-18 [Nav guidance to cluster (MID) — stock pipeline and exploitation routes](2026-12-18-nav-guidance-to-cluster.md) — strings/symbols from the AA/CP services, `MeterService` and the metersvc ANE catalog; owner observation: guidance arrows alive on the EU unit.
