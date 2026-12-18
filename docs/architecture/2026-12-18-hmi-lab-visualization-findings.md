@@ -801,11 +801,16 @@ GradeDest/SystemLanguage/Theme/HomeMenu se auto-inicializan con defaults → **e
 renderizaría en el chroot sin resolver el dispatch §21**. Suficiente para el hito de estética/
 apps UI; NO ejercita el stack de datos real (para eso: §21 o la VM completa).
 
-### [GAP]
+### [GAP] → actualizado con info de Ian (mismo día)
 
-- Setup exacto del colaborador (¿HMI sobre Windows? ¿VM completa? ¿qué rootfs?).
-- Verificar si el string del SO es parcheable en el runtime AIR del HU y qué más consulta
-  `Capabilities` (touch, DPI — el runtime puede cambiar más comportamiento con el parche).
+- El colaborador estaba probando **CarPlay wireless con un iPhone real** → consistente con la
+  variante 2 (VM con el guest Linux completo): el home del screenshot ES el HMI Linux
+  (Director20FHI — texturas `Home_SwIcon_Maintenance` y handlers verificados en el AS3
+  decompilado). Para iPhone real por Wi-Fi en QEMU hace falta un AP real: lo habitual es
+  USB-passthrough de un dongle al guest (hostapd) o CarPlay por USB. [GAP]: método exacto del
+  colega (¿dongle pasado a la VM? ¿imagen/QEMU flags?).
 - Observación v9 (attach pre-boot con launcher retrasado `launch_air_slow.sh` en
   `/var/volatile/tmp/`) cerró con 0 hits — el pid STOPPED volvió a ser el equivocado (el launcher
   padre); repetir apuntando al pid hijo si se retoma esa vía.
+- NOTA repo: la rama fue reseteada a origin/main (merges squash #73-#75) y los commits locales del
+  lab quedaron huérfanos; recuperados en commit de restauración + este §22. Sigue SIN push.
