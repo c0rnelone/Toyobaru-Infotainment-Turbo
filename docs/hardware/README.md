@@ -9,7 +9,7 @@ Current state of the physical/interface knowledge: USB/iAP2 behaviour, the units
 - **Session sustainability:** the ~10 s drops were a UAC1 problem — the HU's `snd-usb-audio` fails when the interface announces 48000 Hz without min/max. Fix: UAC1 at **44100 only** + feature-unit with valid min/max. With that + a bus-suspend-immune responder + fake library + audio keepalive, sessions sustained 190 s and the HU processed the library up to `Play`.
 - **EAP is a strict per-build whitelist** (this unit announces 0x21 NaviCon, 0x22 aha base, 0x23 aha prot0; the set varies by market/build). Unannounced ids are rejected at app level. The link-level ACK is **not** an oracle — it arrives for every id; only the DLT log discriminates.
 - **Verdict: iAP2/EAP is not an installation channel** — broker without write access + updater without an iAP2 hook + strict whitelist.
-- **Composite behaviour:** after an iPod/iAP2 session the same gadget re-enumerates as MSC and the updater picks it up (mounts `/media/usb-sda1-*`, reads the CSV and domain folders). This is the mechanism a commercial accessory-key product uses; the remaining bottleneck is a valid base package for the specific unit.
+- **Composite behaviour:** after an iPod/iAP2 session the same gadget re-enumerates as MSC and the updater picks it up (mounts `/media/usb-sda1-*`, reads the CSV and domain folders). This is the mechanism a commercial accessory-key product uses. The base package is **not** the blocker: the US v14 CSV covers the EU assy family (4 rows → `TG7CMM`), so a cross-flash needs a custom package with a one-field MSOC edit (`TG7CMM`→`TG1CMM`) + the `TG1CMM` payload — gates pass. What remains open is **everything after install** (STC confirm, MET link, tuner DAB/SXM, units/language) and the real unit dump: [crossflash preflight](../updater/2026-12-17-crossflash-us-eu-preflight.md) (incl. its correction), [US v14 gate parity](../updater/2026-12-17-us-tg1cmm-v14-updater-gate-parity.md).
 - Platform (from the firmware itself): ADIT `gr-mrb-64` on **Intel x86-64**, QNX hypervisor, guest kernel `4.9.52-i915-gvt_qnx` — not Renesas R-Car.
 - **Debug console (UART):** the CP1.5 rootfs ships `agetty --autologin root` on `ttySC0` → passwordless root shell. The **US build ships the serial root console disabled** (correction to the CP1.5 assumption).
 
@@ -30,7 +30,7 @@ Community registry of observed/bench-tested versions — add your unit with a PR
 - SOS/eCall antenna fault: the DTC lives in the DCM's ECU, not the HU — exact DTC needed before any part replacement.
 
 ## Tools
-- `tools/iap-responder/` — iAP2 device-side responder (stdlib-only) + `fake_hu.py` loopback + framing test suite (clean-environment run: PR #61).
+- `tools/iap-responder/` — iAP2 device-side responder (stdlib-only) + `fake_hu.py` loopback + framing test suite (clean-environment run: PR #61; the suite runs in CI on every PR — `.github/workflows/offline-tests.yml`, PR #72).
 
 ## Evidence log
 - 2026-12-13 [iAP2 interface behaviour](2026-12-13-iap2-interface-behaviour.md)
