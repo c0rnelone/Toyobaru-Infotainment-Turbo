@@ -112,6 +112,31 @@ BRZ v14).
   identification + EA sessions), marked [I] pending Ghidra confirmation of
   `iAP2ParseFileTransferMessage`.
 
+### 3.1 US v14 (`TG1CMM160-980`) confirmation — second per-build data point
+
+Independent static RE of the US v14 Linux rootfs (2026-12-17; file/import sweeps of
+`iap2_service`, `ipod_ps`, `iPodPlayerCore.out`, all `libipod-iap2-*.so`, the factory
+smoketest binaries, and the iAP2 config) **confirms the §3 verdict on a third build**:
+
+- **[V] No write/exec sink.** Every file write reachable over iAP2 lands in `/tmp`
+  (volatile tmpfs): media-library DBs (`IPOD_IAP2_DATABASE_LOCATION_PREFIX=/tmp/`),
+  cover art `/tmp/ipod/coverart`, tag plist under `/tmp/ias/`; no pathname comes from
+  the wire (file-transfer blobs are typed by transfer ID, destination chosen by the
+  receiving app). Even Denso's own factory smoketest
+  (`ipod-iap2_service_smoketest.out`) writes only `/tmp/CoverArt%d%s`.
+- **[V] No exec primitives.** Across the iAP2 stack there are no imports of `system`,
+  `popen`, `execve`, or `posix_spawn`; the only file-mutating import is `remove()`.
+  The HMI's `CommandExecution.ane` → libc `system()` bridge exists but runs as the
+  unprivileged `ivilinux` user and is callable only from shipped HMI ActionScript —
+  a post-foothold primitive, not an iAP2-reachable entry vector.
+- **[V] US EAP whitelist enumerated** (`etc/pfcfg/IPOD_PLAYER_CFG.xml`, 32 protocols,
+  `IPOD_IAP2_ACC_CONFIG_EAP_SUPPORT=1`): `com.subaru-global.infotainment.gen2.cl-protocol`,
+  `com.ford.sync.prot0`, `com.smartdevicelink.prot0`–`prot28` (29), and
+  `jp.co.denso.NaviCon`. This differs from the EU `TG7CMM130-680` unit's set
+  (NaviCon/aha per `../hardware/2026-12-13-iap2-interface-behaviour.md` §3) — a second
+  per-build data point confirming that doc's observation that the accepted EAP set
+  varies by build/market and the whitelist is strict per unit.
+
 ## 4. Wireless Android Auto port plan — CP1.5 → v14 (GR86)
 
 Full feasibility report: `~/fw-intake/wireless-port/VEREDICTO.md` (ldd/units/configs diff between
