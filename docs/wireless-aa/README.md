@@ -17,14 +17,15 @@ Current state of the wireless-AA port from Subaru CP1.5: what exists, what the p
 
 ### The decisive negative: hostapd cannot run an AP on the GR86 radio [V]
 - The GR86's only radio driver is `unifi_sdio.ko` (CSR UniFi over SDIO): **zero cfg80211/nl80211 strings** — it never registers with cfg80211, so `hostapd driver=nl80211` has no driver to talk to. The nl80211 plumbing in the image targets a Marvell radio, compiled out on this build; `wlan0` never exists.
-- The CSR chip's SoftAP exists **only in proprietary userspace** (`csr_wifi_application`, driven by the kenpro factory scripts `kns_wifi*.sh`) — and those scripts **kill the Bluetooth stack first**. Stock answer: **no BT/WiFi coexistence on the single chip**.
-- Consequence: the port's AP step fails by construction; a working AP needs a **CSR-SoftAP-based redesign**, and since AA pairing rides BT RFCOMM, the pairing leg needs rework too. The CSR stack's config surface (SSID/pass/channel control outside the kenpro scripts) is unmapped [GAP].
+- **The kenpro WiFi test mode cannot run on consumer units and cannot coexist with BT** (kenpro/CSR RE — PR #63, merged): `kns_wifi*.sh` invokes `csr_wifi_application` + `hydra-synergy-reload-modules` with relative paths — **neither ships in the rootfs** (production-line material; only the kernel driver, loader script and firmware images `CSR_4422666C_subsys*.hcf` are present, config symlinked under `/data/tel/`). The reload re-flashes the BT+WiFi Synergy combo chip **through the BT UART** (`/dev/ttyS1` @ 921600) after killing `proc_tel` → BT and test-WiFi are **mutually exclusive by design**.
+- Consequence: the port's AP step fails by construction; the kenpro path is research-grade only. Remaining theoretical route: a custom daemon speaking CSR's proprietary `CsrWifiRouterCtrl` protocol (the driver exports the API) to attempt SoftAP while BT stays up — unproven, and the shipped firmware's AP capability is unknown [GAP]. Practical pivots: (a) wired AA only on this radio, (b) external bridge hardware.
 
 ## Open questions [GAP]
 - Receiver ABI: CP1.5 hotfix `2403` vs GR86 `1606` — verify the CP1.5 libs load on the GR86 rootfs (`ldd` on the bench).
 - `GetSTCParam dest_part_no` gate in `androidauto_ps`: does wireless depend on part/grade?
 - Whether the phone initiates RFCOMM by itself (BLE/prior pairing) or a first USB connection is required.
 - Which mechanism actually starts `proc_wifi`: PRCM component launcher vs `telwifi.service` systemd unit.
+- CSR `CsrWifiRouterCtrl` custom daemon (SoftAP with BT up): feasibility + AP capability of the shipped `CSR_4422666C` firmware — unproven (kenpro RE, PR #63).
 
 ## Precedent
 - Supra NBT-AAD (different platform: Harman/ARM/QNX 6.6, Gen3): tooling transfers, exploits may not — [supra-idrive6](2026-12-16-supra-idrive6.md).
@@ -32,4 +33,5 @@ Current state of the wireless-AA port from Subaru CP1.5: what exists, what the p
 ## Evidence log
 - 2026-12-16 [CP1.5 stack](2026-12-16-wireless-aa-cp15-subaru.md) · [port plan](2026-12-16-wireless-aa-port-plan.md) · [Supra precedent](2026-12-16-supra-idrive6.md)
 - 2026-12-17 [port verification & corrections](2026-12-17-wireless-aa-port-verification.md) · [CSR WiFi AP reality](2026-12-17-csr-wifi-ap-reality-gr86.md)
-- In review: PR #63 (kenpro/CSR WiFi path RE). Port verification landed via PR #57.
+- 2026-12-18 [kenpro/CSR WiFi path RE](2026-12-18-kenpro-csr-wifi-re.md) — BT and test-WiFi mutually exclusive by design; CSR userspace tooling absent from the consumer rootfs (PR #63, merged).
+- Port verification landed via PR #57.
