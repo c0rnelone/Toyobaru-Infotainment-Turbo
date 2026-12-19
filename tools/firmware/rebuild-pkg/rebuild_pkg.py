@@ -30,6 +30,8 @@ import argparse
 import os
 import struct
 import sys
+import tempfile
+from contextlib import contextmanager
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -43,6 +45,32 @@ CHUNK = 1 << 20
 def log(msg, quiet):
     if not quiet:
         print(msg)
+
+
+@contextmanager
+def atomic_output(path):
+    directory = os.path.dirname(os.path.abspath(path))
+    with tempfile.NamedTemporaryFile(dir=directory, delete=False) as output:
+        temporary = output.name
+        try:
+            yield output
+            output.flush()
+            os.fsync(output.fileno())
+            output.close()
+            os.replace(temporary, path)
+        finally:
+            output.close()
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+
+
+def checksum_file(path):
+    crc = size = 0
+    with open(path, "rb") as source:
+        while chunk := source.read(CHUNK):
+            crc = zlib.crc32(chunk, crc)
+            size += len(chunk)
+    return crc, size
 
 
 def main():
@@ -64,7 +92,7 @@ def main():
 
     if not os.path.isfile(args.pkg):
         sys.exit("error: no such file: %s" % args.pkg)
-    if os.path.exists(args.out) and os.path.abspath(args.out) == os.path.abspath(args.pkg):
+    if os.path.exists(args.out) and os.path.samefile(args.out, args.pkg):
         sys.exit("error: --out must differ from --pkg")
     in_size = os.path.getsize(args.pkg)
 
@@ -117,20 +145,13 @@ def main():
                     f.seek(e.offset)
                     hlxBlobs[g.name] = f.read(e.size)
 
-    new_crcs = {}   # group -> {entry_name: crc}
-    for (gname, ename), path in mods.items():
-        with open(path, "rb") as f:
-            data = f.read()
-        new_crcs.setdefault(gname, {})[ename] = zlib.crc32(data) & 0xFFFFFFFF
-
-    hlxCrcs_by_group = {}
-    for gname, blob in hlxBlobs.items():
-        crc_map = dict(new_crcs.get(gname, {}))
-        # existing record CRCs are kept verbatim by rebuild_hashlistex except
-        # for the names in crc_map; pass an empty dict for groups w/o mods.
-        def _warn(msg):
-            log("warning: " + msg, args.quiet)
-        hlxCrcs_by_group[gname] = (blob, crc_map)
+    new_crcs = {}
+    sizes = {}
+    for (group, name), path in mods.items():
+        if os.path.exists(args.out) and os.path.samefile(args.out, path):
+            sys.exit("error: output aliases a replacement input")
+        crc, sizes[group, name] = checksum_file(path)
+        new_crcs.setdefault(group, {})[name] = crc
 
     # --- layout: contiguous in table order from header_size -------------------
     hdr = bytearray(hdr)
@@ -159,10 +180,10 @@ def main():
         for e in g.entries:
             key = (g.name, e.name)
             if key in mods:
-                size = os.path.getsize(mods[key])
-                source = ("mod", mods[key])
+                size = sizes[key]
+                source = ("mod", mods[key], new_crcs[g.name][e.name], size)
             elif e.name == HLX_NAME and g.name in hlxBlobs:
-                blob, crc_map = hlxCrcs_by_group[g.name]
+                blob, crc_map = hlxBlobs[g.name], new_crcs.get(g.name, {})
 
                 def _warn(msg):
                     log("warning: " + msg, args.quiet)
@@ -180,28 +201,25 @@ def main():
             cursor += size
 
     # trailing bytes after the last entry of the original (if any) are preserved
-    trailing = b""
     orig_data_end = max((e.offset + e.size for g in groups for e in g.entries),
                         default=header_size)
-    if in_size > orig_data_end:
-        with open(args.pkg, "rb") as f:
-            f.seek(orig_data_end)
-            trailing = f.read(in_size - orig_data_end)
-        log("warning: preserving %d trailing byte(s) at the end" % len(trailing),
-            args.quiet)
-
     # --- write output ----------------------------------------------------------
     os.makedirs(os.path.dirname(os.path.abspath(args.out)) or ".", exist_ok=True)
-    with open(args.out, "wb") as out, open(args.pkg, "rb") as f:
+    with atomic_output(args.out) as out, open(args.pkg, "rb") as f:
         out.write(hdr)
         for e, source in plan:
             if source[0] == "mod":
+                crc = copied = 0
                 with open(source[1], "rb") as mf:
                     while True:
                         chunk = mf.read(CHUNK)
                         if not chunk:
                             break
                         out.write(chunk)
+                        crc = zlib.crc32(chunk, crc)
+                        copied += len(chunk)
+                if (crc, copied) != source[2:]:
+                    sys.exit("error: replacement changed during rebuild")
             elif source[0] == "hlx":
                 out.write(source[1])
             else:
@@ -213,15 +231,16 @@ def main():
                         sys.exit("error: short read on entry '%s'" % e.name)
                     out.write(chunk)
                     left -= len(chunk)
-        if trailing:
-            out.write(trailing)
+        if in_size > orig_data_end:
+            f.seek(orig_data_end)
+            while chunk := f.read(CHUNK):
+                out.write(chunk)
 
     out_size = os.path.getsize(args.out)
     log("rebuild: %d -> %d B (delta %+d)" % (in_size, out_size, out_size - in_size),
         args.quiet)
     for (gname, ename), path in sorted(mods.items()):
-        with open(path, "rb") as f:
-            newc = zlib.crc32(f.read()) & 0xFFFFFFFF
+        newc = new_crcs[gname][ename]
         old = None
         for g in groups:
             if g.name == gname:
@@ -229,7 +248,7 @@ def main():
                     if e.name == ename:
                         old = e.size
         log("  modified %s/%s: size %s -> %d, new CRC %08x"
-            % (gname, ename, old, os.path.getsize(path), newc), args.quiet)
+            % (gname, ename, old, sizes[gname, ename], newc), args.quiet)
     log("HASHLISTEX regenerated for groups: %s"
         % (sorted(hlxBlobs.keys()) or "none"), args.quiet)
     sys.exit(0)

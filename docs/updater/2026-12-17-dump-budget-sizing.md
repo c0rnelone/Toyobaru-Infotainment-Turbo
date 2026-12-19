@@ -8,7 +8,7 @@
 
 ## 1. The capacity × throughput envelope
 
-Dumped bytes ≈ full eMMC capacity: a 1 MiB partition-table image plus every `/dev/hda1..hda31` partition, chunked at 3900 MiB/file. Capacity unknown; assume 32–64 GB (16 GB included as a lower bound). Throughput: ~2 MB/s reported on the EU unit; 1 MB/s conservative, 4 MB/s optimistic.
+The worksheet uses total eMMC capacity as an upper estimate. The hook copies the first MiB and visible partition nodes. Observed coverage and sustained partition-copy throughput are unknown. The EU DLT export rate is a planning assumption for this estimate.
 
 Time-to-dump (hours = capacity_MB / rate / 3600, 1 GB = 1000 MB):
 
@@ -18,9 +18,9 @@ Time-to-dump (hours = capacity_MB / rate / 3600, 1 GB = 1000 MB):
 | 32 GB | 8.9 h | 4.4 h | 2.2 h |
 | 64 GB | 17.8 h | 8.9 h | 4.4 h |
 
-## 2. Why the 14,400 s default is undersized [V arithmetic]
+## 2. Comparison with the old 14,400 s default [V arithmetic]
 
-Margin logic (v8): a chunk is not started when less than `BUDGET_MARGIN_SECONDS` (2,400 s) remains, so the effective dump window = budget − 2,400 s; a skipped chunk sets `skiptime>0` → `DUMP_OK=0` (fail-closed).
+Margin logic (v8): a chunk is not started when less than `BUDGET_MARGIN_SECONDS` (2,400 s) remains, so the effective dump window = budget − 2,400 s; a skipped chunk sets `skiptime>0` → `COPY_OK=0` (fail-closed).
 
 - Default 14,400 s → window 12,000 s → **~24 GB at 2 MB/s** (~29 GB if the margin is consumed mid-chunk) — does not cover even a 32 GB eMMC.
 - Selected **36,000 s (10 h)** → window 33,600 s:
@@ -36,7 +36,7 @@ At the reported ~2 MB/s the 36,000 s budget covers the full 32–64 GB design en
 ## 3. Residual risks and bench trade-offs (accepted, documented)
 
 - **64 GB at 1 MB/s is not coverable by any plausible budget** (17.8 h + margin). If session 1 shows a 64 GB eMMC at ~1 MB/s, the dump must be split (per-partition sessions with a raised budget) under a new review — do not simply raise the budget past bench-power/watchdog limits. [I]
-- **Bench-power endurance:** a session can run up to 10 h; a vehicle battery cannot safely sustain that. A regulated 12 V bench supply rated for the unit's draw, verified for 10+ h continuous operation, is required. Power loss mid-dump is harmless to the eMMC (read-only) but yields `DUMP_OK=0`/no RESULT. [I]
+- **Bench-power endurance.** The timing estimate assumes uninterrupted power. Persistent state after a physical power interruption and the integrity of a partial copy are unverified.
 - **Watchdog risk [GAP]:** whether the updater/HMI watchdog tolerates a multi-hour `hmvup.sh` hook is unvalidated (crossflash preflight bench checklist). A larger budget makes a watchdog reset *more* likely to be hit, not less. If session 1 shows a reset before completion, the budget is irrelevant and the procedure needs re-review; the fail-closed design ensures no flash and no eMMC write in that case.
 - **Throughput must be measured, not assumed:** the destination stick must be full-capacity write+readback tested on-host first (fake-capacity sticks invalidate the backup silently); session 1's `hmvup.log` timestamps give the real on-unit rate. If it is materially below 2 MB/s, recompute before session 2.
 

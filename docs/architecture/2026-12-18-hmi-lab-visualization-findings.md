@@ -819,7 +819,7 @@ apps UI; NO ejercita el stack de datos real (para eso: §21 o la VM completa).
 
 Cierre de la sesión: la emulación completa (guest v14 real, todo systemd) está **arrancada y con
 el bus real funcionando**; la ruta de display (puente wayland guest→host) está conectada
-end-to-end y le falta solo el paso de file descriptors. Ian pidió documentar y parar aquí.
+a nivel de transporte. Quedan pendientes los recursos Wayland entre kernels y la presentación de un frame. Ian pidió documentar y parar aquí.
 
 ### [V] La imagen VM es el rootfs REAL completo (no recortada)
 
@@ -864,7 +864,7 @@ end-to-end y le falta solo el paso de file descriptors. Ian pidió documentar y 
 la IP. Fix: `ifconfig lo:0 172.16.21.2 netmask 255.255.255.255 up` + `systemctl restart stc` →
 active. (En el lab chroot esa IP vivía en el `lo` del host — mismo patrón.)
 
-### [V] Ruta de display: puente wayland guest→host conectado end-to-end
+### [V] Conexión de transporte Wayland entre el guest y el host
 
 Guest sin GPU ni KMS (kernel i915-gvt no bindea a QEMU; rootfs sin swrast; weston del rootfs solo
 tiene backends drm+wayland). Solución: el AIRPlayer del guest es cliente wayland del **weston del
@@ -887,10 +887,7 @@ AIRPlayer(guest) → unix /tmp/wbridge.sock → bridge.py(guest, threads)
 
 `/tmp/air.log`: `file descriptor expected, object (10), message keymap(uhu)` — el puente pasa
 **bytes** pero wayland envía eventos con **fds adjuntos** (keymap de wl_keyboard, buffers shm).
-Un proxy byte-stream los pierde → el client-side se desincroniza. **Siguiente paso único**:
-reescribir `bridge.py` (y el lado host, socat también pierde fds — cambiar a un proxy python con
-`recvmsg`/`sendmsg` + `SCM_RIGHTS` en ambos extremos) para forward de ancillary data. Si eso
-no alcanza, alternativa: `waypipe` (binario estático inyectado igual que las libs).
+The TCP bridge carries bytes across two kernels. Unix-domain SCM_RIGHTS is local to one kernel. A remote Wayland implementation must recreate resources on the receiving side and synchronize buffer contents. Socket establishment is verified; display of a guest frame remains open.
 
 ### [GAP] Abiertos menores
 

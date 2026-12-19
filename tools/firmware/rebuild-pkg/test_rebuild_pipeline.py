@@ -16,9 +16,11 @@ import os
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from rebuild_pkg import atomic_output
 from fixture import build_fixture  # noqa: E402
 from pkgfmt import HLX_NAME, parse_header_region  # noqa: E402
 
@@ -96,6 +98,28 @@ def main():
         step("output size = orig + 60",
              os.path.getsize(rebuilt) == os.path.getsize(pkg) + 60,
              "%d vs %d" % (os.path.getsize(rebuilt), os.path.getsize(pkg) + 60))
+
+        # Output paths must never overwrite input bytes, including hard-link aliases.
+        alias = os.path.join(tmp, "alias.pkg")
+        os.link(pkg, alias)
+        original = Path(pkg).read_bytes()
+        rc, _, _ = run("rebuild_pkg.py", "--pkg", pkg, "--out", alias, "--quiet")
+        step("package alias rejected with original intact", rc != 0 and Path(pkg).read_bytes() == original)
+
+        rc, _, _ = run("rebuild_pkg.py", "--pkg", pkg, "--out", modfile,
+                       "--mod", "beta.bin=" + modfile, "--quiet")
+        step("modification input preserved", rc != 0 and Path(modfile).read_bytes() == b"B" * 260)
+
+        before = Path(rebuilt).read_bytes()
+        contents = set(os.listdir(tmp))
+        try:
+            with atomic_output(rebuilt) as output:
+                output.write(b"incomplete")
+                raise OSError("simulated write interruption")
+        except OSError:
+            pass
+        step("interrupted write preserves destination and removes scratch file",
+             Path(rebuilt).read_bytes() == before and set(os.listdir(tmp)) == contents)
 
         # 4. verify the rebuild against the original, with CRCs
         rc, out, err = run("verify_pkg.py", "--pkg", rebuilt, "--orig", pkg,

@@ -1,7 +1,7 @@
 # Engine Data Visualizer — example custom HMI app
 
 > **STATUS: EXAMPLE — compiles, NOT runtime-tested.**
-> The SWF builds clean (ZWS v21, same format as the HU stock views) but has never run on a
+> The SWF compiles (ZWS v21, also used by stock HU views) but has never run on a
 > vehicle, bench or emulation. It is published as a worked example of how to build a custom
 > `VIEW_MODE_*` app for the GR86/BRZ head unit. Treat every runtime behavior as `[GAP]`
 > until someone loads it.
@@ -11,7 +11,7 @@ A custom vehicle-data view ("GR Motorsport Telemetry" racing layout) for the GR8
 parameter simulator so the UI can be exercised without a vehicle.
 
 Unit / Firmware / Region: development on official GR86 v14 update image (US-market,
-T41CMM162-480 family); the app itself is unit-independent. `[V]` markers below refer to
+T41CMM162-480 family). A second build check used US TG1CMM160-980 stock libraries. Compatibility with other variants is unverified. `[V]` markers below refer to
 what was verified against the v14 firmware artifacts (ANE ABC, stock app decompilation),
 not to runtime behavior.
 
@@ -22,7 +22,7 @@ not to runtime behavior.
   is driven by the simulator only (native helper over CAN 0x040 is the planned real
   source, see `docs/can/`). `[V]` absence verified in the ANE property map.
 - **Center column**: gear badge (ShiftPos enum), speed readout, odometer.
-- **Left column**: TIRE pressure + bar, IG/ACC cells, LOW FUEL warning, STR ANG
+- **Left column**: raw TIRE parameter (PSI and bar in simulation), IG/ACC cells, LOW FUEL warning, STR ANG
   (steering angle).
 - **Right column**: TRANS, AVH·HBA, CAN STATUS panel.
 - **Bottom chip row**: OIL TEMP / WATER TEMP / OIL PRESS / FUEL / CLOCK — all marked
@@ -37,7 +37,7 @@ Design previews (rendered from the same geometry the AS3 draws, not captures of 
 | Widget | Source | Marker |
 |---|---|---|
 | Gear badge | `vehicleinformation.ShiftPos` (enum UNKNOWN/PARK/REVERSE/NUTRAL/DRIVE/LOW) | `[V]` field exists; `[GAP]` AT-style enum on an MT car — verify what it delivers |
-| Speed | `vehicleinformation.VehicleSpeed` | `[V]` field exists; `[GAP]` unit (km/h vs 0.1 km/h) |
+| Speed (raw on HU, km/h simulated) | `vehicleinformation.VehicleSpeed` | `[V]` field exists; `[GAP]` unit (km/h vs 0.1 km/h) |
 | Odometer | `vehicleinformation.Odometer` | `[V]` |
 | IG / ACC | `vehicleinformation.Ig` / `.Acc` | `[V]` |
 | LOW FUEL | `vehicleinformation.LowFuelWarning` | `[V]` |
@@ -46,10 +46,7 @@ Design previews (rendered from the same geometry the AS3 draws, not captures of 
 | RPM | — | `[GAP]` no ANE source; planned native helper over CAN 0x040 |
 | Oil/Water temp, oil press, fuel % | — | `[GAP]` no ANE source (`DspInfo_VsmFavorite_*` in vehicle_customization are cluster display *settings*, not measurements) |
 
-Service lifecycle pattern (verified from stock apps + ANE ABC):
-`Service.getInstance()` → `initialize()` → `ServiceStatusEvent.SERVICE_STATUS` listener →
-per-property `ServiceContainerEvent.STATUS_UPDATE` listeners + `subscribe(OVERWRITEKIND_OVERWRITE)`
-→ handlers read `prop.isValid()` / `prop.value`; strict reverse teardown in `destroy()`.
+The presenter owns named service instances. It initializes them, attaches listeners and calls start. It subscribes vehicle properties on ACTIVE, removes listeners on teardown, and stops/finalizes the instances it started/initialized. Missing speed displays as `--`. The live speed and tire fields display raw values pending unit verification. Simulation labels its known model units.
 
 ## Built-in simulator
 
@@ -86,9 +83,7 @@ Verified by probe-compilation against `director_fw.swc` (FFDec extraction of
   ABC strings. All drawing here uses `starling.display.Quad` (panels = border quad +
   inset fill quad; arc LEDs = rotated quads with pivots; badges = nested quads).
 - Available and verified: `Quad`, `Sprite`, `DisplayObject`, `TextField`, `Event`.
-- This `TextField` fork does **not expose `textWidth`/`textAlign`** (lost in the FFDec
-  swc reconstruction; stock apps don't use them either) → centering uses an estimated
-  width (`length * size * 0.6`).
+- Stock Starling exposes `hAlign`. Left labels use left alignment and centered labels use a fixed field centered on their anchor.
 - Presenter ↔ view: any view field the presenter touches must be PUBLIC (or use setters)
   — private fields give "inaccessible property" at amxmlc time.
 
@@ -111,7 +106,7 @@ AMXMLC=/path/to/amxmlc ANE=/path/to/ServiceContainer.ane FRAMEWORK_SWC=/path/to/
 ```
 
 Output: `VIEW_MODE_ENGINEDATA.swf` — ZWS v21 (LZMA), the same format as 21 of the HU stock
-views. Forced-sim build: flip `FORCE_SIM` in `src/sim/CarSimulator.as` and rebuild.
+views. The TG1CMM v14 build retained the SDK external libraries and appended the stock Director and service libraries, producing an 8,689-byte SWF. The compiler reported eight missing dependencies of the reconstructed Director popup class. Runtime testing remains open. Forced-sim build: flip `FORCE_SIM` in `src/sim/CarSimulator.as` and rebuild.
 
 ## Integration into the HU (NOT done — this is the example's next step)
 

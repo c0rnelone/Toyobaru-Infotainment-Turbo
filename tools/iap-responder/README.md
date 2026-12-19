@@ -36,6 +36,5 @@ Plug the board into the HU's USB port; the HU completes the iAP2 handshake on it
 ## Notes
 
 - The emulated device serial is a deliberate fake (`H04SNIFF0000001`) — never use a real serial.
-- MFi authentication is not enforced by this HU family; the responder completes the handshake
-  without (and without) any Apple secret material.
+- The simulated peer shares framing code with the responder. Loopback completion measures agreement between those implementations. Hardware authentication policy is build-specific and unverified here.
 - For research / interoperability only. Do not use to infringe third-party rights.

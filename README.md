@@ -23,30 +23,16 @@ Documentation is organized **per section of the radio**, not per discovery: each
 | `patches/` | Modifications over the original firmware |
 | `dumps/`   | Firmware dumps. **Not uploaded to git** (they are large and copyrighted); shared separately |
 
-## 🚨 Critical next step — safety first
+## Project status
 
-**Nothing gets flashed onto a unit without a prior, verified, full flash backup of *that* unit.** That is the one rule this project treats as non-negotiable, and it makes the backup session the critical next step — not because the rest of the work is blocked (the analysis continues in parallel), but because advancing into any modification without the backup means risking the only unit you own with no way back.
+- **Recovery.** The project requires a verified full backup of the individual unit before flashing. The [partition-copy hook](tools/firmware/dump-pkg/README.md) records the first MiB and visible partitions. A recoverable physical-unit backup and a restore demonstration are outstanding. The hook cannot authorize flashing.
+- **CAN.** The US v14 static table confirms 21 receive IDs. Three transmit IDs are documented. Semantic decodes have individual confidence levels. Mask semantics are characterized offline. AppID attribution and real delivery timing remain open.
+- **Wireless Android Auto.** The inspected GR86 image lacks the stock CP1.5 AP driver path. The hardware’s other operating modes remain unverified.
+- **Wallpapers.** The US v14 home atlas stores ETC2 RGBA. An offline decoder and reference-layout encoder are available. HMI acceptance remains open.
+- **Cluster.** The dispatch table has 110 entries plus four IDs handled elsewhere. Ten table entries lack names. Turn-by-turn arrows were observed on the EU unit. Full-map presentation remains unverified.
+- **Updater.** Static package inspection, a non-media VM response and physical media detection are distinct milestones. A completed cross-market installation and recovery remain unverified.
 
-If you own a GR86/BRZ (ZN8/ZD8) head unit and can power it on a bench (12 V supply):
-
-1. **Take the full flash dump first** — the tools to build the update stick are in `tools/firmware/dump-pkg/`, and two plain FAT32 USB sticks are enough (no Raspberry Pi strictly required).
-2. Verify the backup off-bench (checksums, loop-mount), archive two copies, and only then consider the flash session (`FLASH_ARMED`), which is separate by design.
-3. A **live DLT capture** with verbose CAN logging and a **bench WiFi AP test** of the unit's CSR chip are the other bench wins — they close the mask-semantics/AppID gaps and decide the wireless AA port.
-
-See `docs/2026-12-17-roadmap.md` for the full per-feature work list.
-
-## Project status — December 2026
-
-Full per-feature breakdown (done vs missing, with concrete steps) lives in **[docs/2026-12-17-roadmap.md](docs/2026-12-17-roadmap.md)**. Short version:
-
-- **CAN map** — done [V]: 21 RX + 3 TX IDs decoded and cross-validated; RPM = `0x040` (bytes 2–3 LE, mask `0x3fff`). Open: mask semantics + AppID→service (needs a live DLT capture).
-- **Wireless AA port** — stack located in Subaru CP1.5, port plan (~16 files) written. Open: bench test of the CSR chip's AP mode, receiver ABI.
-- **Wallpapers** — located and decoded; working decoder (`tools/firmware/atf_decode.py`). Open: re-encode round trip + updater hash acceptance.
-- **Updater/USB** — gates understood, custom dump package built. Open: **the real unit flash dump** (current overall blocker).
-- **OTA channel** — client identified; injection ruled out (RSA-signed packages); observation only.
-- **Cluster** — render pipeline mapped; open: `data_id` vocabulary + route decision.
-
-**Current overall blocker:** all open threads converge on one physical step — the real unit dump + a bench setup.
+The [roadmap](docs/2026-12-17-roadmap.md) gives the per-feature evidence and remaining questions.
 
 ## Sources
 

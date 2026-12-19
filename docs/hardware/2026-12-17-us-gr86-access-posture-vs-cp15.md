@@ -1,5 +1,7 @@
 # GR86 US build access-posture differences vs CP1.5 (platform-defect documentation)
 
+> **Review correction.** The USB netdevice naming rule and address setup are separate. See the [US v14 Ethernet interface evidence](2026-12-18-us-v14-ethernet-interfaces.md) for driver coverage and bench limitations.
+
 **Unit:** Toyota GR86 2023 US head unit (Denso CP1) · **Firmware:** `TG1CMM160-980` (US v14) · **Region:** US
 **Date:** 2026-12-17
 **Sources:** US v14 Linux rootfs full listing (19,408 entries with mode/uid/gid), all 45 systemd enablement links, all 220 unit files, `sshd_config`/`passwd`/`shadow`/`/etc/shells`, sshd binary, root-run service scripts, udev rules, `ifup_debug.sh`/`judge_kenpro.sh`/`exfm`, hostapd/dhcpd configs, IAS component manifests and launcher configs; disassembly-level string/import sweeps of the CarPlay and Wi-Fi stacks.

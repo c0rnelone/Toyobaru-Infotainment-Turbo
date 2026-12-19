@@ -1,13 +1,13 @@
 # Denso CP1 Head Unit Architecture Map (GR86) — How the Radio Works
 
-**Unit:** GR86 2023 · HU Denso CP1 · firmware `TG7CMM130-680` · region EU
+**Reference vehicle:** EU TG7CMM130-680. **Inputs:** US v11 QNX and US v14 Linux. Scope platform claims to the source component and build.
 **Date:** 2026-12-16
 **Sources:** QNX `basefs` + `early.ifs` from GR86 v11 (`gr86_rb_update_2022_GR86_HU_A_11.zip`, extracted and mounted with `qnx6`+`dumpifs`) and Linux rootfs v14 (`gr86/v14_Linux_rfs.img`).
 **Method:** fully offline analysis; nothing flashed.
-**Companion:** `docs/architecture/hu-functions-map.json` = machine-readable catalog of **all** functions exported/imported by the 200 binaries and libs (134,020 exports). Regenerable from the firmware with `tools/firmware/symextract.py` + `tools/firmware/catgen.py` (not versioned per repo policy).
+**Companion:** [Dynamic-symbol digest](hu-functions-map.json), 200 paths and 134,020 export records. Reproduce with the extraction and catalog tools using an explicit work directory.
 **Convention:** **[V]** directly verified (symbols/RE/trace) · **[I]** inference · **[GAP]** no evidence yet.
 
-The firmware contains **no** sections (ELF stripped); dynamic symbols are read via `objdump -T` (PT_DYNAMIC). C++ names are demangled with `c++filt`.
+The extraction uses objdump dynamic symbols and c++filt. Section availability varies by binary. An extraction failure leaves file type unresolved.
 
 ---
 
@@ -15,7 +15,7 @@ The firmware contains **no** sections (ELF stripped); dynamic symbols are read v
 
 The HU runs **two operating systems** side by side:
 
-- **QNX (host)** — `basefs` (466 entries) + `early.ifs` (40). Runs the HMI, the CAN stack, vehicle data, system services and DLT logging. It is the "brain" of the radio.
+- **QNX host** runs cluster rendering, display routing, CAN and vehicle services. The radio UI runs in AIRPlayer under Weston in the Linux guest.
 - **Linux (guest)** — rootfs v14 (ext4). Runs smartphone projection (Android Auto / CarPlay), application audio, telematics and user services.
 - **QNX↔Linux bridge:** kernel modules `hydra_core.ko`, `hydra_proxy.ko`, `hydra_sdio.ko` (+ `service_bus.ko`, `heartbeat.ko`, `uart.ko`, `cdc_dcm.ko`, `sdio*`, `oska`, `net_adp`, `slot_shc/ushc`, `thfsplus`, `tntfs`, `unifi_sdio`) in `/lib/modules/denso/`, started by systemd units `hydra_core_load`, `hydra_proxy_load`, `hydra_sdio_load`, `service_bus_load`, `heartbeat_load`. The transport is SDIO.
 - **CAN network hardware:** PCI serial port (`devc-serpci`, vid=0x8086 did=0x5aee) → `/dev/ser2` @ **921600 baud** → `devc-uartmid` multiplexer → `/dev/uart1`. The physical CAN↔UART bridge hangs off that serial port.
@@ -39,7 +39,7 @@ Full RE detail in `docs/can/2026-12-16-vehicle-data-app-feasibility.md` §10. Su
 - **`libcanrcv.so`** (early, 72 KB, 73 exports): API `CANLIB_Set_rcv_bit_mask`, `CANLIB_Del_rcv_bit_mask`, `CANLIB_Set_rcv_data`, `CANLIB_Reset_fixed_data`, `CANLIB_Notify_DiagMask`, callbacks `CANLIB_cb_vehicle_parameter_confirm`, `CANLIB_cb_power_status`. **Static table of 21 CAN-IDs** @0xaae0 (closed RX set, cross-validated against the trace). Per-CAN-ID store (328 B record: +4 subscriber count, +8 array of 16×u32 AppIDs, +72 array of 16×u64 masks; max 16 subscribers/ID, error `fd over`). Per-message diagnostics (timers `diagCheckCounterFail`, `diagCheckNonArrivalFail`, `diagCountCheckSum`, `Canlib_rcv_can_decision_failure`, `diagFailRecoveryTimer`).
 - **Registration model:** service → UART message to the daemon → daemon parses `(AppID, num, [(canid u16, mask u64)])` → `CANLIB_Set_rcv_bit_mask(appid, …)`. **AppID (0–17) = bus client identity** (= "fd" in the API), assigned by connection order. Mask = signal subscription bitmask (bit granularity within the 8 CAN payload bytes).
 - **21 RX IDs:** 0x040, 0x048, 0x138, 0x139, 0x228, 0x241, 0x321, 0x322, 0x323, 0x325, 0x328, 0x32b, 0x345, 0x34a, 0x390, 0x393, 0x39a, 0x3ac, 0x651, 0x68d, 0x6fc. **3 TX:** 0x6B1, 0x6BA, 0x6BB (`registerInitialData`, ≈zeros).
-- **Drivers:** `devc-uartmid` (UART multiplexer), `devc-serpci` (PCI serial), `devc-metermid`/`devc-i2cmid` (early). *Note: these `devc-*` are not ELF readable by objdump (QNX driver format) — [GAP] RE pending.*
+- **Drivers:** v14 devc-uartmid, devc-serpci, devc-metermid and devc-i2cmid have ELF64 headers [V]. The v11 extraction failures alone do not establish file type.
 
 ## 4. Service container framework (`sc::`) [V]
 
@@ -136,13 +136,13 @@ Linux: `MySubaruService` (+`.service`), `TravelLinkService` (+`.service`), `Node
 
 ## 22. Function catalog (companion) [V]
 
-`docs/architecture/hu-functions-map.json`: for each of the 200 binaries/libs (198 ELF), `{path, fs, size, n_exports, n_imports, n_boilerplate, n_funcionales, componentes{dominio::clase: [miembros]}, propiedades{dom_lado.Prop: n}, funciones_planas[], otros[], imports_notables[], imports_cpp[]}`. The 134,020 exports include C++ boilerplate (std/boost/typeinfo/vtable) separated from the functional functions.
+The committed digest covers 200 paths. Dynamic-symbol extraction returned 134,020 export records across 180 paths, including data and C++ boilerplate. The twenty historical failures have unresolved file type. The generator truncates selected name lists.
 **Regenerate:** `tools/firmware/symextract.py` (extract + `objdump -T` + `c++filt` → `symbols_map.json`) and `tools/firmware/catgen.py` (curation → repo JSON). Require the firmware mounted (not versioned).
 
 ## 23. Gaps and next steps [GAP]
 
 1. **`Rev` feed — RESOLVED 2026-12-17:** `VehicleInformation::Rev` is **reverse (bool)**, not RPM [V `RevProperty::Setvalue(bool const&)`]; engine RPM = EC-bus CAN-ID `0x040` bytes 2–3 (feasibility §11). The former 0x138 candidate was based on the wrong `Rev` reading.
 2. **AppID→service-name mapping:** the `service_bus` broker assigns the AppID by connection order; close with a live capture of controlled activity or RE of the broker (see feasibility §10.4).
-3. **Signal-level mask semantics:** the daemon's frame dispatch (`RCV_FRAME` 9 B) would decide bits↔signal; requires live capture at the appropriate log level.
-4. **`devc-*` drivers** (uartmid, metermid, i2cmid, serpci): QNX driver format, not standard ELF; specific RE pending.
+3. **Signal-level masks.** US v14 dispatch uses bit changes to trigger full-frame delivery. The EU unit’s observed delivery timing remains open. [CAN evidence](../can/README.md)
+4. **`devc-*` drivers.** Earlier extraction failed on some drivers. Their file type must be determined from the corresponding image.
 5. **`MIDDraw` (48 MB):** cluster renderer, no interior RE yet.

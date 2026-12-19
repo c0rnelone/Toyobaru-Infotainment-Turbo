@@ -35,7 +35,7 @@ Columns: ID · our side (RX/TX) · external meaning [E] · source · note.
 
 | ID | Side | External meaning [E] | Src | Note |
 |---|---|---|---|---|
-| `0x040` | RX | Engine RPM = bits 16–29 (bytes 2–3 LE, 14-bit); neutral flag (MT **and** AT); accelerator position ×3 fields (/2.55); one ??? byte | S1+S3 | **Corroborates our [V]** (bytes 2–3, mask `0x3fff`) — three independent sources agree. S1: 100 Hz → validates the ~650 ms refresh-floor math |
+| `0x040` | RX | Engine RPM = bits 16–29 (bytes 2–3 LE, 14-bit); neutral flag (MT **and** AT); accelerator position ×3 fields (/2.55); one ??? byte | S1+S3 | **Corroborates our [V]** (bytes 2–3, mask `0x3fff`) — three independent sources agree. S1: 100 Hz → validates the ~650 ms periodic-interval math |
 | `0x048` | RX | AT-only transmission data: P/R/N/D engagement + gear in M/S modes | S1 | Explains "never observed" if the logging unit is MT [I] |
 | `0x138` | RX | Steering angle (bytes 2–3 LE × −0.1, + = left); yaw rate (bytes 4–5 × −0.2725; gen1 used 0.286478897); **bytes 6–7 = front brake pressures FL/FR (× 80 kPa, PCB/ACC brake input captured)** | S1+S3 | Brake-pressure bytes from S3 thread/sheet |
 | `0x139` | RX | Speed (bits 16–28 × 0.015694 m/s); brake-light switch (E & 0x4); brake pressure (F × 128, gen1 coefficient "might need verification") / brake position min(F/0.7, 100); PCB/ACC brake input **ignored** here | S1+S3 | Speed path is the likely source of the cluster's `DigitalSpeed` [I] |
@@ -65,7 +65,7 @@ Columns: ID · our side (RX/TX) · external meaning [E] · source · note.
 ## 4. Convergence with our [V] findings
 
 - **RPM field position:** our [V] (bytes 2–3 LE, mask `0x3fff` = bits 16–29) matches S1 (`bitsToUIntLe(raw, 16, 14)`) and S3 ("first 6 bits of 4th byte + all 8 bits of 3rd byte") exactly — three independent sources.
-- **RPM rate:** S1 measures `0x040` at 100 Hz → our 65-frame refresh limit ≈ 650 ms floor computation is built on the right rate.
+- **RPM rate:** S1 measures `0x040` at 100 Hz → our 65-frame refresh limit ≈ 650 ms periodic interval computation is built on the right rate.
 - **Reverse:** `0x228` C & 0x01 (MT+AT) matches our [V] `VehicleInformation::Rev` bool.
 - **TX traffic:** `0x6B1`/`0x6BB` circulate in S1's idle capture; `0x6BA` appears nowhere — both match the collaborator's [V].
 - **HU bus segment:** S3 thread places the head unit ("cockpit control module") on E/C CAN — matches the collaborator's [V] multi-bus logging.

@@ -53,7 +53,7 @@ destroy() → _myself = null
 ```
 Handlers wrapped in `ServiceEvent(service, "ServiceStatus", handler)` / `ServiceOpsEvent(property, "StatusUpdate", handler)` lists with remove-all on teardown [V].
 
-**Data reads** [V]: `prop.isValid()` (ValidStatus 0=VALID, -1/-2 invalid) before use; `prop.value` (e.g. `Ig.value:Boolean` ignition), `StoreHmiScreenId.reply.substr()` (last-screen string), `.call("VEHICLE_INFO")` to store it.
+**Data reads [V]:** VehicleSpeedProperty and ShiftPosProperty return a Boolean from `isValid()`. The separately defined ValidStatus enum uses 0 for valid and negative values for invalid states. Read the property only when its Boolean validity check succeeds.
 
 **Maintenance ops** [V]: `MaintenanceService` properties `MaintInfo`, `MaintDist`, `DateInfo`, `MaintDate`; clear via `ClearMaintenanceInfo` ops.
 

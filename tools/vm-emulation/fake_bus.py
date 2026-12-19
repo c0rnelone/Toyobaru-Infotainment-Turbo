@@ -1,26 +1,12 @@
 #!/usr/bin/env python3
 """Fake QNX-side service bus for the GR86 v14 Linux VM.
 
-- WebSocket server on 0.0.0.0:<buscomport> (default 65432) that bus_proxy
-  (websocketpp client inside the VM) connects to. Accepts, logs every frame
-  (text as-is, binary as hexdump) and keeps the connection open so
-  bus_proxy.service stays alive ("activo").
-- UDP discovery responder on 0.0.0.0:<dscvrport> (default 54321): logs every
-  datagram from the VM and echoes the payload back (BusDiscovery request
-  round-trip), so we learn the wire format from the real client.
+Raw TCP and UDP listeners for a local VM. Default bind address is loopback.
 
 Usage: python3 fake_bus.py [--port 65432] [--udp 54321] [--noecho]
 Logs:  vmbus_logs/fake_bus_YYYYmmdd_HHMMSS.log
 """
 import argparse, asyncio, binascii, datetime, logging, os, socket, sys, time
-
-try:
-    import websockets
-    from websockets.asyncio.server import serve as ws_serve
-    WS_NEW_API = True
-except ImportError:
-    WS_NEW_API = False
-    import websockets.legacy.server as wsl
 
 LOGF = None
 def log(msg):
@@ -85,13 +71,13 @@ async def handle_tcp(conn):
 IVS_RESPONSE = ('{"MsgType":"response","DeviceName":"ivs","SequenceId":%d,'
                 '"Address":{"IP":"%s","Port":%d}}')
 
-async def udp_responder(port, echo, announce_ip="10.0.2.2", announce_port=65432, guest_ip="10.0.2.15", hostfwd_port=54322):
+async def udp_responder(bind, port, echo, announce_ip="10.0.2.2", announce_port=65432, guest_ip="10.0.2.15", hostfwd_port=54322):
     loop = asyncio.get_running_loop()
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    sock.bind(("0.0.0.0", port))
+    sock.bind((bind, port))
     sock.setblocking(False)
-    log(f"UDP discovery responder listening on 0.0.0.0:{port} echo={echo} "
+    log(f"UDP discovery responder listening on {bind}:{port} echo={echo} "
         f"announce ip={announce_ip} port={announce_port}")
     seq = 1
     while True:
@@ -129,6 +115,7 @@ async def main():
     logging.basicConfig(level=logging.DEBUG,
                         format="[WSLIB] %(name)s %(message)s")
     ap = argparse.ArgumentParser()
+    ap.add_argument("--bind", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=65432)
     ap.add_argument("--udp", type=int, default=54321)
     ap.add_argument("--noecho", action="store_true")
@@ -146,14 +133,14 @@ async def main():
                 f"fake_bus_{time.strftime('%Y%m%d_%H%M%S')}.log"), "a")
 
     if not args.no_udp:
-        asyncio.create_task(udp_responder(args.udp, not args.noecho, args.announce_ip, args.announce_port, args.guest_ip, args.hostfwd))
+        asyncio.create_task(udp_responder(args.bind, args.udp, not args.noecho, args.announce_ip, args.announce_port, args.guest_ip, args.hostfwd))
     ECHO_TCP = not args.no_echo_tcp
     PUSH_SVLIST = not args.no_push_svlist
-    log(f"fake_bus starting: raw TCP on 0.0.0.0:{args.port} (bus_proxy speaks a "
+    log(f"fake_bus starting: raw TCP on {args.bind}:{args.port} (bus_proxy speaks a "
         f"custom framed protocol, not a ws handshake), UDP {'on' if not args.no_udp else 'off'}")
     srv_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     srv_sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    srv_sock.bind(("0.0.0.0", args.port))
+    srv_sock.bind((args.bind, args.port))
     srv_sock.listen(16)
     srv_sock.setblocking(False)
     loop = asyncio.get_running_loop()

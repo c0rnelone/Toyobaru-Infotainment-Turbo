@@ -1,39 +1,5 @@
 #!/bin/sh
-# ============================================================================
-# hmvup_v8.sh -- reemplazo de hmvup.sh (34 B) en el grupo NAVIHVOS del pkg.
-#
-# Entorno: shell QNX (pdksh POSIX). Version que cierra la RONDA 3 de
-# auditoria externa (17-dic-2026, "fabula" de banco) sobre v7:
-#
-#  (V8-1) PARTICIONES GRANDES: en vez de SKIPearlas (v7 -> DUMP_OK=0
-#         estructural en un eMMC de decenas de GB), se vuelcan POR TROZOS
-#         de CAP_BLOCKS MiB (dd skip=/count=, ficheros hdaN.cK.img).
-#         El bucle de trozos termina al leer un trozo parcial (>0 y < tope)
-#         o vacio tras al menos un trozo completo. SKIPBIG desaparece.
-#  (V8-2) DIRECTORIO POR SESION: OUT=HMVUP_DUMP/run_<pid>; NUNCA se borra
-#         una sesion previa -> la sesion de flash no destruye el backup
-#         verificado fuera del banco (v7 lo pisaba).
-#  (V8-3) FLASH: exige ARMED re-verificado al final del dump + DUMP_OK=1
-#         de ESTA sesion + marcador ARMED_USED.TXT ausente en la raiz del
-#         destino (one-shot por volumen: se escribe al armar la sesion).
-#         Ademas se comprueba que $UPDATER exista y sea ejecutable.
-#  (V8-4) RESULT.txt consistente: si el umount propio del destino falla
-#         (cache sucia), se anexa CORRECCION al RESULT en disco ademas de
-#         DUMP_OK=0 en memoria (v7 dejaba el disco diciendo DUMP_OK=1).
-#  (V8-5) Cabecera de log correcta (v7 decia v6).
-#
-# Hereda de v6/v7 (rondas 1-2): backup-only por defecto, DUMP_OK endurecido
-# (parttable verificado + contadores + cero skips + DEST_LOST), centinelas
-# reverificados tras cada montaje/remontaje y antes de cada dd, RESULT
-# rc-critico (tmp no vacio + sync + mv verificados), fsize sin fallback wc,
-# tope por igualdad de cadena (sin aritmetica > 2^31), sin awk/sed, umount
-# propio comprobado, decision de fase 3 registrada antes del desmontaje.
-# Invariantes: nunca escribir en el medio de actualizacion; el eMMC solo se
-# LEE; sin dump valido + ARMED no se lanza nada.
-# ============================================================================
-
-# ---- Parametros ajustables -------------------------------------------------
-UPDATER=/usr/bin/hv_soft_vup
+# QNX partition-copy hook. Offline recovery verification is required.
 EMMC=/dev/hda                     # asumido; confirmar con el inventario de la 1a sesion
 EMMC_MAXPART=31
 DD_BS=1048576                     # 1 MiB en BYTES (QNX dd no entiende 'M')
@@ -42,13 +8,11 @@ CAP_STR="4089446400"              # 3900*1048576, calculado a mano (NO en shell,
 PARTTABLE_STR="1048576"           # tamano exacto esperado de hda_parttable.img
 MAX_CHUNKS=64                     # tope de trozos por particion (64*3900 MiB = 243.75 GiB)
 PROBE_WAIT=1
-DUMP_BUDGET_SECONDS=14400
+DUMP_BUDGET_SECONDS=36000
 BUDGET_MARGIN_SECONDS=2400        # no empezar un dd si quedan < 2400 s (troce max ~2045 s a 2 MB/s)
 SENTINEL_MEDIA=REPRO_MNG.csv      # marca del MEDIO de update (nunca destino)
 SENTINEL_DEST=DUMP_TARGET.txt     # marca del DESTINO de volcado
-SENTINEL_ARMED=FLASH_ARMED        # marca OPCIONAL en el medio: autoriza flashear
-ARMED_USED=ARMED_USED.TXT         # marcador one-shot en la raiz del DESTINO (8.3)
-MNTBASE=/tmp/hmvup_mnt
+MNTBASE=/tmp/hmvup_mnt_$$
 
 # ---- Utilidades (defensivas) ----------------------------------------------
 now() {
@@ -66,7 +30,6 @@ fsize() {
     set -- $(ls -l "$_f" 2>/dev/null) || true
     case "$5" in
         ''|*[!0-9]*) echo "" ;;
-        0)            echo "" ;;
         *)            echo "$5" ;;
     esac
 }
@@ -83,12 +46,8 @@ existing_mount() {
 }
 
 dir_writable() {
-    _t="$1/.hmvup_wtest"
-    if ( : > "$_t" ) 2>/dev/null; then
-        rm -f "$_t" 2>/dev/null
-        return 0
-    fi
-    return 1
+    _t="$1/.hmvup_wtest_$$"
+    mkdir "$_t" 2>/dev/null && rmdir "$_t" 2>/dev/null
 }
 
 # ---- Log en memoria + contadores -------------------------------------------
@@ -125,7 +84,7 @@ for n in $(ls /dev 2>/dev/null); do
 done
 logln "probe candidates:$CAND"
 
-mkdir -p "$MNTBASE" 2>/dev/null || true
+mkdir "$MNTBASE" 2>/dev/null || exit 1
 MEDIA_MNT=""
 DEST_MNT=""
 MOUNTED=""
@@ -165,11 +124,7 @@ if [ -n "$DEST_MNT" ] && [ "$DEST_MNT" = "$MEDIA_MNT" ]; then
     DEST_MNT=""; DEST_EXISTING=0
     logln "dest == media: dest descartado"
 fi
-ARMED=0
-if [ -n "$MEDIA_MNT" ] && [ -f "$MEDIA_MNT/$SENTINEL_ARMED" ]; then
-    ARMED=1
-fi
-logln "probe done media='$MEDIA_MNT' dest='$DEST_MNT' armed=$ARMED"
+logln "probe done media='$MEDIA_MNT' dest='$DEST_MNT'"
 
 # ============================================================================
 # FASE 2: DUMP (destino RW; nunca el medio; centinelas vivos; por trozos)
@@ -183,10 +138,10 @@ if [ -n "$DEST_MNT" ]; then
             DEST_MNT=""
         elif dir_writable "$DEST_MNT"; then
             WRITE_DIR="$DEST_MNT"; BIGDUMP=1
-            logln "dump mode = FULL (system dest writable)"
+            logln "dump mode = partition copy (system dest writable)"
         elif mount -u -o rw "$DEST_MNT" >/dev/null 2>&1 && { [ -f "$DEST_MNT/$SENTINEL_DEST" ] && [ ! -f "$DEST_MNT/$SENTINEL_MEDIA" ]; } && dir_writable "$DEST_MNT"; then
             WRITE_DIR="$DEST_MNT"; BIGDUMP=1
-            logln "dump mode = FULL (system dest remounted rw)"
+            logln "dump mode = partition copy (system dest remounted rw)"
         else
             logln "dump mode = NONE (system dest not writable)"
         fi
@@ -201,7 +156,7 @@ if [ -n "$DEST_MNT" ]; then
                 MOUNTED="$MOUNTED $DEST_MNT"
                 if dir_writable "$DEST_MNT"; then
                     WRITE_DIR="$DEST_MNT"; BIGDUMP=1
-                    logln "dump mode = FULL (own dest remounted rw)"
+                    logln "dump mode = partition copy (own dest remounted rw)"
                 else
                     logln "dump mode = NONE (own dest not writable)"
                 fi
@@ -214,15 +169,15 @@ if [ -n "$DEST_MNT" ]; then
     fi
 fi
 
-DUMP_OK=0
+COPY_OK=0
 PARTTABLE_OK=0
 OUT=""
 if [ -n "$WRITE_DIR" ]; then
     # V8-2: directorio por sesion; nunca se toca una sesion previa
     OUT="$WRITE_DIR/HMVUP_DUMP/run_$$"
-    if ! mkdir -p "$OUT" 2>/dev/null; then
+    if ! mkdir -p "$WRITE_DIR/HMVUP_DUMP" || ! mkdir "$OUT" 2>/dev/null; then
         logln "ABORT: no puedo crear $OUT (mkdir fallo); sin volcado"
-        WRITE_DIR=""; BIGDUMP=0
+        WRITE_DIR=""; OUT=""; BIGDUMP=0
     fi
 fi
 if [ -n "$WRITE_DIR" ]; then
@@ -231,12 +186,15 @@ if [ -n "$WRITE_DIR" ]; then
     ls -l /dev/hd* /dev/sd* /dev/umass* > "$OUT/dev_nodes.txt" 2>/dev/null || true
     mount > "$OUT/mount.txt" 2>/dev/null || true
     df > "$OUT/df.txt" 2>/dev/null || true
-    fdisk "$EMMC" show > "$OUT/fdisk.txt" 2>/dev/null || true
+    if ! fdisk "$EMMC" show > "$OUT/fdisk.txt" 2>/dev/null || [ ! -s "$OUT/fdisk.txt" ]; then
+        ERR_COUNT=$(( ERR_COUNT + 1 ))
+        resln "inventory ERROR"
+    fi
 
     START=$(now)
     if [ "$START" = "0" ]; then
-        resln "TIME=UNKNOWN (date +%s no soportado: presupuesto desactivado, registrado)"
-        logln "now() roto: presupuesto temporal NO activo"
+        resln "TIME=UNKNOWN (date +%s no soportado: no copy)"
+        logln "now() roto: copy unavailable"
     fi
 
     if [ "$BIGDUMP" -eq 1 ]; then
@@ -260,9 +218,9 @@ if [ -n "$WRITE_DIR" ]; then
             if [ -e "$dev" ]; then
                 c=0
                 pstate=""
-                while [ "$c" -lt "$MAX_CHUNKS" ]; do
+                while [ "$c" -le "$MAX_CHUNKS" ]; do
                     nowt=$(now)
-                    if [ "$START" != "0" ] && [ "$nowt" != "0" ] && [ $(( nowt - START )) -ge $(( DUMP_BUDGET_SECONDS - BUDGET_MARGIN_SECONDS )) ]; then
+                    if [ "$START" = "0" ] || [ "$nowt" -lt "$START" ] || [ $(( nowt - START )) -ge $(( DUMP_BUDGET_SECONDS - BUDGET_MARGIN_SECONDS )) ]; then
                         pstate="SKIP(time budget low)"
                         SKIPTIME_COUNT=$(( SKIPTIME_COUNT + 1 ))
                         break
@@ -275,14 +233,25 @@ if [ -n "$WRITE_DIR" ]; then
                     fi
                     img="$OUT/hda$p.c$c.img"
                     skip=$(( c * CAP_BLOCKS ))
-                    if dd if="$dev" of="$img" bs="$DD_BS" skip="$skip" count="$CAP_BLOCKS" >"$OUT/dd_hda${p}_c${c}.log" 2>&1; then
+                    count=$CAP_BLOCKS
+                    if [ "$c" -eq "$MAX_CHUNKS" ]; then count=1; fi  # probe EOF at the cap
+                    if dd if="$dev" of="$img" bs="$DD_BS" skip="$skip" count="$count" >"$OUT/dd_hda${p}_c${c}.log" 2>&1; then
                         sz="$(fsize "$img")"
-                        if [ -z "$sz" ]; then
+                        if [ -z "$sz" ] || [ "$sz" = "0" ]; then
                             rm -f "$img" 2>/dev/null || true
-                            if [ "$c" -eq 0 ]; then
-                                pstate="ERROR (chunk 0 vacio o ilegible)"
+                            if [ "$sz" = "0" ] && [ "$c" -gt 0 ]; then
+                                pstate="OK (chunks=$c)"
+                                OK_COUNT=$(( OK_COUNT + 1 ))
+                            else
+                                pstate="ERROR (empty partition or unreadable size)"
                                 ERR_COUNT=$(( ERR_COUNT + 1 ))
                             fi
+                            break
+                        fi
+                        if [ "$c" -eq "$MAX_CHUNKS" ]; then
+                            rm -f "$img" 2>/dev/null || true
+                            pstate="ERROR (MAX_CHUNKS alcanzado)"
+                            ERR_COUNT=$(( ERR_COUNT + 1 ))
                             break
                         fi
                         if [ "$sz" = "$CAP_STR" ]; then
@@ -300,65 +269,32 @@ if [ -n "$WRITE_DIR" ]; then
                         break
                     fi
                 done
-                if [ -z "$pstate" ]; then
-                    pstate="ERROR (MAX_CHUNKS alcanzado)"
-                    ERR_COUNT=$(( ERR_COUNT + 1 ))
-                fi
                 resln "hda$p $pstate"
             fi
             p=$(( p + 1 ))
         done
     fi
 
-    # ---- decision DUMP_OK antes de desmontar ----
+    # ---- decision COPY_OK antes de desmontar ----
     if [ "$PARTTABLE_OK" = "1" ] && [ "$OK_COUNT" -gt 0 ] && [ "$ERR_COUNT" -eq 0 ] && [ "$SKIPTIME_COUNT" -eq 0 ] && [ "$DEST_LOST" = "0" ]; then
-        DUMP_OK=1
+        COPY_OK=1
     fi
 
-    # ---- V8-3: armado: re-verificar AHORA (tras el dump) + one-shot ----
-    ARMED_NOW=0
-    if [ -n "$MEDIA_MNT" ] && [ -f "$MEDIA_MNT/$SENTINEL_ARMED" ]; then
-        ARMED_NOW=1
-    else
-        ARMED=0
-    fi
-    if [ "$ARMED_NOW" = "1" ] && [ -f "$WRITE_DIR/$ARMED_USED" ]; then
-        ARMED_NOW=0
-        logln "one-shot: $ARMED_USED ya existe en el destino -> NO se arma"
-    fi
-
-    resln "DUMP_OK=$DUMP_OK parttable_ok=$PARTTABLE_OK ok=$OK_COUNT err=$ERR_COUNT skiptime=$SKIPTIME_COUNT destlost=$DEST_LOST armed=$ARMED_NOW"
-
+    resln "COPY_OK=$COPY_OK parttable_ok=$PARTTABLE_OK ok=$OK_COUNT err=$ERR_COUNT skiptime=$SKIPTIME_COUNT destlost=$DEST_LOST"
+    resln "DUMP_OK=0 recovery=unverified armed=0"
     # ---- RESULT rc-critico ----
     if [ "$DEST_LOST" = "1" ]; then
-        DUMP_OK=0
+        COPY_OK=0
         logln "DEST_LOST: no se escribe RESULT/hmvup.log en destino"
     else
         rm -f "$OUT/RESULT.tmp" 2>/dev/null || true
         if echo "$RESULT" > "$OUT/RESULT.tmp" 2>/dev/null && [ -s "$OUT/RESULT.tmp" ] && sync 2>/dev/null && mv "$OUT/RESULT.tmp" "$OUT/RESULT.txt" 2>/dev/null && [ -f "$OUT/RESULT.txt" ]; then
-            logln "RESULT.txt escrito y verificado (DUMP_OK=$DUMP_OK)"
+            logln "RESULT.txt escrito y verificado (COPY_OK=$COPY_OK)"
         else
             rm -f "$OUT/RESULT.tmp" 2>/dev/null || true
-            DUMP_OK=0
-            logln "FALLO escribiendo RESULT: DUMP_OK forzado a 0"
+            COPY_OK=0
+            logln "FALLO escribiendo RESULT: COPY_OK forzado a 0"
         fi
-    fi
-
-    # ---- decision de fase 3, registrada ANTES de escribir log y desmontar ----
-    WILL_FLASH=0
-    if [ "$ARMED_NOW" = "1" ] && [ "$DUMP_OK" = "1" ] && [ -x "$UPDATER" ]; then
-        WILL_FLASH=1
-        # one-shot: marcar AHORA en la raiz del destino (antes de desmontar)
-        if echo "armed session run_$$ $(now)" > "$WRITE_DIR/$ARMED_USED" 2>/dev/null && [ -f "$WRITE_DIR/$ARMED_USED" ]; then
-            logln "fase3: ARMED+DUMP_OK -> se lanzara $UPDATER tras desmontaje (marcado one-shot)"
-        else
-            WILL_FLASH=0
-            logln "fase3: no puedo marcar $ARMED_USED -> NO se lanza $UPDATER"
-        fi
-    elif [ "$ARMED_NOW" = "1" ]; then
-        logln "fase3: ARMED pero DUMP_OK=0 (o updater ausente) -> NO se lanza $UPDATER (abort)"
-    else
-        logln "fase3: BACKUP-ONLY -> NO se lanza $UPDATER (abort limpio)"
     fi
 
     if [ "$DEST_LOST" != "1" ]; then
@@ -372,24 +308,19 @@ for mp in $MOUNTED; do
     if ! umount "$mp" >/dev/null 2>&1; then
         logln "AVISO: umount $mp fallo (cache sucia)"
         if [ "$mp" = "$DEST_MNT" ]; then
-            DUMP_OK=0
-            WILL_FLASH=0
-            logln "umount del destino fallo -> DUMP_OK=0, no flash"
-            # V8-4: dejar constancia en disco (el montaje sigue vivo)
-            echo "CORRECTION: umount fallo -> DUMP_OK=0 (no flash)" >> "$OUT/RESULT.txt" 2>/dev/null || true
-            echo "$LOGBUF" > "$OUT/hmvup.log" 2>/dev/null || true
-            sync 2>/dev/null || true
+            COPY_OK=0
+            logln "umount del destino fallo -> COPY_OK=0, no flash"
+            if [ -n "$OUT" ] && [ "$DEST_LOST" = "0" ] && [ -f "$DEST_MNT/$SENTINEL_DEST" ]; then
+                if [ -f "$OUT/RESULT.txt" ]; then
+                    sed 's/^COPY_OK=.*/COPY_OK=0 reason=destination_unmount_failed/' "$OUT/RESULT.txt" > "$OUT/RESULT.tmp" &&
+                        mv "$OUT/RESULT.tmp" "$OUT/RESULT.txt"
+                fi
+                echo "$LOGBUF" > "$OUT/hmvup.log" 2>/dev/null || true
+                sync 2>/dev/null || true
+            fi
         fi
     fi
     rmdir "$mp" 2>/dev/null || true
 done
 rmdir "$MNTBASE" >/dev/null 2>&1 || true
-
-# ============================================================================
-# FASE 3: solo ARMED re-verificado + DUMP_OK + one-shot.
-# ============================================================================
-if [ "$WILL_FLASH" = "1" ]; then
-    "$UPDATER" &
-fi
-
 exit 0

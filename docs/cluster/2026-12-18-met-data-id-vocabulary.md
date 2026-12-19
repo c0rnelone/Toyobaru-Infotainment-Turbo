@@ -2,7 +2,7 @@
 
 | Unit | Cluster instrument (MeterCore, QNX x86-64) — corpus binary `MeterCore_g86.bin` (189,736 B) |
 | Firmware | GR86 v14 corpus |
-| Region | EU |
+| Corpus region | US v14. EU unit observations are listed separately. |
 | Date | 2026-12-18 |
 | Sources | `MeterCore_g86.bin` (Ghidra 11.3.2 headless RE: decompile + table dump) |
 | Method | Function decompile, dispatch-table field dump (`0x327760`), string xrefs |
@@ -29,7 +29,7 @@ extracted from `MeterCore_g86.bin` (ELF x86-64 QNX, 189,736 B) with Ghidra headl
 
 ## Full data_id → message table
 
-| data_id | message | handler frame (struct proxy) | in dispatch table |
+| data_id | message | handler stack reservation (bytes) | in dispatch table |
 |---|---|---|---|
 | 1 | `SEND_CSTM_UNIT` | - | no |
 | 2 | `SEND_XMODE_SW` | - | no |
@@ -148,13 +148,12 @@ extracted from `MeterCore_g86.bin` (ELF x86-64 QNX, 189,736 B) with Ghidra headl
 
 ## Notes
 
-- **handler frame** = the handler's `sub rsp, N` (proxy for the size of the structure it
-  processes; [I] — not verified against the real wire format).
+- **Handler frame** is compiler stack allocation. Wire structure sizes remain unverified.
 - Ids **5–10** (ECO gauge area, TBT interrupt, status area, MET layout state,
   MET map disp state, set lang) are the engine-app ones already known
   (`SetMetLayoutState`, `ECO_GAUGE_AREA_DISP_INFO`) — here they get their exact indices.
 - Ids **41–45, 76, 99–100, 115–116** exist in the table but have no name in the logging
-  chain (16 anonymous handlers) [GAP: identify via individual decompile].
+  chain (10 anonymous handlers) [GAP: identify via individual decompile].
 - Matches with the real DLT trace: `SEND_SPEED_LIMIT` (×131) = id 12 ✓,
   `SEND_MET_LAYOUT_STATE` ✓, `SEND_ECO_GAUGE_AREA_DISP_INFO` ✓.
 - Implication for custom features (F): any new cluster element is fed through these ids

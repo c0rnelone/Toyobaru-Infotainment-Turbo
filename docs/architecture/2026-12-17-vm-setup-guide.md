@@ -79,9 +79,7 @@ bus can answer):
 sudo ip addr add 172.16.21.2/32 dev lo
 ```
 
-`tools/vm-emulation/fake_bus.py` implements the inbound WebSocket servers
-(7681/7682) the QNX side connects to, per the protocol doc
-`2026-12-17-service-bus-protocol.md`.
+The local `fake_bus.py` fixture listens for raw TCP and UDP on loopback. Its CLI help lists the configured ports. The production WebSocket endpoints are separate.
 
 ## 3. Stack startup (inside the guest, in order)
 
@@ -274,7 +272,7 @@ style reply. Model id for the 2023 EU unit: `TG7CMM130-680` (short form
   (gState, flags, matrix slots) via /proc/pid/mem. Read-only.
 - `snapshot_state.py <pid>` — full state snapshot for before/after diffs.
 - `prcm_boot_inject.py` — EXFM shm + power-queue injection (step 4).
-- `fake_bus.py` — inbound WS servers (7681/7682) standing in for the QNX side.
+- `fake_bus.py` — local raw TCP and UDP fixture.
 - `sweep_params.py` — parameter sweep helper for RPC field discovery
   (set `VMBUS_DIR` env to the artifacts directory).
 
@@ -295,7 +293,7 @@ iGPU:
 - Whatever is on the VGA framebuffer (e.g. the console) can be captured from
   the monitor with `screendump <out.ppm>`.
 
-Working display route (full-system systemd boot, §23 of
+Observed display transport (full-system systemd boot, §23 of
 `2026-12-18-hmi-lab-visualization-findings.md`): boot the real rootfs with
 systemd (`service_bus.ko` loads, `service_manager`/`stc` active) and make the
 AIRPlayer a **wayland client of a host weston** through a TCP bridge:
@@ -305,12 +303,6 @@ AIRPlayer(guest, WAYLAND_DISPLAY=/tmp/wbridge.sock)
   → unix→TCP bridge (slirp 10.0.2.2) → host socat → host weston socket
 ```
 
-The chain was verified ESTABLISHED end-to-end (AIRPlayer renders with
-host-built swrast at `/opt/swgl/lib/dri`); the **remaining blocker** is that
-wayland passes file descriptors (SCM_RIGHTS: keymaps, shm buffers) and a
-byte-only bridge (socat or a plain socket proxy) drops them — the client
-fails with `file descriptor expected, object (10), message keymap(uhu)`.
-Next step: rewrite the bridge with `recvmsg`/`sendmsg` ancillary-data
-forwarding on both ends, or use `waypipe`. Guest-side requirements found the
+The TCP connection reached ESTABLISHED. The guest failed while receiving a Wayland keymap requiring a file descriptor. SCM_RIGHTS uses a local Unix socket within one kernel. Forwarding bytes or ancillary data over TCP cannot transfer the guest's kernel object. A protocol-aware remote compositor or proxy must reconstruct resources locally and synchronize shared buffers. A presented frame is still outstanding. Guest-side requirements found the
 hard way: add `172.16.21.2/32` to the guest loopback before starting `stc`
 (it binds the unit's IP).

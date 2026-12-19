@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-18 · **Convention:** [V] verified · [I] inference · [GAP] no evidence yet.
 
-**Owner observation [V 2026-12-18]:** on the EU GR86 unit the cluster **shows turn-by-turn guidance (arrows, turn directions) while Android Auto navigation runs** — the stock pipeline is alive on this unit and the map-display capability gate passes there. Owner goal: document this path well and how it can be exploited for AA, for CarPlay, and for apps we install through the appdoor.
+**Owner observation [V]:** Android Auto turn arrows appeared on the EU reference unit. Full-map presentation, the map capability property, CarPlay behavior and custom-app access remain separate open questions.
 
 Sources: strings/symbols from `androidauto_ps`, `carplay_ps`, `MeterService` (QNX; carved from the basefs corpus), `libMeterAppSvcsvcontainer.so`, `libHMIsvcontainer.so` (ANE native), the stock `ServiceContainer.ane` catalog (`usr/etc/hmi_contents/extdir/ServiceContainer.ane/catalog.xml`), `slm-config-uart.xml`; merged RE: PR #66 (MET vocabulary) and the MIDDraw texture-bank note §4 (`docs/personalization/2026-12-17-middraw-rm-texture-bank.md`).
 
@@ -25,16 +25,13 @@ Phone (AA nav) → `androidauto_ps` (Linux): `NavigationStatusEndpoint` (registe
 - **Struct types:** `MET_MAP_DISP_STATE_INFO(_FUNC)`, `MET_MAP_FPS_STATE_INFO`, `TBT_INTERRUPT_DISP_INFO_FUNC`, `MET_LAYOUT_STATE_INFO(_FUNC)`, `STATUS_AREA_DISP_INFO(_FUNC)`, `ECO_GAUGE_AREA_DISP_INFO(_FUNC)`, `CSTM_UNIT`, `ISS_OFF_SW`, `VDC_SW`, `XMODE_SW`, `MET_BOOST_DISP_STATE_INFO_FUNC`.
 - **AA/CP nav also catalogued:** `androidautoservice/{NavigationState, NavigationStatusProperty, NavigationNextTurnInformationProperty, StopNavigationGuidanceOps, StopNavigationResult, AndroidAutoScreenStatusProperty, DispState, …}`, `carplayservice/{NavigationState, NavigationNextTurnInformationProperty, NaviNextTurnInformation_t, NaviGetNextGuidanceInfoOps, …}`.
 
-## 2. Exploitation routes (owner request: AA / CarPlay / installed apps)
+## 2. Evidence for guidance, maps and custom apps
 
-- **Route 1 — stock AA/CP guidance:** works today (owner observation; the CP TBT flag exists too). Zero code; behavior is phone-driven.
-- **Route 2 — custom app READS nav (door-deliverable):** an app SWF compiled against the stock catalog can subscribe to `NavigationState` / `NavigationNextTurnInformationProperty` (AA and CP) through the same ServiceContainer ANE stock views use → mirror/relay guidance into HU-side UI (custom gauges, HUD, audio ducking at turns, loggers…). [I high — the ANE and catalog are stock; the app is baked by the door]
-- **Route 3 — custom app WRITES the cluster (door-deliverable):** the `metersvc` **write ops** sit in the same catalog: `SetTBTInterruptDisplayChangeInformationOps`, `SetMetMapDispStateOps`, `SetMetLayoutStateOps`, `SetStatusAreaDisplayInformationOps`, … → a door-installed app can drive cluster display knobs (TBT interrupt, map-display state, layout, status area) while AA/CP/stock nav runs — or standalone. Prerequisite [GAP]: struct field layouts (`TBT_INTERRUPT_DISP_INFO_FUNC`, `MET_MAP_DISP_STATE_INFO`, `_NextTurnInformation_t`, `aa_navi_guide_*`) — RE of `libMeterAppSvcsvcontainer.so` + ANE native + `MeterService`; bench validation of semantics.
-- **Route 4 — full map on cluster (OWNER PRIMARY GOAL, clarified 2026-12-18: «todo el mapa, no solo las flechas»):** the cluster has a real MAP layout (`LAYOUT_STATE_MAP`) + orientation (`MAP_DISP_NORTH_UP/HEADING_UP2D/3D`) + fps state + the `navi_imagepath` image channel — all controllable from a door app via the stock ANE, except the map pixels themselves, whose setter is QNX-internal. Full analysis and candidate routes in **§7**.
+The EU owner observed stock Android Auto turn guidance. The US firmware catalog contains CarPlay navigation and meter-service types. CarPlay turn guidance on the EU unit remains unverified. The catalog also names map-layout states. Displaying a full map needs separate runtime evidence.
 
-## 3. Security note
+## 3. Custom-app access
 
-`navi_imagepath` is unauthenticated (no signature, no path whitelist — MIDDraw note §4 defect-class), and the metersvc ops are equally reachable by any app holding the ANE. On our unit that is a feature surface; as a platform property it is a defect class (documented here, not an exploit guide).
+The inspected interfaces describe what stock components can request. No installed custom app in this study demonstrated navigation subscriptions, cluster display control or the permissions available at runtime.
 
 ## 4. GAP / next RE + bench (updated after RE round 2)
 
@@ -72,21 +69,9 @@ FFDec 26.6.0 CLI (`-export script <outdir> <infile>`) over the stock `ServiceCon
 
 **What the cluster already has [V]:** a MAP layout state, map orientation (north-up / heading-up 2D / 3D), an fps-state channel (`DispMetMapFpsState`, `MET_MAP_FPS_STATE_INFO`), vehicle position/direction fields (`navi_vehicle_direction`, `navi_direction_icon/text`, `navi_vehicle_positon_valid`), and the image channel (`navi_imagepath` → slot resize; `/tmp/naviImage%d.png`; `SocketTask ImagePathData`; `SOCKET_SEND_NAVI_IMAGE_UPDATE`).
 
-**What a door-installed app can do TODAY, sanctioned [V catalog + AS3]:**
-- `SetMetLayoutStateOps(LAYOUT_STATE_MAP)` → switch the cluster to the map layout;
-- `SetMetMapDispStateOps(NORTH_UP | HEADING_UP2D | HEADING_UP3D)` → map orientation;
-- `SetTBTInterruptDisplayChangeInformationOps`, `SetStatusAreaDisplayInformationOps`, … → surrounding panes;
-- READ AA/CP nav (`NavigationNextTurnInformationProperty`, `NextTurnInformation_t`/`NaviNextTurnInformation_t` incl. CP `filePath`, `NextTurnDistance_t`) → mirror guidance HU-side.
+**Catalog evidence [V].** The US catalog exposes types for layout selection, orientation, status-area configuration and next-turn information. Effects in an installed custom app remain unverified.
 
-**Map pixels — candidate routes:**
-- **(a) Piggyback the CP `filePath` image flow [I]:** CP's next-turn struct carries a `filePath`; MeterService's icon generation (`/tmp/naviImage%d.png` → `ImagePathData` → MeterCore → `navi_imagepath`) is the only sanctioned image setter found. If the `filePath` source is Linux-writable and QNX-visible (shared path/shm — exfm?), a map frame placed there could ride the stock channel. RE priority: MeterService icon generation + filePath origin. [GAP]
-- **(b) QNX-side helper (defect class):** code execution on QNX → write image + set `navi_imagepath` (or call MeterCore's ImagePathData path) + trigger the socket. NOT door-deliverable; FW/pkg route.
-- **(c) MIDDraw texture-bank patch (early.ifs rebuild):** static slot replacement — not viable for a live map.
-- **(d) HU-side capture:** the AA/CP map renders on the HU's Linux side (weston compositor present; `libaauto-gstreamer` in rootfs) → screencast/shm capture of the map surface → PNG; delivery to the QNX side hits the same problem as (a)/(b).
-
-**Verdict:** layout + orientation = door app, today, sanctioned. Full raster map = blocked on the image-channel setter; next RE = route (a) feasibility (MeterService icon generation, filePath origin, Linux↔QNX visibility), then bench: does `LAYOUT_STATE_MAP` even show a map pane on the owner's cluster trim, and what feeds it.
-
-> **Round 3 update:** the full cluster vocabulary, per-content paths (temps, TPMS, song) and the door-app surface table now live in [cluster drawing surfaces](2026-12-18-cluster-drawing-surfaces.md); route (a) is blocked on Linux↔QNX file visibility (exfm shm carries power/reboot state only today).
+**Full-map evidence [GAP].** Later analysis associated the CarPlay image path with cover art. This study contains no observed full-map frame, identified map-pixel source or demonstrated custom-app access to the cluster.
 
 ## Evidence log
 - 2026-12-18 owner observation: cluster shows AA-nav turn arrows/guidance (EU unit, stock pipeline alive).

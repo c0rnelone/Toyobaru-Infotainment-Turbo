@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 S = 4
 W, H = 800 * S, 480 * S
-F = "/usr/share/fonts/truetype/dejavu/"
+F = os.path.join(os.environ.get("DEJAVU_FONT_DIR", "/usr/share/fonts/truetype/dejavu"), "")
 FONT  = F+"DejaVuSans.ttf"; FONT_B = F+"DejaVuSans-Bold.ttf"; FONT_O = F+"DejaVuSans-BoldOblique.ttf"
 if not os.path.exists(FONT_O): FONT_O = FONT_B
 CYAN=0x00E5FF; RED=0xEB0A1E; GREEN=0x00E676; AMBER=0xFFC400; BLUE=0x2979FF; PURPLE=0xD500F9
@@ -144,11 +144,11 @@ def render(demo, path):
         text("ODO  48210 km",400,360,12,0xC9D3DE,"b")
     else:
         text("--",400,306,44,DIM,"o",glow=3)
-        text("km/h",400,338,12,GRAY,"b")
+        text("RAW",400,338,12,GRAY,"b")
         text("ODO  ----- km",400,360,12,0xC9D3DE,"b")
 
     # columna izquierda
-    panel(24,196,164,52,"TIRE  [can_param]","36","PSI",bar=0.45,barcolor=GREEN) if demo else panel(24,196,164,52,"TIRE  [can_param]","--","",bar=0.0)
+    panel(24,196,164,52,"TIRE  [can_param]","36","PSI",bar=36/50,barcolor=GREEN) if demo else panel(24,196,164,52,"TIRE  [can_param]","--","RAW")
     # IG/ACC caja roja partida
     ix,iy,iw,ih=24,256,164,42
     for j,(nm,on) in enumerate([("IG",demo),("ACC",demo)]):

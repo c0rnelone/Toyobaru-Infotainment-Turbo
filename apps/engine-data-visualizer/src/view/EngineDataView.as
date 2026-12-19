@@ -6,8 +6,6 @@
 //   starling.display.Shape and starling.graphics.Graphics DO NOT EXIST in the HU framework
 //   -> all drawing is quads (panels = border quad + inset fill quad; arc LEDs = rotated quads).
 // TextField: 3-arg ctor + props .text/.fontSize/.color/.x/.y [V previously compiled skeleton].
-// Centering via estW() — this TextField fork does not expose textWidth/textAlign
-// (lost in the FFDec swc reconstruction; stock apps don't use them either).
 // Design space 800x480.
 package view {
 
@@ -44,6 +42,9 @@ package view {
         private var _rpmTxt:TextField;
         private var _gearTxt:TextField;
         private var _speedTxt:TextField;
+        private var _speedUnit:TextField;
+        private var _tireUnit:TextField;
+        private var _simulated:Boolean;
         private var _odoTxt:TextField;
         private var _tireVal:TextField;
         private var _tireBar:Quad;
@@ -92,6 +93,7 @@ package view {
 
         private function addL(t:String, x:Number, y:Number, size:int, color:uint):TextField {
             var tf:TextField = new TextField(360, size + 10, t, FONT, size, color);
+            tf.hAlign = "left";
             tf.x = x; tf.y = y;
             addChild(tf);
             return tf;
@@ -99,19 +101,13 @@ package view {
 
         private function addC(t:String, cx:Number, y:Number, size:int, color:uint):TextField {
             var tf:TextField = new TextField(500, size + 10, t, FONT, size, color);
-            tf.x = cx - estW(t, size) / 2; tf.y = y;
+            tf.x = cx - tf.width / 2; tf.y = y;
             addChild(tf);
             return tf;
         }
 
         private function arcPt(phi:Number, r:Number):Array {
             return [ACX + r * Math.sin(phi), ACY - r * Math.cos(phi)];
-        }
-
-        // Estimated width for centering (this TextField fork does NOT expose textWidth —
-        // lost in the FFDec swc reconstruction; stock apps don't use it either).
-        private static function estW(t:String, size:int):Number {
-            return t.length * size * 0.6;
         }
 
         // ---------- RPM arc + shift LEDs ----------
@@ -173,7 +169,7 @@ package view {
             _gearTxt = addC("--", 400, 202, 40, DIM);
             addC("MARCHA", 400, 264, 10, GRAY); // "gear"
             _speedTxt = addC("--", 400, 282, 42, WHITE);
-            addC("km/h", 400, 330, 12, GRAY);
+            _speedUnit = addC("RAW", 400, 330, 12, GRAY);
             _odoTxt = addC("ODO  ----- km", 400, 348, 12, 0xC9D3DE);
         }
 
@@ -182,9 +178,10 @@ package view {
             // TIRE
             mkPanel(24, 196, 164, 52, "TIRE  [can_param]");
             _tireVal = addL("--", 32, 216, 19, WHITE);
-            addL("PSI", 90, 222, 10, GRAY);
+            _tireUnit = addL("RAW", 90, 222, 10, GRAY);
             addQ(32, 238, 148, 3, 0x23252B);
-            _tireBar = addQ(32, 238, 0, 3, GREEN);
+            _tireBar = addQ(32, 238, 148, 3, GREEN);
+            _tireBar.visible = false;
             // IG / ACC
             _igOut = addQ(24, 256, 80, 40, BORDER);
             _igIn  = addQ(25.5, 257.5, 77, 37, 0x1A1C22);
@@ -254,13 +251,16 @@ package view {
             }
             if (rpmText != null) {
                 _rpmTxt.text = rpmText;
-                _rpmTxt.x = 400 - estW(rpmText, 30) / 2;
             }
             _rpmTxt.color = (lit > 0 || (rpmText != null && rpmText != "----")) ? WHITE : DIM;
         }
 
         // Simulation-mode badge + status (presenter: startSim/fallback)
         public function setSimMode(on:Boolean, reason:String = ""):void {
+            _simulated = on;
+            _speedUnit.text = on ? "km/h" : "RAW";
+            _tireUnit.text = on ? "PSI" : "RAW";
+            _tireBar.visible = on;
             if (_simBadge == null) return;
             _simBadge.visible = on;
             if (on) {
@@ -284,19 +284,16 @@ package view {
         }
 
         public function setSpeed(v:Number):void {
-            _speedTxt.text = String(v);
-            _speedTxt.x = 400 - estW(_speedTxt.text, 42) / 2;
+            _speedTxt.text = isNaN(v) ? "--" : String(_simulated ? Math.round(v) : v);
         }
 
         public function setGear(s:String):void {
             _gearTxt.text = s;
             _gearTxt.color = (s == "--") ? DIM : WHITE;
-            _gearTxt.x = 400 - estW(s, 40) / 2;
         }
 
         public function setOdo(v:Object):void {
             _odoTxt.text = "ODO  " + String(v) + " km";
-            _odoTxt.x = 400 - estW(_odoTxt.text, 12) / 2;
         }
 
         public function setIg(on:Boolean):void {
@@ -319,7 +316,7 @@ package view {
 
         public function setCan(tire:Object, trans:Object, avh:Object, hba:Object):void {
             _tireVal.text = String(tire);
-            _tireBar.width = 148 * Math.min(1, Math.max(0, Number(tire) / 50));
+            if (_simulated) _tireBar.scaleX = Math.min(1, Math.max(0, Number(tire) / 50));
             _transVal.text = String(trans);
             _avhVal.text = String(avh);
             _hbaVal.text = String(hba);
@@ -333,7 +330,6 @@ package view {
             // "CONECTANDO..." = connecting; ACTIVE stays English (status word)
             _canTxt.text = active ? "ACTIVE" : "CONECTANDO...";
             _canTxt.color = active ? GREEN : AMBER;
-            _canTxt.x = 694 - estW(_canTxt.text, 13) / 2;
         }
 
         override public function destroy():void {

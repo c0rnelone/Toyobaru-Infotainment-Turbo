@@ -13,7 +13,7 @@ Comprueba, sobre el pkg CONSTRUIDO y contra el ORIGINAL (streaming desde el ZIP 
      por cada registro, CRC-32 recomputado sobre el contenido final == CRC almacenado.
      Ademas: ausencia de auto-referencia si el original del grupo no la tenia.
   6. Entradas byte-identicas al original salvo hmvup.sh (md5 por entrada). hmvup.sh
-     debe DIFERIR del original y COINCIDIR con hmvup_v2.sh.
+     debe DIFERIR del original y COINCIDIR con hmvup_v8.sh.
   7. Linux_rfs.img: md5 comparado contra el md5 conocido del index (v14_meta.json);
      si no se encuentra en el index, se compara contra el md5 del original re-stremeado.
 
@@ -275,7 +275,7 @@ def main():
     ap.add_argument("--pkg", default=os.path.join(here, "stick", "MSOC", "TG7CMM", "ALLUPD-NAVI.pkg"))
     ap.add_argument("--zip", required=True)
     ap.add_argument("--entry", default="MSOC/TG1CMM/ALLUPD-NAVI.pkg")
-    ap.add_argument("--hmvup", default=os.path.join(here, "hmvup_v2.sh"))
+    ap.add_argument("--hmvup", default=os.path.join(here, "hmvup_v8.sh"))
     ap.add_argument("--meta", required=True)
     args = ap.parse_args()
 
@@ -333,7 +333,7 @@ def main():
         _, _, ogroups = parse_header_bytes(ohdr)
         omap = {g.name: {e.name: e for e in g.entries} for g in ogroups}
 
-        # hmvup_v2.sh md5 de referencia
+        # hmvup_v8.sh md5 de referencia
         with open(args.hmvup, "rb") as fh:
             hmvup_ref = fh.read()
         hmvup_md5 = hashlib.md5(hmvup_ref).hexdigest()
@@ -349,7 +349,7 @@ def main():
                 oe = omap.get(g.name, {}).get(e.name)
                 if e.name == "hmvup.sh":
                     r.expect(nmd5 == hmvup_md5,
-                             "hmvup.sh == hmvup_v2.sh (md5 %s)" % nmd5[:12])
+                             "hmvup.sh == hmvup_v8.sh (md5 %s)" % nmd5[:12])
                     if oe is not None:
                         omd5, _ = src.md5_crc(oe.offset, oe.size)
                         r.expect(nmd5 != omd5, "hmvup.sh DIFIERE del original (34 B)")

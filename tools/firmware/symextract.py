@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """Extract dynamic symbols (exports/imports) from GR86 v11 binaries+libs (basefs+early).
-Output: symbols_map.json + symbols_digest.txt in ~/fw-intake/"""
-import re, json, subprocess, os
+Writes symbols_map.json and symbols_digest.txt under --work."""
+import argparse, re, json, subprocess, os
 
-WORK = os.path.expanduser('~/fw-intake')
-TMP = f'{WORK}/symtmp'
 
 def entries(lsfile):
     out = []
@@ -17,14 +15,16 @@ def entries(lsfile):
     return out
 
 def dynsyms(path):
-    """objdump -T (funciona sin section headers, via PT_DYNAMIC).
-    *UND* => import; vaddr!=0 con ndx => export."""
+    """Read dynamic symbols that objdump can resolve in this ELF file."""
+    with open(path, "rb") as source:
+        if source.read(4) != b"\x7fELF":
+            return None, None, "non-ELF"
     try:
         r = subprocess.run(['objdump', '-T', path], capture_output=True, text=True, timeout=30)
     except Exception as e:
         return None, None, f'err:{e}'
     if r.returncode != 0:
-        return None, None, 'not-elf-or-script'
+        return None, None, 'ELF: ' + (r.stderr.strip() or 'dynamic symbols unavailable')
     exports, imports = [], []
     for line in r.stdout.splitlines():
         if '*UND*' in line:
@@ -61,18 +61,22 @@ def demangle(names):
     return names
 
 def main():
-    os.makedirs(TMP, exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--work", required=True, help="directory containing the extracted images and listings")
+    work = parser.parse_args().work
+    tmp = os.path.join(work, "symtmp")
+    os.makedirs(tmp, exist_ok=True)
     result = {}
     jobs = [
-        ('basefs', f'{WORK}/basefs_unpacked_g86.img', f'{WORK}/basefs_ls_g86.txt'),
-        ('early', f'{WORK}/early_unpacked_g86.img', f'{WORK}/early_ls_g86.txt'),
+        ('basefs', f'{work}/basefs_unpacked_g86.img', f'{work}/basefs_ls_g86.txt'),
+        ('early', f'{work}/early_unpacked_g86.img', f'{work}/early_ls_g86.txt'),
     ]
     for fsname, img, ls in jobs:
         for off, size, name in entries(ls):
             if not name.startswith(('usr/bin/', 'usr/lib/', 'usr/sbin/')):
                 continue
             short = name.replace('/', '_')
-            path = f'{TMP}/{short}'
+            path = f'{tmp}/{short}'
             with open(img, 'rb') as f:
                 f.seek(off)
                 with open(path, 'wb') as g:
@@ -89,8 +93,8 @@ def main():
                 'imports': [{'name': i['name'], 'dem': i.get('dem', i['name'])} for i in imports],
             }
         print(f'{fsname}: {sum(1 for r in result.values() if r["fs"]==fsname)} ficheros', flush=True)
-    json.dump(result, open(f'{WORK}/symbols_map.json', 'w'), indent=1)
-    with open(f'{WORK}/symbols_digest.txt', 'w') as f:
+    json.dump(result, open(f'{work}/symbols_map.json', 'w'), indent=1)
+    with open(f'{work}/symbols_digest.txt', 'w') as f:
         for name in sorted(result):
             r = result[name]
             if r.get('kind') != 'elf':

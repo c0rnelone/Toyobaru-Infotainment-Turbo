@@ -3,10 +3,9 @@
 - separates C++ boilerplate (std/boost/typeinfo/vtable) from functional functions
 - extracts service components (nativesc::X::YService::Z) and properties (XProperty)
 Output: docs/architecture/hu-functions-map.json (compact) + markdown fragments."""
-import json, re, os, collections
+import argparse, json, re, os, collections
+from pathlib import Path
 
-WORK = os.path.expanduser('~/fw-intake')
-REPO = os.path.expanduser('~/proyectos/toyobaru-infotainment')
 
 BOILER = re.compile(r'^(std::|boost::|__cxa|__gnu|typeinfo|vtable|VTT |virtual thunk|non-virtual thunk|operator |itin|_init$|_fini$|main$|__deregister|__register|_Unwind|__gxx)')
 
@@ -81,19 +80,26 @@ def catalog_component(path, v):
     }
 
 def main():
-    d = json.load(open(f'{WORK}/symbols_map.json'))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--work", required=True, type=Path, help="directory containing symbols_map.json")
+    parser.add_argument("--out", type=Path, default=Path("docs/architecture/hu-functions-map.json"))
+    args = parser.parse_args()
+    work = args.work
+    d = json.loads((work / "symbols_map.json").read_text(encoding="utf8"))
     cat = {}
     for path in sorted(d):
         v = d[path]
         if v.get('kind') != 'elf':
-            cat[path] = {'path': path, 'fs': v['fs'], 'size': v['size'], 'kind': v.get('kind')}
+            cat[path] = {'path': path, 'fs': v['fs'], 'size': v['size'], 'kind': ('dynamic-symbol extraction failed' if v.get('kind') == 'not-elf-or-script' else v.get('kind'))}
             continue
         cat[path] = catalog_component(path, v)
-    out = f'{REPO}/docs/architecture/hu-functions-map.json'
-    json.dump(cat, open(out, 'w'), indent=1, ensure_ascii=False)
+    out = args.out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open('w', encoding='utf8') as output:
+        json.dump(cat, output, indent=1, ensure_ascii=False)
     print('JSON:', out, os.path.getsize(out), 'bytes')
     # human-readable digest for writing the architecture map
-    with open(f'{WORK}/cat_digest.txt', 'w') as f:
+    with open(f'{work}/cat_digest.txt', 'w') as f:
         for path, c in cat.items():
             if c.get('kind'):
                 f.write(f'{path}\t[{c["kind"]}]\n'); continue
@@ -107,7 +113,7 @@ def main():
                 f.write('  planas: ' + ', '.join(c['funciones_planas'][:30]) + '\n')
             if c['imports_notables']:
                 f.write('  imports: ' + ', '.join(c['imports_notables'][:25]) + '\n')
-    print('digest:', f'{WORK}/cat_digest.txt')
+    print('digest:', f'{work}/cat_digest.txt')
 
 if __name__ == '__main__':
     main()

@@ -18,9 +18,7 @@ handshake by itself**, without an iPod screen in between:
 
 ## 2. Session sustainability (root cause of the ~10 s drops)
 
-The drops at ~10 s were **not** a VBUS/power issue: the HU's `snd-usb-audio` fails with a UAC1
-interface that announces 48000 Hz without min/max (`cannot set freq 48000`) → the HU parks and
-re-enumerates. Fix: UAC1 at **44100 only** + feature-unit with valid min/max.
+The shorter runs logged an audio frequency error. Later runs changed the advertised frequency, feature-unit range, responder, media library and keepalive together. The comparison establishes the combined result; individual causes remain unresolved.
 
 With that fix plus a bus-SUSPEND-immune responder, a fake media library (4C01 with one track +
 5001 NowPlaying `Playing`) and an audio keepalive (silence via ALSA to `f_uac1`), the `05ac:12a8`
@@ -53,9 +51,7 @@ After an iPod/iAP2 session, the **same gadget re-enumerates as MSC** (in the HU 
 `Rpanz_analyze_package_media` aborts with `0xfffffffe` / `verchk_result 24` (`ver_after:[]` empty in
 all domains) — the failing gate is the **package analysis**, not detection, the CSV or the assy.
 
-This is the mechanism a commercial «key» product uses: present an iPod/iAP2 session for activation
-and a mass-storage device that the updater picks up. The remaining bottleneck is a valid base
-package for the specific unit.
+The session used a project gadget. The behavior of a commercial accessory remains unverified.
 
 ## 5. Platform (from the firmware itself)
 

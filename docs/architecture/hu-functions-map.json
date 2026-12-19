@@ -2163,25 +2163,25 @@
   "path": "usr/bin/cpuUsageChk",
   "fs": "basefs",
   "size": 21345,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/bin/devc-i2cmid": {
   "path": "usr/bin/devc-i2cmid",
   "fs": "early",
   "size": 71191,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/bin/devc-metermid": {
   "path": "usr/bin/devc-metermid",
   "fs": "early",
   "size": 50999,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/bin/devc-uartmid": {
   "path": "usr/bin/devc-uartmid",
   "fs": "basefs",
   "size": 33506,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/bin/diag_service": {
   "path": "usr/bin/diag_service",
@@ -2907,7 +2907,7 @@
   "path": "usr/bin/emmcErase",
   "fs": "basefs",
   "size": 17037,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/bin/exfm": {
   "path": "usr/bin/exfm",
@@ -2989,7 +2989,7 @@
   "path": "usr/bin/expr",
   "fs": "basefs",
   "size": 56108,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/bin/freqinfo": {
   "path": "usr/bin/freqinfo",
@@ -3360,13 +3360,13 @@
   "path": "usr/bin/ham",
   "fs": "early",
   "size": 107616,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/bin/hamctrl": {
   "path": "usr/bin/hamctrl",
   "fs": "basefs",
   "size": 13048,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/bin/hdcpm": {
   "path": "usr/bin/hdcpm",
@@ -3784,13 +3784,13 @@
   "path": "usr/bin/kns_mcmport",
   "fs": "basefs",
   "size": 1792,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/bin/kns_qnxinport": {
   "path": "usr/bin/kns_qnxinport",
   "fs": "basefs",
   "size": 1826,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/bin/kns_rtc": {
   "path": "usr/bin/kns_rtc",
@@ -4076,7 +4076,7 @@
   "path": "usr/bin/mix_ctl",
   "fs": "basefs",
   "size": 21897,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/bin/nfctouch": {
   "path": "usr/bin/nfctouch",
@@ -4154,7 +4154,7 @@
   "path": "usr/bin/printf",
   "fs": "basefs",
   "size": 13076,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/bin/psm": {
   "path": "usr/bin/psm",
@@ -4319,7 +4319,7 @@
   "path": "usr/bin/sed",
   "fs": "basefs",
   "size": 132062,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/bin/service_bus": {
   "path": "usr/bin/service_bus",
@@ -4469,7 +4469,7 @@
   "path": "usr/bin/showmem",
   "fs": "basefs",
   "size": 30242,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/bin/sinf": {
   "path": "usr/bin/sinf",
@@ -5027,19 +5027,19 @@
   "path": "usr/bin/wave",
   "fs": "basefs",
   "size": 36195,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/bin/waverec": {
   "path": "usr/bin/waverec",
   "fs": "basefs",
   "size": 26736,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/bin/wdp": {
   "path": "usr/bin/wdp",
   "fs": "basefs",
   "size": 12824,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/bin/windowrouter": {
   "path": "usr/bin/windowrouter",
@@ -21731,7 +21731,7 @@
   "path": "usr/lib/libabsLayer.so.1",
   "fs": "early",
   "size": 12868,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/lib/libadv7280m-capture-decoder.so.1": {
   "path": "usr/lib/libadv7280m-capture-decoder.so.1",
@@ -22085,7 +22085,7 @@
   "path": "usr/lib/libcapture-board-apollo-lake-fhi.so.1",
   "fs": "basefs",
   "size": 37373,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/lib/libcapture-videosource-GmslDeserializer.so.1": {
   "path": "usr/lib/libcapture-videosource-GmslDeserializer.so.1",
@@ -23293,7 +23293,7 @@
   "path": "usr/lib/libham.so.2",
   "fs": "early",
   "size": 53809,
-  "kind": "not-elf-or-script"
+  "kind": "dynamic-symbol extraction failed"
  },
  "usr/lib/libhdcplib.so.1": {
   "path": "usr/lib/libhdcplib.so.1",

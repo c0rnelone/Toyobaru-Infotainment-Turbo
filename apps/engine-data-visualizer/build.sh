@@ -57,8 +57,8 @@ PY
 "$AMXMLC" \
   -swf-version=21 \
   -source-path src \
-  -compiler.external-library-path "$FRAMEWORK_SWC" \
-  -compiler.external-library-path "$SWC" \
+  -compiler.external-library-path+="$FRAMEWORK_SWC" \
+  -compiler.external-library-path+="$SWC" \
   -output VIEW_MODE_ENGINEDATA.swf \
   src/VIEW_MODE_ENGINEDATA.as
 

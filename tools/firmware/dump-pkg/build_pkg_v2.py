@@ -19,7 +19,7 @@ Que hace:
           grupo NAVILRFS  (Linux_rfs.img + HASHLISTEX.DAT del grupo)
       No se hardcodea la lista de entradas: se copia tal cual del original (nombres,
       tipos, orden, tamanos) para garantizar identidad de bytes.
-    - Sustituye el contenido de hmvup.sh (34 B en el original) por hmvup_v2.sh.
+    - Sustituye el contenido de hmvup.sh (34 B en el original) por hmvup_v8.sh.
     - Recalcula HASHLISTEX.DAT de CADA grupo replicando EXACTAMENTE el patron del
       original de ese grupo (mismo numero de registros, mismo orden, mismos nombres y
       mismo relleno de cada registro), substituyendo solo el CRC-32 por el recalculado
@@ -369,8 +369,8 @@ def main():
                     help="ZIP del update v14 (fuente, solo lectura).")
     ap.add_argument("--entry", default="MSOC/TG1CMM/ALLUPD-NAVI.pkg",
                     help="Entrada del pkg original dentro del ZIP.")
-    ap.add_argument("--hmvup", default=os.path.join(here, "hmvup_v2.sh"),
-                    help="Script hmvup_v2.sh que sustituye al hmvup.sh original.")
+    ap.add_argument("--hmvup", default=os.path.join(here, "hmvup_v8.sh"),
+                    help="Script hmvup_v8.sh que sustituye al hmvup.sh original.")
     ap.add_argument("--repro", required=True,
                     help="REPRO_MNG.csv del v0 (se copia identico).")
     ap.add_argument("--out-stick", default=os.path.join(here, "stick"),
@@ -387,7 +387,7 @@ def main():
 
     with open(args.hmvup, "rb") as fh:
         hmvup_bytes = fh.read()
-    log("hmvup_v2.sh: %d B (original hmvup.sh = 34 B)" % len(hmvup_bytes))
+    log("hmvup_v8.sh: %d B (original hmvup.sh = 34 B)" % len(hmvup_bytes))
 
     src = PkgSource(args.zip, args.entry)
     try:
