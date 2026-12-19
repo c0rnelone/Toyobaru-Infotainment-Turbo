@@ -750,7 +750,7 @@ encadenadas; la (3) está verificada con gdb, la (2) sigue siendo el gate primar
 
 ## §22 — El HMI tiene modo dev integrado: Win/Mac → defaults sin bus (2026-12-18, noche)
 
-Contexto: Ian muestra screenshot de un colaborador con **el HMI renderizando en QEMU** (home con
+Contexto: el owner muestra screenshot de un colaborador con **el HMI renderizando en QEMU** (home con
 Radio/Media/Phone/Apps/Settings/Maintenance/Add Shortcut, en inglés). Pregunta: ¿lo hizo diferente
 al RE del dispatch?
 
@@ -792,7 +792,7 @@ al RE del dispatch?
    solo lanzamos un subconjunto de servicios → dispatch queda en PRCM (§21).
 - El inglés + defaults del screenshot apuntan a la variante 1 (dev-mode). [GAP]: confirmar setup.
 
-### [V] Atajo potencial para NUESTRO lab (pendiente de decisión de Ian)
+### [V] Atajo potencial para NUESTRO lab (pendiente de decisión del owner)
 
 El check es `Capabilities.os.substring(0,3)=="Win"||"Mac"`. Si el string de SO que devuelve el
 runtime AIR del HU (binario `AIRPlayer`/libs del chroot, hoy "Linux") se parchea **con backup**
@@ -801,7 +801,7 @@ GradeDest/SystemLanguage/Theme/HomeMenu se auto-inicializan con defaults → **e
 renderizaría en el chroot sin resolver el dispatch §21**. Suficiente para el hito de estética/
 apps UI; NO ejercita el stack de datos real (para eso: §21 o la VM completa).
 
-### [GAP] → actualizado con info de Ian (mismo día)
+### [GAP] → actualizado con info del owner (mismo día)
 
 - El colaborador estaba probando **CarPlay wireless con un iPhone real** → consistente con la
   variante 2 (VM con el guest Linux completo): el home del screenshot ES el HMI Linux
@@ -819,7 +819,7 @@ apps UI; NO ejercita el stack de datos real (para eso: §21 o la VM completa).
 
 Cierre de la sesión: la emulación completa (guest v14 real, todo systemd) está **arrancada y con
 el bus real funcionando**; la ruta de display (puente wayland guest→host) está conectada
-a nivel de transporte. Quedan pendientes los recursos Wayland entre kernels y la presentación de un frame. Ian pidió documentar y parar aquí.
+a nivel de transporte. Quedan pendientes los recursos Wayland entre kernels y la presentación de un frame. El owner pidió documentar y parar aquí.
 
 ### [V] La imagen VM es el rootfs REAL completo (no recortada)
 
@@ -895,4 +895,4 @@ The TCP bridge carries bytes across two kernels. Unix-domain SCM_RIGHTS is local
 - `bus_proxy.service` exit 55 (¿espera el lado QNX/serial? no bloquea service_manager).
 - Render final en el DISPLAY :0 del host sin verificar (bloqueado por el GAP de fds).
 - El modo dev (§22, patch de `Capabilities.os`) sigue como atajo de render alternativo si el
-  puente con fds no sale; decisión de Ian pendiente.
+  puente con fds no sale; decisión del owner pendiente.
