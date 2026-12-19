@@ -15,10 +15,10 @@ Current state of the wireless-AA port from Subaru CP1.5: what exists, what the p
 - DHCP is **ISC `dhcpd`**, not dnsmasq (correction to the first plan). `run_dhcpd_no.sh` + `udhcpd_*.conf` are a dead path — `udhcpd` is absent from both rootfs.
 - `aautowifi-dhcpd.service` **Conflicts** with the stock `dhcpd.service`/`cplay-dhcpd.service` — coordination needed so AA and CarPlay wireless DHCP don't fight [I].
 
-### The decisive negative: hostapd cannot run an AP on the GR86 radio [V]
-- The GR86's only radio driver is `unifi_sdio.ko` (CSR UniFi over SDIO): **zero cfg80211/nl80211 strings** — it never registers with cfg80211, so `hostapd driver=nl80211` has no driver to talk to. The nl80211 plumbing in the image targets a Marvell radio, compiled out on this build; `wlan0` never exists.
-- **The kenpro WiFi test mode cannot run on consumer units and cannot coexist with BT** (kenpro/CSR RE — PR #63, merged): `kns_wifi*.sh` invokes `csr_wifi_application` + `hydra-synergy-reload-modules` with relative paths — **neither ships in the rootfs** (production-line material; only the kernel driver, loader script and firmware images `CSR_4422666C_subsys*.hcf` are present, config symlinked under `/data/tel/`). The reload re-flashes the BT+WiFi Synergy combo chip **through the BT UART** (`/dev/ttyS1` @ 921600) after killing `proc_tel` → BT and test-WiFi are **mutually exclusive by design**.
-- Consequence: the port's AP step fails by construction; the kenpro path is research-grade only. Remaining theoretical route: a custom daemon speaking CSR's proprietary `CsrWifiRouterCtrl` protocol (the driver exports the API) to attempt SoftAP while BT stays up — unproven, and the shipped firmware's AP capability is unknown [GAP]. Practical pivots: (a) wired AA only on this radio, (b) external bridge hardware.
+### Stock AP software path in the inspected US build
+- The inspected US build carries the CSR SDIO driver. No cfg80211 integration was identified for its stock hostapd path. Other builds and hardware operating modes remain untested.
+- **The kenpro WiFi test mode cannot run on consumer units and cannot coexist with BT** (kenpro/CSR RE — PR #63, merged): `kns_wifi*.sh` invokes `csr_wifi_application` + `hydra-synergy-reload-modules` with relative paths — **neither ships in the rootfs** (production-line material; only the kernel driver, loader script and firmware images `CSR_4422666C_subsys*.hcf` are present, config symlinked under `/data/tel/`). The reload re-flashes the BT+WiFi Synergy combo chip **through the BT UART** (`/dev/ttyS1` @ 921600) after killing `proc_tel` → this particular test sequence stops Bluetooth.
+- Consequence: the port's AP step fails by construction; the kenpro path is research-grade only. An unverified alternative is a custom daemon speaking CSR's proprietary `CsrWifiRouterCtrl` protocol (the driver exports the API) to attempt SoftAP while BT stays up — unproven, and the shipped firmware's AP capability is unknown [GAP]. Practical pivots: (a) wired AA only on this radio, (b) external bridge hardware.
 
 ## Open questions [GAP]
 - Receiver ABI: CP1.5 hotfix `2403` vs GR86 `1606` — verify the CP1.5 libs load on the GR86 rootfs (`ldd` on the bench).
@@ -35,7 +35,7 @@ The appdoor channel ([appdoor design](../apps/2026-12-18-appdoor-persistent-inst
 - `/data` is a separate ext4 rw mount (`/dev/vdd`, per `blockmount_data.sh`); no runtime overlay/remount mechanism for the rootfs was found in init/systemd — LRFS changes ride the flash/update flow.
 - PRCM registration needs `component_manifests/telwifi.xml` + a `Manifests.bin` regeneration (`prcm_manifest_db_writer`) — privileged, and the binary-manifest generation stays [GAP].
 - telwifi pre-wiring re-verified on GR86 v14 [V]: `usr/etc/prcm/component_launcher_static_startup_{accon,kenpro,canwakeup,emergency}.xml`, `StartupFile.bin` and `reset_exclusion.list` all reference telwifi.
-- Even a perfect FW delivery does not lift the AP barrier above: the radio cannot host the `AAUTO-WiFi` AP, so wireless AA stays blocked at hardware level regardless of the channel. Realistic routes remain (a) wired AA, (b) external bridge (HU side = station mode, unverified), (c) CSR proprietary `CsrWifiRouterCtrl` daemon (research-grade).
+- The software delivery channel does not establish SoftAP or Bluetooth coexistence on physical hardware. Evidence is limited to the examined driver and startup sequence.
 
 Note: the door's own WiFi delivery channel (phase 4, companion-gadget softAP + HTTP poll) depends on the same unverified HU station mode.
 

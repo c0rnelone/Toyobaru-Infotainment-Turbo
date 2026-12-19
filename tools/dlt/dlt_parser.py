@@ -1,188 +1,105 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-dlt_parser.py — Parser for the Denso CP1 head-unit "DLT" log files (DN_IPOD / DN_TEL).
-
-============================================================================
- WHAT THIS IS
-============================================================================
-The GR86 / Denso CP1 head unit exports diagnostic logs as files named
-``DN_<domain>.<n>.dlt`` (e.g. ``DN_IPOD.15.dlt``, ``DN_TEL.385.dlt``).  They
-are usually described as "DLT" (Diagnostic Log and Trace, the AUTOSAR/GENIVI/
-COVESA standard), and they reuse the ``DLT\\x01`` magic — **but the byte layout
-is NOT the standard COVESA DLT wire/storage format.**  It is a Denso
-proprietary *per-record* storage variant.  This was reverse-engineered
-byte-by-byte from the session-5 export (96 files, ~24 MB, 2026-12-13).
-
-Verified facts about the real format (vs. the generic DLT hypothesis):
-  * There is NO per-message HTYP / standard-header / extended-header.
-  * There is NO zlib compression anywhere (tested: 0 decompressible streams).
-    The payload is a *structured binary* argument list, which is why ``strings``
-    finds almost nothing: the interesting values live in typed records.
-  * Every record is prefixed by its own ``DLT\\x01`` magic (not once per file).
-
-============================================================================
- VERIFIED RECORD LAYOUT  (little-endian unless noted)
-============================================================================
-  off  size  field
-  ---  ----  -----------------------------------------------------------
-   0    4    magic  "DLT\\x01"
-   4    4    u32    wall-clock seconds (Unix).  UNRELIABLE across boots:
-              the HU boots with clock=2018-01-01 and jumps when GPS/NTP syncs.
-              Monotonic *within* a boot/file.  (see .timestamp / .mono_ok)
-   8    4    u32    microseconds within the second  (0 .. 999999)
-  12    4    char   ECU id  = "ECU2"
-  16    1    char   0x3D marker ('=')
-  17    2    u16    sequence number (resets at each logging-session boundary)
-  19    1    char   subtype/level byte (varies: 'G','f','8','<', ...)
-  20    4    char   ECU id repeated = "ECU2"
-  24    2    u16    0x0000
-  26    2    u16be  "X" session/group id  (echoed byte-swapped as u16le at
-              payload[3:5]); constant within a burst
-  28    6    bytes  assorted (28:30 increments slowly; 30:32 fast counter;
-              32:34 == 0x41 0x06 for IPOD, 0x41 0x02 for TEL/TRIM)
-  34    9    char   app-id / context, 9 bytes.  Observed values:
-              "DIPD2IPDC" (iPod/iAP2 stack), "TELS2TL1C" (tel stack),
-              "TRIM2TRMC" (trim)
-  43    ...  payload  (see below)
-
-  Header is a FIXED 43 bytes.  payload = record[43:].
-
-============================================================================
- PAYLOAD LAYOUT
-============================================================================
-  payload[0:3]   = 00 00 00
-  payload[3:5]   = u16le  "X"  (byte-swapped echo of header[26:28])
-  payload[5:8]   = 00 00 00
-  payload[8]     = fmt   (0x02 = plain text, 0x04 = typed-entry list)
-  payload[9:13]  = sub-fields; payload[11:13] = u16le length of the data that
-                   follows for fmt=0x02 (and for some fmt=0x04 text records)
-  payload[13:]   = data
-
-  fmt = 0x02 (only app "TRIM2TRMC"):  data is a NUL-terminated text string.
-  fmt = 0x04 (everything else):       data is a list of typed entries:
-
-        04 00 00  <NN:u16le>  <LL:u8>  <data: LL bytes>   (repeated)
-
-      NN = event/parameter type id, LL = data length.  The data of many
-      entries is itself a set of NUL-terminated ASCII strings (USB vid/pid,
-      ALSA device, device name, serial...).  Entry framing is only reliable
-      when aligned; .texts() below therefore also scans the raw payload for
-      printable runs, which never desyncs.
-
-  NOTE: NN ids are Denso-internal.  Without the vendor message catalog they
-  cannot be mapped to source-code log strings; the broker's EAP/iAP2 text
-  ("Received iAP2StartExternalAccessoryProtocolSession", etc.) is NOT present
-  in these files in any form (verified by exhaustive fragment search).
-
-============================================================================
- USAGE
-============================================================================
-  Library:
-      from dlt_parser import parse_file, iter_records, file_stats
-      for rec in iter_records(open("DN_IPOD.15.dlt","rb").read()):
-          print(rec.when(), rec.appid, rec.texts())
-      st = file_stats(parse_file("DN_IPOD.15.dlt"))
-
-  CLI:
-      python3 dlt_parser.py DN_IPOD.15.dlt --stats
-      python3 dlt_parser.py DN_*.dlt --grep 05ac --timeline
-      python3 dlt_parser.py DN_IPOD.15.dlt --json out.jsonl
-
-  Pure Python standard library (struct, re, zlib, datetime, json, glob).
-============================================================================
-"""
+"""Read DLT v1 storage records. Timestamps are wall-clock values and can jump across boots."""
 from __future__ import annotations
-import re, struct, sys, json, glob, datetime, argparse
+
+import argparse
+import datetime
+import glob
+import json
+import re
+import struct
 
 MAGIC = b"DLT\x01"
-HDRLEN = 43
-APPIDS = {b"DIPD2IPDC": "iPod/iAP2 stack", b"TELS2TL1C": "tel stack",
-          b"TRIM2TRMC": "trim"}
-# header bytes that must hold for a candidate record start to be accepted
-_ECU1, _ECU2, _MARK = b"ECU2", b"ECU2", 0x3D
+APPIDS = {(b"DIPD", b"2IPD"): "iPod/iAP2 stack", (b"TELS", b"2TL1"): "tel stack",
+          (b"TRIM", b"2TRM"): "trim"}
+
 
 class Record:
-    __slots__ = ("off","raw","sec","us","seq","sub","X","mid","appid","appid_name",
-                 "fmt","payload","_texts")
     def __init__(self, off, raw):
-        self.off = off
-        self.raw = raw
-        self.sec  = struct.unpack_from("<I", raw, 4)[0]
-        self.us   = struct.unpack_from("<I", raw, 8)[0]
-        self.seq  = struct.unpack_from("<H", raw, 17)[0]
-        self.sub  = raw[19]
-        self.X    = struct.unpack_from(">H", raw, 26)[0]
-        self.mid  = raw[28:34]
-        self.appid = raw[34:43]
-        self.appid_name = APPIDS.get(self.appid, self.appid.decode("latin1"))
-        self.payload = raw[HDRLEN:]
-        self.fmt = self.payload[8] if len(self.payload) > 8 else None
-        self._texts = None
-    def when(self):
-        """Best-effort wall-clock datetime (UTC). Unreliable across boots."""
-        try:
-            return datetime.datetime.fromtimestamp(self.sec, datetime.UTC) \
-                   + datetime.timedelta(microseconds=self.us)
-        except (OverflowError, OSError, ValueError):
-            return None
-    def mono_us(self):
-        """Monotonic-ish microsecond value (sec*1e6+us) for ordering."""
-        return self.sec * 1_000_000 + self.us
-    def texts(self):
-        """Printable ASCII runs (>=3 chars) found anywhere in the payload."""
-        if self._texts is None:
-            out = []
-            for m in re.finditer(rb"[\x20-\x7e]{3,}", self.payload):
-                s = m.group().decode("ascii")
-                if s not in ("ECU2",) and not s.startswith(("DIPD2","TELS2","TRIM2")):
-                    out.append(s)
-            self._texts = out
-        return self._texts
-    def entries(self):
-        """Yield (NN, data) typed entries from payload[13:] (best effort)."""
-        body = self.payload[13:]
-        i, n = 0, len(body)
-        while i < n - 5:
-            if body[i:i+3] == b"\x04\x00\x00":
-                nn = struct.unpack_from("<H", body, i+3)[0]
-                ll = body[i+5]
-                if i + 6 + ll <= n:
-                    yield nn, body[i+6:i+6+ll]
-                    i += 6 + ll
-                    continue
-            i += 1
-    def __repr__(self):
-        w = self.when()
-        ws = w.strftime("%Y-%m-%d %H:%M:%S.%f")[:-3] if w else "?"
-        return (f"<Record @{self.off} {ws} app={self.appid_name} seq={self.seq} "
-                f"fmt={self.fmt and hex(self.fmt)} texts={self.texts()[:4]}>")
+        self.off, self.raw = off, raw
+        self.sec, self.us = struct.unpack_from("<II", raw, 4)
+        self.ecu = raw[12:16]
+        self.htyp, self.seq = raw[16:18]
+        pos = 20
+        self.session = self.timestamp = None
+        if self.htyp & 4:
+            self.ecu = raw[pos:pos + 4]
+            pos += 4
+        if self.htyp & 8:
+            self.session, = struct.unpack_from(">I", raw, pos)
+            pos += 4
+        if self.htyp & 16:
+            self.timestamp, = struct.unpack_from(">I", raw, pos)
+            pos += 4
+        self.appid = self.ctid = b""
+        self.fmt = None
+        self.argument_count = 0
+        if self.htyp & 1:
+            self.fmt, self.argument_count = raw[pos:pos + 2]
+            self.appid, self.ctid = raw[pos + 2:pos + 6], raw[pos + 6:pos + 10]
+            pos += 10
+        self.appid_name = APPIDS.get((self.appid, self.ctid),
+                                      (self.appid + b"/" + self.ctid).decode("latin1"))
+        self.payload = raw[pos:]
 
-def _header_ok(raw):
-    """Validate a candidate record start; used for resync."""
-    if len(raw) < HDRLEN + 1:
-        return False
-    return (raw[12:16] == _ECU1 and raw[16] == _MARK and raw[20:24] == _ECU2
-            and all(32 <= c < 127 for c in raw[34:43]))
+    def when(self):
+        return datetime.datetime.fromtimestamp(self.sec, datetime.timezone.utc) + datetime.timedelta(microseconds=self.us)
+
+    def mono_us(self):
+        """Storage wall-clock in microseconds (historical API name)."""
+        return self.sec * 1_000_000 + self.us
+
+    def texts(self):
+        """Printable payload runs, a diagnostic heuristic."""
+        return [m.group().decode("ascii") for m in re.finditer(rb"[ -~]{3,}", self.payload)]
+
+    def entries(self):
+        """Yield (type info, data) for plain verbose scalar, string and raw arguments."""
+        if self.fmt is None or not self.fmt & 1:
+            return
+        order = "big" if self.htyp & 2 else "little"
+        pos = 0
+        for _ in range(self.argument_count):
+            if pos + 4 > len(self.payload):
+                return
+            kind = int.from_bytes(self.payload[pos:pos + 4], order)
+            pos += 4
+            if kind in (0x200, 0x8200, 0x400):
+                if pos + 2 > len(self.payload):
+                    return
+                size = int.from_bytes(self.payload[pos:pos + 2], order)
+                pos += 2
+            elif kind & ~15 in (0x10, 0x20, 0x40, 0x80) and 1 <= (kind & 15) <= 5:
+                size = 1 << ((kind & 15) - 1)
+            else:
+                return
+            if pos + size > len(self.payload):
+                return
+            yield kind, self.payload[pos:pos + size]
+            pos += size
+
+    def __repr__(self):
+        return f"<Record @{self.off} {self.when()} app={self.appid_name} seq={self.seq} texts={self.texts()[:4]}>"
+
 
 def iter_records(data, resync=True):
-    """Yield Record objects from a bytes buffer.
-
-    Splits on the DLT\\x01 magic.  With resync=True a candidate whose fixed
-    header does not validate is treated as a false magic inside a payload and
-    skipped (the bytes stay attached to the previous record).
-    """
-    offs = [m.start() for m in re.finditer(re.escape(MAGIC), data)]
-    offs.append(len(data))
-    prev_bad = 0
-    for i in range(len(offs) - 1):
-        raw = data[offs[i]:offs[i+1]]
-        if not _header_ok(raw):
-            if resync:
-                prev_bad += 1
+    """Walk declared lengths. Search for another storage header only after damage."""
+    pos = 0
+    while pos < len(data):
+        if data[pos:pos + 4] == MAGIC and len(data) - pos >= 20:
+            flags = data[pos + 16]
+            length, = struct.unpack_from(">H", data, pos + 18)
+            minimum = 4 + 4 * (flags & 0x1c).bit_count() + 10 * (flags & 1)
+            end = pos + 16 + length
+            if flags >> 5 == 1 and length >= minimum and end <= len(data):
+                yield Record(pos, data[pos:end])
+                pos = end
                 continue
-            # keep going anyway; caller sees a possibly-garbage record
-        yield Record(offs[i], raw)
+        if not resync:
+            raise ValueError(f"invalid DLT v1 storage record at byte {pos}")
+        pos = data.find(MAGIC, pos + 1)
+        if pos < 0:
+            break
 
 def parse_file(path, resync=True):
     with open(path, "rb") as fh:
@@ -201,8 +118,8 @@ def file_stats(records):
         "records_with_text": text_recs,
         "sec_min": min(secs) if secs else None,
         "sec_max": max(secs) if secs else None,
-        "time_start": datetime.datetime.fromtimestamp(min(secs), datetime.UTC).isoformat() if secs else None,
-        "time_end": datetime.datetime.fromtimestamp(max(secs), datetime.UTC).isoformat() if secs else None,
+        "time_start": datetime.datetime.fromtimestamp(min(secs), datetime.timezone.utc).isoformat() if secs else None,
+        "time_end": datetime.datetime.fromtimestamp(max(secs), datetime.timezone.utc).isoformat() if secs else None,
     }
 
 def main():
@@ -230,7 +147,7 @@ def main():
                     out.write(json.dumps({
                         "file": fn, "off": r.off, "sec": r.sec, "us": r.us,
                         "seq": r.seq, "appid": r.appid.decode("latin1"),
-                        "fmt": r.fmt, "texts": r.texts(),
+                        "ctid": r.ctid.decode("latin1"), "fmt": r.fmt, "texts": r.texts(),
                     }) + "\n")
 
     if args.grep:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Ronda 3: send commands to the VM serial console (127.0.0.1:4444) and capture output.
-Usage: python3 ronda3_vmconsole.py --out file.txt --wait 3 "cmd1" "cmd2" ...
+Usage: python3 vm_console.py --out file.txt --wait 3 "cmd1" "cmd2" ...
 Each command is sent followed by a unique marker; output collected until marker echo.
 Output is appended to --out file and printed to stdout.
 """
@@ -27,6 +27,7 @@ def main():
             if not d: break
     except socket.timeout:
         pass
+    complete = True
     out = b""
     for i, cmd in enumerate(args.cmds):
         marker = f"R3M{i}X"
@@ -55,7 +56,9 @@ def main():
                 break
         out += f"\n===== CMD {i}: {cmd} =====\n".encode() + buf
         if not found:
+            complete = False
             out += b"\n[MARKER NOT SEEN - timed out]\n"
+            break
     time.sleep(args.wait)
     try:
         while True:
@@ -71,7 +74,7 @@ def main():
             f.write(text + "\n")
     if not args.quiet:
         sys.stdout.write(text)
-    return 0
+    return 0 if complete else 1
 
 if __name__ == "__main__":
     sys.exit(main())

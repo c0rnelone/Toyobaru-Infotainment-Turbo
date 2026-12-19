@@ -15,7 +15,7 @@ formato v21/LZMA que los `VIEW_MODE_*.swf` de fábrica) + visor de datos sintét
 ## Uso
 
 ```sh
-AMXMLC=/ruta/airsdk/bin/amxmlc sh build.sh
+AMXMLC=/ruta/airsdk/bin/amxmlc bash build.sh
 # -> hello.swf, synthviewer.swf (SWF v21)
 ```
 

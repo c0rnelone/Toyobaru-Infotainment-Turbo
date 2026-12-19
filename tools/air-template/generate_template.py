@@ -8,7 +8,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 
 HELLO_AS = r'''// HelloHU.as — plantilla mínima AIR para la HU GR86/BRZ (issue #42).
 // Sin ANE, sin servicios: sólo prueba de toolchain (compila y renderiza texto).
-// Compilar: sh build.sh   -> hello.swf (SWF v21, igual formato que los VIEW_MODE de la HU)
+// Compilar: bash build.sh   -> hello.swf (SWF v21, igual formato que los VIEW_MODE de la HU)
 package {
     import flash.display.Sprite;
     import flash.text.TextField;
@@ -81,13 +81,13 @@ package {
 
 BUILD_SH = r'''#!/usr/bin/env bash
 # Compila la plantilla AIR offline (AIR SDK 32 compiler + JDK >= 11).
-#   sh build.sh            -> hello.swf y synthviewer.swf (SWF v21 como los VIEW_MODE de la HU)
-#   AMXMLC=/ruta/bin/amxmlc sh build.sh
+#   bash build.sh            -> hello.swf y synthviewer.swf (SWF v21 como los VIEW_MODE de la HU)
+#   AMXMLC=/ruta/bin/amxmlc bash build.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 AMXMLC="${AMXMLC:-}"
 if [ -z "$AMXMLC" ]; then
-  for c in amxmlc "$HOME/.hermes/cache/scratch/airsdk/bin/amxmlc" /opt/adobe/air_sdk/bin/amxmlc; do
+  for c in amxmlc /opt/adobe/air_sdk/bin/amxmlc; do
     if command -v "$c" >/dev/null 2>&1 || [ -x "$c" ]; then AMXMLC="$c"; break; fi
   done
 fi
@@ -115,7 +115,7 @@ formato v21/LZMA que los `VIEW_MODE_*.swf` de fábrica) + visor de datos sintét
 ## Uso
 
 ```sh
-AMXMLC=/ruta/airsdk/bin/amxmlc sh build.sh
+AMXMLC=/ruta/airsdk/bin/amxmlc bash build.sh
 # -> hello.swf, synthviewer.swf (SWF v21)
 ```
 

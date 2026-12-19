@@ -1,5 +1,7 @@
 # Wireless Android Auto on the GR86 HU — the stack exists in the Subaru CP1.5 package
 
+> **Review correction.** Later inspection identified ISC dhcpd as the DHCP server selected by the CP1.5 units and a different driver stack on GR86. References below to dnsmasq serving wireless AA, a shared chipset or proven GR86 AP capability are superseded. [Current wireless findings](README.md)
+
 **Unit:** GR86 2023, Denso CP1 HU, firmware `TG7CMM130-680`, region EU · **Date:** 2026-12-16
 **Method:** offline static analysis of mounted rootfs images (no firmware flashed).
 **Sources:** GR86 v14 Linux rootfs (`/mnt/g86v14`), F41/Subaru Fx1CMM Linux rootfs (`/mnt/v14`), **CP1.5** Linux rootfs (`~/cp15-corpus/Linux_rfs.img`, temporarily mounted), QNX CP1.5 (`~/cp15-corpus/ifs-basefs`), packages `cp15_FM1WxM073-980.zip` (FM1W) and `intake.zip` (Fx1CMM16x). Nothing flashed; everything offline.

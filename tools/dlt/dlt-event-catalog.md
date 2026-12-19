@@ -50,12 +50,12 @@ Logging routes **[V-bytes]**:
 
 ## 3. DN_IPOD record format
 
-The payload is the standard DLT v2.16 **verbose** format. The apparent "9-byte appid" field is
+These are DLT protocol v1 storage records with standard verbose arguments. The apparent "9-byte appid" field is
 actually **APID(4)=`DIPD` + CTID(4)=`2IPD` + 1 byte** that is the start of the payload
 (`0x43` = typeinfo UINT32 little-endian). Payload =
 `[ti 0x43][pid u32le][×5 args RAWD: ti 0x00000400 + u16 len + data]` =
 `(b0=0x06, LK, ev, u16, blob)` — the exact sequence of `AudioLogOutBin()` (ipod_ps@0x563fb0).
-Validated: 41,893/41,895 IPOD records parse exactly and end at EOF **[V-parser]**.
+The original corpus study reported 41,893 of 41,895 IPOD records with an exact argument-boundary match. That count belongs to the study decoder. The EU capture was unavailable for replay with the current repository parser. The current parser follows declared record lengths and exposes APID, CTID and the extended header message-info byte (MSIN, historically named `fmt`).
 
 - **LK** (byte) ∈ {0x01, 0x02, 0x10…0x1E} = `MMLogConfig/LK0xNN` keys of
   `/usr/etc/tel/ipod/ipod_ps.config` (all set to `1` = enabled) **[V-conf]**.

@@ -1,5 +1,7 @@
 # Updater gates (soft_vup v13 RE), dump-pkg design, iAP2 verdict and wireless-AA port plan
 
+> **Review correction.** The dated hook revisions described here have been superseded. See the [current partition-copy implementation](../../tools/firmware/dump-pkg/README.md) for copy status and recovery limitations.
+
 **2026-12-16.** Status: RE/analysis **completed**; the dump-pkg is **designed but NOT executed**;
 nothing flashed. Full Ghidra report and raw evidence live in unversioned working notes:
 `~/fw-intake/gates-re/soft_vup_v13_gates.md`, `~/fw-intake/dump-pkg-v2/README_v2.md`,

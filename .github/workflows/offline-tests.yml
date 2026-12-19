@@ -14,7 +14,7 @@
 #
 # Deliberately NOT here (need the corpus or a vendor SDK — local/bench only):
 #   - validate_pkg_v2.py   -> requires the official ZIP (--zip/--meta required)
-#   - ATF round-trip test  -> needs the stock Design_Home.atf from a real HU
+#   - Stock atlas replay   -> needs Design_Home.atf from the reference firmware
 #   - gr86_catalog.py      -> needs the official ZIPs
 #   - air-template build   -> needs the Adobe AIR SDK download
 name: offline-tests
@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: 7 offline fixture cases (issue #44)
+      - name: 10 offline partition-copy fixture cases
         run: sh tools/firmware/dump-pkg/safeguards_test.sh
 
   rebuild-pipeline:
@@ -52,6 +52,19 @@ jobs:
           python-version: "3.12"
       - name: analyze -> rebuild -> verify -> negative gates (fixture only, no corpus)
         run: python3 tools/firmware/rebuild-pkg/test_rebuild_pipeline.py
+
+  offline-formats:
+    name: DLT records and ATF texture fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install Pillow==13.0.0 etcpak==0.9.15 texture2ddecoder==1.0.6
+      - run: python tools/dlt/test_dlt_parser.py
+      - run: python tools/firmware/test_atf.py
 
   iap-framing:
     name: iAP2 framing suite (336 tests vs fake_hu.py)

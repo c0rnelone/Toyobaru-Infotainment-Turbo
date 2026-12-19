@@ -7,7 +7,7 @@ Current state of the platform knowledge: how the unit is built, how it boots, an
 ## Verified state [V]
 
 ### Dual OS + bridge
-- **QNX (host)** runs HMI, CAN stack, vehicle data, system services and DLT logging (`basefs` + `early.ifs`). **Linux (guest)** runs smartphone projection, app audio, telematics and user services (ext4 rootfs).
+- QNX hosts cluster rendering, display routing, CAN middleware and vehicle services. Linux hosts the radio AIRPlayer, Director and view SWFs under Weston, along with projection, app audio and telematics.
 - Bridge: kernel modules `hydra_core/proxy/sdio` + `service_bus` over SDIO, loaded by systemd units (`hydra_*_load`, `service_bus_load`, `heartbeat_load`).
 - CAN hardware chain: PCI serial (`devc-serpci`) → `/dev/ser2` @ 921600 baud → `devc-uartmid` multiplexer → `/dev/uart1` → `CANMID_UART`.
 
@@ -17,7 +17,7 @@ Current state of the platform knowledge: how the unit is built, how it boots, an
 
 ### Service bus & control planes
 - Service bus protocol (QNX ↔ Linux) reverse-engineered with a reproducible fake-bus recipe: [service-bus-protocol](2026-12-17-service-bus-protocol.md).
-- Machine-readable function catalog of the platform: [hu-functions-map.json](hu-functions-map.json) — all functions exported/imported by the 200 binaries and libs (134,020 exports); regenerable from the firmware with `tools/firmware/symextract.py` + `tools/firmware/catgen.py`.
+- [Symbol catalog](hu-functions-map.json) summarizes dynamic-symbol extraction for 200 QNX paths. The 134,020 export records include data symbols. Names and lists in the digest are truncated. The twenty historical extraction failures have unknown file type in this corpus.
 - Hypervisor UDP control plane (hvCtrlServerStarter :50001 / hvCtrlServerClock :50002): request-gated, not injectable as shipped; audit in [hv-udp-control-plane](2026-12-17-hv-udp-control-plane.md).
 
 ### Filesystem mechanics
@@ -27,7 +27,7 @@ Current state of the platform knowledge: how the unit is built, how it boots, an
 ### VM emulation
 - The v14 Linux rootfs boots under QEMU; PRCM activation and the update RPC path were exercised end-to-end in the VM (PRs #23, #56).
 - **The update RPC path is closed end-to-end in the VM [V]** — via the legitimate bus route, no stub and no phase machine: `Mvup_regist_service_start_ntiOps` (Call, param = integer 0) starts NTI (`reply:0`, `gu1_service_start_nti_flag` → 01), then `Mvup_req_soft_ver_chkOps` with a non-media tuple (`funckind=3`, or `1/0/0`) answers **`reply:6` synchronously** (outlen 201). The USB-scan tuple `1/1/1` never answers in the VM — the media-probe mechanism does not exist there [GAP]. `reply:6` semantics still undecoded [GAP]. Detail: [vm-prcm-activation](2026-12-18-vm-prcm-activation-findings.md) §Breakthrough.
-- **Full-system boot achieved** (§23 of the findings doc): `vmtest_rfs.img` is a full copy of the real rootfs — systemd boots it, `service_bus.ko` loads (`/dev/service_bus`), `service_manager`/`stc` active. Display goes through a TCP wayland bridge to the host weston; remaining blocker is SCM_RIGHTS fd passing through the bridge. NIC must be `usb-net` hotplug (virtio-net panics this kernel).
+- **Full-system boot achieved** (§23 of the findings doc): `vmtest_rfs.img` is a full copy of the real rootfs — systemd boots it, `service_bus.ko` loads (`/dev/service_bus`), `service_manager`/`stc` active. Display goes through a TCP wayland bridge to the host weston; the TCP bridge cannot transfer Unix file descriptors across kernels and no guest frame was observed. NIC must be `usb-net` hotplug (virtio-net panics this kernel).
 - Setup guide: [vm-setup-guide](2026-12-17-vm-setup-guide.md) · status: [vm-radio-emulation-status](2026-12-17-vm-radio-emulation-status.md) · findings: [vm-prcm-activation](2026-12-18-vm-prcm-activation-findings.md) · tools: `tools/vm-emulation/`.
 
 ### HMI lab (host-chroot bench) [V]

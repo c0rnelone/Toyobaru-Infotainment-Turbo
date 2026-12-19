@@ -15,11 +15,11 @@ strings, and VIN/serial patterns.
 
 | Check | Result |
 |---|---|
-| Binaries/firmware (`.bin/.zip/.img/.swf/.atf/.hcf/.xbv/...`) | **0 — clean** |
+| Binary inventory | Two project-built AIR template SWFs are tracked. No vendor firmware is identified in those two files. |
 | RankTec material | **0 — clean** (removed in PR #23's cleanup commit) |
 | AI-tool mentions | **0 — clean** |
 | Personal LAN addresses (home subnet range) | **0 — clean** |
-| Local host paths (`/home/<user>`, `.hermes`) | **4 hits — FIXED in this PR** |
+| Local host paths | Earlier audit removed private corpus defaults. The AIR build script and its generator now use compiler discovery or an explicit path. |
 | Credential-shaped strings | 1 benign prose hit ("no Apple secret material", iAP2 README) |
 
 ### The fix in this PR
@@ -27,8 +27,7 @@ strings, and VIN/serial patterns.
 `build_pkg_v2.py` and `validate_pkg_v2.py` shipped argparse **defaults** pointing
 at a private corpus path (`/home/…/fw-intake/…`) in `--zip`, `--repro` and
 `--meta`. The arguments are now `required=True` — the tools are invoked with
-explicit paths, exactly as the README documents. No behaviour change for
-documented usage.
+explicit paths, as shown in the corrected validator example.
 
 ## Remaining blockers for a public release (not code)
 
@@ -40,7 +39,4 @@ documented usage.
 
 ## Verdict
 
-`main` is **publication-ready from a secrets/hygiene standpoint** once this PR
-lands: no firmware, no vendor-investigation material, no personal paths, no
-credentials, no AI-tool mentions. The public/private decision remains with the
-maintainer.
+This dated scan is evidence for its recorded revision. Publication decisions require an inventory of the revision actually released.

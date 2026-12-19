@@ -20,11 +20,11 @@ Current state of the meter/cluster channel: the MET `data_id` vocabulary, dispat
 ### Complete drawing surfaces — field vocabulary + per-content paths [V 2026-12-18]
 - The cluster vocabulary (MIDDraw field table ~200 names → 256 B state buffers; `MeterCore` encode table 598 fields) covers: nav/map (31), oil/water temp (`tempseg_val`, `tt_oiltemp/oillv/oilprss/ice_sts`), **per-wheel TPMS** (`tpms_fl/fr/rl/rr_va` + unit/colors), audio metadata per source (40: `tracktitle*`/`artistname*` AA/CP/StarLink/iPod/BT/USB/CD/radio/SXM/CarLife/WeLink), telltales (49 `tt_*`), EyeSight (95 `eye_*`), odo/trip/fuel/speed-limit, config/support flags (mirror `STR_Param_Meter` trim), screen/mode (`map_mode`, `simple_mode`, `screen_status`…).
 - Writer chain: Linux services → bus → `MeterService` (QNX hub) → **`MeterCore`** (universal PPS encoder + 107 `SEND_*` MeterCom messages + `SOCKET_SEND_NAVI_IMAGE_UPDATE`) → `MIDDraw`. Door-app surfaces per content class (layout MAP, orientation, TPMS unit/mode/colors, oil/water temp config, units, vehicle reads, AA media metadata) tabulated in [cluster drawing surfaces](2026-12-18-cluster-drawing-surfaces.md).
-- **The metersvc API is exposed to HMI apps through the stock ServiceContainer ANE**: read properties (incl. the gate `DispMetMapDispChangeFunctionPresentProperty`, `DispMetMapDispStateProperty`, `DispMetMapFpsStateProperty`) and **write ops** (`SetMetMapDispStateOps`, `SetTBTInterruptDisplayChangeInformationOps`, `SetMetLayoutStateOps`, `SetStatusAreaDisplayInformationOps`, …) — plus AA/CP nav properties in the same catalog → door-installed apps can read nav and drive cluster knobs. Full chain, exploitation routes and GAPs: [Nav guidance to cluster](2026-12-18-nav-guidance-to-cluster.md).
+- Stock HMI catalogs contain metersvc properties and operations [V]. Access and effects from a custom view remain unverified. See the [navigation study](2026-12-18-nav-guidance-to-cluster.md).
 
 ## Open questions [GAP]
-- 16 anonymous handlers (ids 41–45, 76, 99–100, 115–116) — no name in the logging chain; identify via individual decompile.
-- Handler-frame struct sizes are [I] (proxy `sub rsp, N`) — not verified against the real wire format.
+- 10 anonymous handlers (ids 41–45, 76, 99–100, 115–116) — no name in the logging chain; identify via individual decompile.
+- Handler stack reservations are compiler observations. Wire lengths require independent evidence.
 - Cross-market MET link (US HU ↔ EU cluster) — part of the post-install checklist in `docs/updater/README.md`.
 - Nav-pipeline struct layouts (`TBT_INTERRUPT_DISP_INFO_FUNC`, `MET_MAP_DISP_STATE_INFO`, `_NextTurnInformation_t`), PPS writers and `SocketTask ImagePathData` semantics — see the nav-guidance note §4.
 

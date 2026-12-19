@@ -21,7 +21,7 @@ package presenter {
     import model.service.vehicleinformation.vehicleinformationservice.VehicleInformationService;
     import robotlegs.extensions.starlingViewMap.impl.StarlingMediator;
     import sim.CarSimulator;
-    import starling.events.Event;
+    import flash.events.Event;
     import view.EngineDataView;
 
     public class EngineDataPresenter extends StarlingMediator {
@@ -29,6 +29,11 @@ package presenter {
         [Inject]
         public var _view:EngineDataView = null;
 
+        private static var nextInstance:uint = 0;
+        private var _viInitialized:Boolean;
+        private var _viStarted:Boolean;
+        private var _coreInitialized:Boolean;
+        private var _coreStarted:Boolean;
         private var _vi:VehicleInformationService = null;
         private var _core:DiagCoreService = null;
 
@@ -47,14 +52,17 @@ package presenter {
                 startSim("build FORCE_SIM");
                 return;
             }
-            // --- VehicleInformationService (singleton "HMI") ---
-            _vi = VehicleInformationService.getInstance();
+            // Own both service instances for this presenter lifetime.
+            var client:String = "EngineData" + (++nextInstance);
+            _vi = VehicleInformationService.createInstance(client);
             if (_vi == null) {
                 trace("EngineData: VehicleInformationService no disponible — modo simulación");
                 startSim("VI no disponible");
                 return;
             }
-            if (_vi.initialize() == -1) {
+            _viInitialized = _vi.initialize() == 0;
+            if (!_viInitialized) {
+                releaseServices();
                 trace("EngineData: VI initialize() fallo — modo simulación");
                 startSim("VI initialize fallo");
                 return;
@@ -69,47 +77,68 @@ package presenter {
             _vi.LowFuelWarning.addEventListener(ServiceContainerEvent.STATUS_UPDATE, onFuelUpdate);
             _vi.SteeringAngle.addEventListener(ServiceContainerEvent.STATUS_UPDATE, onStrAngUpdate);
 
-            _vi.ShiftPos.subscribe(BaseOperation.OVERWRITEKIND_OVERWRITE);
-            _vi.VehicleSpeed.subscribe(BaseOperation.OVERWRITEKIND_OVERWRITE);
-            _vi.Odometer.subscribe(BaseOperation.OVERWRITEKIND_OVERWRITE);
-            _vi.Ig.subscribe(BaseOperation.OVERWRITEKIND_OVERWRITE);
-            _vi.Acc.subscribe(BaseOperation.OVERWRITEKIND_OVERWRITE);
-            _vi.LowFuelWarning.subscribe(BaseOperation.OVERWRITEKIND_OVERWRITE);
-            _vi.SteeringAngle.subscribe(BaseOperation.OVERWRITEKIND_OVERWRITE);
+            _viStarted = _vi.start() == 0;
+            if (!_viStarted) {
+                releaseServices();
+                startSim("VI start fallo");
+                return;
+            }
 
             // --- DiagCoreService (one-shot CAN parameter read) ---
-            _core = DiagCoreService.getInstance();
+            _core = DiagCoreService.createInstance(client);
             if (_core == null) {
                 trace("EngineData: DiagCoreService no disponible (CAN strip sin datos)");
                 return;
             }
-            if (int(_core.initialize()) != 0) {
+            _coreInitialized = _core.initialize() == 0;
+            if (!_coreInitialized) {
                 trace("EngineData: diag initialize() fallo");
                 return;
             }
             _core.addEventListener(ServiceStatusEvent.SERVICE_STATUS, onCoreServiceStatus);
-            if (int(_core.start()) != 0) {
+            _coreStarted = _core.start() == 0;
+            if (!_coreStarted) {
                 trace("EngineData: diag start() fallo");
                 return;
             }
         }
 
         override public function destroy():void {
+            releaseServices();
+            stopSim();
+        }
+
+        private function releaseServices():void {
             if (_vi != null) {
-                _vi.removeEventListener(ServiceStatusEvent.SERVICE_STATUS, onServiceStatus);
-                _vi.ShiftPos.removeEventListener(ServiceContainerEvent.STATUS_UPDATE, onShiftPosUpdate);
-                _vi.VehicleSpeed.removeEventListener(ServiceContainerEvent.STATUS_UPDATE, onSpeedUpdate);
-                _vi.Odometer.removeEventListener(ServiceContainerEvent.STATUS_UPDATE, onOdoUpdate);
-                _vi.Ig.removeEventListener(ServiceContainerEvent.STATUS_UPDATE, onIgUpdate);
-                _vi.Acc.removeEventListener(ServiceContainerEvent.STATUS_UPDATE, onAccUpdate);
-                _vi.LowFuelWarning.removeEventListener(ServiceContainerEvent.STATUS_UPDATE, onFuelUpdate);
-                _vi.SteeringAngle.removeEventListener(ServiceContainerEvent.STATUS_UPDATE, onStrAngUpdate);
+                if (_viInitialized) {
+                    _vi.removeEventListener(ServiceStatusEvent.SERVICE_STATUS, onServiceStatus);
+                    _vi.ShiftPos.removeEventListener(ServiceContainerEvent.STATUS_UPDATE, onShiftPosUpdate);
+                    _vi.VehicleSpeed.removeEventListener(ServiceContainerEvent.STATUS_UPDATE, onSpeedUpdate);
+                    _vi.Odometer.removeEventListener(ServiceContainerEvent.STATUS_UPDATE, onOdoUpdate);
+                    _vi.Ig.removeEventListener(ServiceContainerEvent.STATUS_UPDATE, onIgUpdate);
+                    _vi.Acc.removeEventListener(ServiceContainerEvent.STATUS_UPDATE, onAccUpdate);
+                    _vi.LowFuelWarning.removeEventListener(ServiceContainerEvent.STATUS_UPDATE, onFuelUpdate);
+                    _vi.SteeringAngle.removeEventListener(ServiceContainerEvent.STATUS_UPDATE, onStrAngUpdate);
+                }
+                if (_viStarted) _vi.stop();
+                if (_viInitialized) _vi.finalize();
+                VehicleInformationService.destroyInstance(_vi);
+                _vi = null;
+                _viStarted = false;
+                _viInitialized = false;
             }
             if (_core != null) {
-                _core.DU_VehicleParamInfoReq.removeEventListener("StatusUpdate", onCanParamsReply);
-                _core.removeEventListener(ServiceStatusEvent.SERVICE_STATUS, onCoreServiceStatus);
+                if (_coreInitialized) {
+                    _core.DU_VehicleParamInfoReq.removeEventListener("StatusUpdate", onCanParamsReply);
+                    _core.removeEventListener(ServiceStatusEvent.SERVICE_STATUS, onCoreServiceStatus);
+                }
+                if (_coreStarted) _core.stop();
+                if (_coreInitialized) _core.finalize();
+                DiagCoreService.destroyInstance(_core);
+                _core = null;
+                _coreStarted = false;
+                _coreInitialized = false;
             }
-            stopSim();
         }
 
         // ---------- simulation mode ----------
@@ -153,7 +182,17 @@ package presenter {
         }
 
         private function onServiceStatus(e:ServiceStatusEvent):void {
-            // VI bus active: property updates now arrive via subscribe()
+            if (e.serviceStatus != ServiceState.SERVICESTATUS_ACTIVE) {
+                _view.setSpeed(NaN);
+                return;
+            }
+            _vi.ShiftPos.subscribe(BaseOperation.OVERWRITEKIND_OVERWRITE);
+            _vi.VehicleSpeed.subscribe(BaseOperation.OVERWRITEKIND_OVERWRITE);
+            _vi.Odometer.subscribe(BaseOperation.OVERWRITEKIND_OVERWRITE);
+            _vi.Ig.subscribe(BaseOperation.OVERWRITEKIND_OVERWRITE);
+            _vi.Acc.subscribe(BaseOperation.OVERWRITEKIND_OVERWRITE);
+            _vi.LowFuelWarning.subscribe(BaseOperation.OVERWRITEKIND_OVERWRITE);
+            _vi.SteeringAngle.subscribe(BaseOperation.OVERWRITEKIND_OVERWRITE);
         }
 
         private function onCoreServiceStatus(e:ServiceStatusEvent):void {
@@ -186,7 +225,7 @@ package presenter {
         private function onSpeedUpdate(e:Event):void {
             var s:* = _vi.VehicleSpeed;
             if (!s.isValid()) {
-                _view.setSpeed(0);
+                _view.setSpeed(NaN);
                 return;
             }
             // [GAP] unit of `speed` (km/h vs 0.1 km/h) — raw value, confirm on the bench.

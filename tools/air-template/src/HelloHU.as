@@ -1,6 +1,6 @@
 // HelloHU.as — plantilla mínima AIR para la HU GR86/BRZ (issue #42).
 // Sin ANE, sin servicios: sólo prueba de toolchain (compila y renderiza texto).
-// Compilar: sh build.sh   -> hello.swf (SWF v21, igual formato que los VIEW_MODE de la HU)
+// Compilar: bash build.sh   -> hello.swf (SWF v21, igual formato que los VIEW_MODE de la HU)
 package {
     import flash.display.Sprite;
     import flash.text.TextField;
