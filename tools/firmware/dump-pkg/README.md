@@ -6,6 +6,8 @@ The builder uses a fixed TG7CMM target and directory layout. Its source comparis
 
 Each run creates its own output directory exclusively. A reused process ID that collides with an existing backup aborts that run. The hook starts chunks within a ten-hour budget with a forty-minute start margin. Actual disk capacity, throughput, filesystem state and watchdog behavior are bench questions. FAT32 limits each chunk to 3,900 MiB.
 
+A fixture containing partitions 0 and 1 returned `COPY_OK=1` while omitting partition 0. The provisional US package and three VM staging copies inspected during the review contain the older hook with conditional flasher-launch code. [Firmware and staged-package evidence](../../../docs/updater/2026-12-18-us-v14-full-image-search.md)
+
 ## Offline validation
 
 Run the validator against the actual output path and the corresponding original ZIP and metadata. Its result covers the package comparison.
