@@ -42,3 +42,8 @@ The repository documents the radio **per section**, not per discovery. See [docs
 
 ## 7. Safety
 Before flashing anything, keep a full dump of the original. Do not flash a patch that nobody else has reviewed.
+
+## 8. Pull request description
+- **Every PR is described in English**, using the automatic template (`.github/PULL_REQUEST_TEMPLATE.md`): *What happened / Root cause / What I changed / How I verified it / What I could NOT verify*, plus the checklist. If your draft comes out in another language, translate it before opening the PR — reviewers work in English.
+- **"How I verified it" carries commands and results**, not adjectives. If it could not be verified on the unit/bench/VM, say so under "What I could NOT verify" — an honest gap beats a silent one.
+- The PR description records the discovery; the living doc records the knowledge (§4). Both are required in the same PR.
