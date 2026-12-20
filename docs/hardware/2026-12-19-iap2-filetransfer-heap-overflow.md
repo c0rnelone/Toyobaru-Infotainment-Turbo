@@ -13,7 +13,7 @@ the first data chunk but clamps every later copy against the wire-declared total
 capacity (`record+0x28`) is written but never read for bounds. That mismatch is a real, wire-controlled
 heap overflow, confirmed statically and then fired on the VM bench. [V]
 
-## Attack surface and privilege (source: `investigate-ranktec-iap2-write-path/report.md`)
+## Attack surface and privilege (source: iAP2 write-path investigation report)
 
 - All iAP2 handling is on the Linux (MSOC) guest; the QNX side has no USB host stack (xHCI passed
   through to Linux). `iap2_service` and `iPodPlayerCore.out` process iAP2 as root. [V]
@@ -23,8 +23,8 @@ heap overflow, confirmed statically and then fired on the VM bench. [V]
   canary. [V]
 - The hypothesised "OOB write → patch libc" endgame is **refuted and unnecessary**: libc maps r-x and
   an arbitrary write as root already owns an unverified rw ext4 rootfs (no dm-verity/IMA/EVM). [V]
-- **Attribution to RankTec is unproven** `[GAP]`; the composite iAP2-activation → USB-mass-storage →
-  factory-updater path still carries the only product-adjacent bench evidence.
+- **Attribution to a commercial accessory is unproven** `[GAP]`; the composite iAP2-activation →
+  USB-mass-storage → factory-updater path still carries the only product-adjacent bench evidence.
 
 ## The bug, path by path (source: `investigate-iap2-buffpool-re/report.md`)
 
