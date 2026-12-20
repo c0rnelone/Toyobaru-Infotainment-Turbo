@@ -122,7 +122,7 @@ done
 
 if [ -n "$DEST_MNT" ] && [ "$DEST_MNT" = "$MEDIA_MNT" ]; then
     DEST_MNT=""; DEST_EXISTING=0
-    logln "dest == media: dest descartado"
+    logln "dest == media: dest discarded"
 fi
 logln "probe done media='$MEDIA_MNT' dest='$DEST_MNT'"
 
@@ -134,7 +134,7 @@ BIGDUMP=0
 if [ -n "$DEST_MNT" ]; then
     if [ "$DEST_EXISTING" = "1" ]; then
         if ! { [ -f "$DEST_MNT/$SENTINEL_DEST" ] && [ ! -f "$DEST_MNT/$SENTINEL_MEDIA" ]; }; then
-            logln "ABORT: centinelas invalidos en destino del sistema"
+            logln "ABORT: invalid sentinels at the system destination"
             DEST_MNT=""
         elif dir_writable "$DEST_MNT"; then
             WRITE_DIR="$DEST_MNT"; BIGDUMP=1
@@ -176,7 +176,7 @@ if [ -n "$WRITE_DIR" ]; then
     # V8-2: per-session directory; a previous session is never touched
     OUT="$WRITE_DIR/HMVUP_DUMP/run_$$"
     if ! mkdir -p "$WRITE_DIR/HMVUP_DUMP" || ! mkdir "$OUT" 2>/dev/null; then
-        logln "ABORT: no puedo crear $OUT (mkdir fallo); sin volcado"
+        logln "ABORT: cannot create $OUT (mkdir failed); no dump"
         WRITE_DIR=""; OUT=""; BIGDUMP=0
     fi
 fi
@@ -193,8 +193,8 @@ if [ -n "$WRITE_DIR" ]; then
 
     START=$(now)
     if [ "$START" = "0" ]; then
-        resln "TIME=UNKNOWN (date +%s no soportado: no copy)"
-        logln "now() roto: copy unavailable"
+        resln "TIME=UNKNOWN (date +%s unsupported: no copy)"
+        logln "now() broken: copy unavailable"
     fi
 
     if [ "$BIGDUMP" -eq 1 ]; then
@@ -250,7 +250,7 @@ if [ -n "$WRITE_DIR" ]; then
                         fi
                         if [ "$c" -eq "$MAX_CHUNKS" ]; then
                             rm -f "$img" 2>/dev/null || true
-                            pstate="ERROR (MAX_CHUNKS alcanzado)"
+                            pstate="ERROR (MAX_CHUNKS reached)"
                             ERR_COUNT=$(( ERR_COUNT + 1 ))
                             break
                         fi
@@ -285,15 +285,15 @@ if [ -n "$WRITE_DIR" ]; then
     # ---- RESULT rc-critical ----
     if [ "$DEST_LOST" = "1" ]; then
         COPY_OK=0
-        logln "DEST_LOST: no se escribe RESULT/hmvup.log en destino"
+        logln "DEST_LOST: RESULT/hmvup.log not written at destination"
     else
         rm -f "$OUT/RESULT.tmp" 2>/dev/null || true
         if echo "$RESULT" > "$OUT/RESULT.tmp" 2>/dev/null && [ -s "$OUT/RESULT.tmp" ] && sync 2>/dev/null && mv "$OUT/RESULT.tmp" "$OUT/RESULT.txt" 2>/dev/null && [ -f "$OUT/RESULT.txt" ]; then
-            logln "RESULT.txt escrito y verificado (COPY_OK=$COPY_OK)"
+            logln "RESULT.txt written and verified (COPY_OK=$COPY_OK)"
         else
             rm -f "$OUT/RESULT.tmp" 2>/dev/null || true
             COPY_OK=0
-            logln "FALLO escribiendo RESULT: COPY_OK forzado a 0"
+            logln "FAILURE writing RESULT: COPY_OK forced to 0"
         fi
     fi
 
@@ -306,10 +306,10 @@ fi
 # ---- unmount ours, rc checked; destination failure => no flash ----
 for mp in $MOUNTED; do
     if ! umount "$mp" >/dev/null 2>&1; then
-        logln "AVISO: umount $mp fallo (cache sucia)"
+        logln "WARNING: umount $mp failed (dirty cache)"
         if [ "$mp" = "$DEST_MNT" ]; then
             COPY_OK=0
-            logln "umount del destino fallo -> COPY_OK=0, no flash"
+            logln "umount of destination failed -> COPY_OK=0, no flash"
             if [ -n "$OUT" ] && [ "$DEST_LOST" = "0" ] && [ -f "$DEST_MNT/$SENTINEL_DEST" ]; then
                 if [ -f "$OUT/RESULT.txt" ]; then
                     sed 's/^COPY_OK=.*/COPY_OK=0 reason=destination_unmount_failed/' "$OUT/RESULT.txt" > "$OUT/RESULT.tmp" &&
