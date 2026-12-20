@@ -6,16 +6,16 @@
   "n_exports": 17,
   "n_imports": 143,
   "n_boilerplate": 14,
-  "n_funcionales": 3,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 3,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "void boost::signals2::detail::connection_body_base::dec_slot_refcount<boost::signals2::mutex>(boost::signals2::detail::g",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -86,11 +86,11 @@
   "n_exports": 175,
   "n_imports": 161,
   "n_boilerplate": 135,
-  "n_funcionales": 40,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 40,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "HCUPF::AddressRepositoryTemplate<HCUPF::Dispatcher, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::",
    "HCUPF::Client::getObject() const",
    "HCUPF::Client::~Client()",
@@ -117,7 +117,7 @@
    "void std::__1::__hash_table<std::__1::shared_ptr<HCUPF::Observer<HCUPF::RotarySW> >, std::__1::hash<std::__1::shared_ptr",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "HCUPF::ButtonProxyForSubscriber::ButtonProxyForSubscriber(std::__1::basic_string<char, std::__1::cha",
    "HCUPF::ButtonServiceSkeleton::ButtonServiceSkeleton(std::__1::shared_ptr<HCUPF::ButtonService> const",
@@ -184,11 +184,11 @@
   "n_exports": 68,
   "n_imports": 125,
   "n_boilerplate": 55,
-  "n_funcionales": 13,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 13,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "HCUPF::PPSBaseObject::~PPSBaseObject()",
    "HCUPF::PPSSubjectProxyBaseForPublisher<HCUPF::Button>::subscribe(std::__1::shared_ptr<HCUPF::Observer<HCUPF::Button> >)",
    "HCUPF::PPSSubjectProxyBaseForPublisher<HCUPF::Button>::unsubscribe(std::__1::shared_ptr<HCUPF::Observer<HCUPF::Button> >",
@@ -197,7 +197,7 @@
    "HCUPF::PPSSubjectProxyBaseForPublisher<HCUPF::RotarySW>::unsubscribe(std::__1::shared_ptr<HCUPF::Observer<HCUPF::RotaryS",
    "HCUPF::PPSSubjectProxyBaseForPublisher<HCUPF::RotarySW>::~PPSSubjectProxyBaseForPublisher()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "EXFM_getPowerState",
    "HCUPF::ButtonProxyForPublisher::ButtonProxyForPublisher(int, std::__1::basic_string<char, std::__1::",
@@ -268,15 +268,15 @@
   "n_exports": 39,
   "n_imports": 156,
   "n_boilerplate": 37,
-  "n_funcionales": 2,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 2,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "CANLIB_Finazlize",
    "CANLIB_Initialize",
@@ -347,17 +347,17 @@
   "n_exports": 22,
   "n_imports": 101,
   "n_boilerplate": 14,
-  "n_funcionales": 8,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 8,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "HCUPF::AddressRepositoryTemplate<HCUPF::VideoSourceDevice, std::__1::basic_string<char, std::__1::char_traits<char>, std",
    "HCUPF::Device::~Device()",
    "guard variable for HCUPF::AddressRepositoryTemplate<HCUPF::VideoSourceDevice, std::__1::basic_string<char, std::__1::cha",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "HCUPF::DeviceRepositorySkeleton::DeviceRepositorySkeleton(std::__1::shared_ptr<HCUPF::DeviceReposito",
    "HCUPF::PPSServiceSkeletonBase::run()",
@@ -428,12 +428,12 @@
   "n_exports": 25,
   "n_imports": 190,
   "n_boilerplate": 25,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "EXFM_getBootFactor",
    "EXFM_init",
@@ -504,12 +504,12 @@
   "n_exports": 3,
   "n_imports": 63,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "EXFM_getBootFactor",
    "_ITM_deregisterTMCloneTable",
@@ -580,12 +580,12 @@
   "n_exports": 3,
   "n_imports": 115,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "DU_ClearDiagCode",
    "DU_SetDiagCode",
@@ -656,14 +656,14 @@
   "n_exports": 4,
   "n_imports": 197,
   "n_boilerplate": 3,
-  "n_funcionales": 1,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 1,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "TsString_done"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -734,12 +734,12 @@
   "n_exports": 3,
   "n_imports": 92,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "ConnectDetach",
    "DU_ClearDiagCode",
@@ -810,11 +810,11 @@
   "n_exports": 443,
   "n_imports": 255,
   "n_boilerplate": 413,
-  "n_funcionales": 30,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 30,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "bool boost::detail::variant::forced_return<bool>()",
    "bool boost::detail::variant::invoke_visitor<boost::signals2::detail::expired_weak_ptr_visitor const>::internal_visit<boo",
    "bool boost::signals2::detail::expired_weak_ptr_visitor::operator()<boost::signals2::detail::foreign_void_weak_ptr>(boost",
@@ -842,7 +842,7 @@
    "void std::__1::__tree_right_rotate<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*)",
    "void std::__1::vector<int, std::__1::allocator<int> >::__push_back_slow_path<int>(int&&)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "MsgSend",
    "TimerTimeout",
@@ -913,16 +913,16 @@
   "n_exports": 46,
   "n_imports": 94,
   "n_boilerplate": 43,
-  "n_funcionales": 3,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 3,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "void boost::signals2::detail::connection_body_base::dec_slot_refcount<boost::signals2::mutex>(boost::signals2::detail::g",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -993,15 +993,15 @@
   "n_exports": 35,
   "n_imports": 137,
   "n_boilerplate": 33,
-  "n_funcionales": 2,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 2,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -1072,12 +1072,12 @@
   "n_exports": 3,
   "n_imports": 65,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "EXFM_reqHardRest",
    "_ITM_deregisterTMCloneTable",
@@ -1148,11 +1148,11 @@
   "n_exports": 69,
   "n_imports": 143,
   "n_boilerplate": 50,
-  "n_funcionales": 19,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 19,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "G_PDMD_PLATFORM",
    "HCUPF::Client::getObject() const",
    "HCUPF::Client::~Client()",
@@ -1169,7 +1169,7 @@
    "HCUPF::PlatformState::~PlatformState()",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "HCUPF::PDMDBackupServerSkeleton::PDMDBackupServerSkeleton(HCUPF::PDMDBackupServer*)",
    "HCUPF::PDMDConfig::PDMDConfig(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::al",
@@ -1240,12 +1240,12 @@
   "n_exports": 3,
   "n_imports": 180,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "MsgReply",
    "_ITM_deregisterTMCloneTable",
@@ -1316,11 +1316,11 @@
   "n_exports": 81,
   "n_imports": 204,
   "n_boilerplate": 58,
-  "n_funcionales": 23,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 23,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "HCUPF::Client::getObject() const",
    "HCUPF::Client::~Client()",
    "HCUPF::ClientAdapter::getInstance()",
@@ -1342,7 +1342,7 @@
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "EXFM_getMainucRebootCause",
    "EXFM_getPowerControlEvent",
@@ -1413,17 +1413,17 @@
   "n_exports": 47,
   "n_imports": 204,
   "n_boilerplate": 43,
-  "n_funcionales": 4,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 4,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "void boost::signals2::detail::connection_body_base::dec_slot_refcount<boost::signals2::mutex>(boost::signals2::detail::g",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no",
    "void std::__1::vector<am::am_SoundProperty_s, std::__1::allocator<am::am_SoundProperty_s> >::__push_back_slow_path<am::a"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "DU_ClearDiagCode",
    "DU_SetDiagCode",
@@ -1494,15 +1494,15 @@
   "n_exports": 12,
   "n_imports": 89,
   "n_boilerplate": 8,
-  "n_funcionales": 4,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 4,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "HCUPF::Client::getObject() const",
    "HCUPF::Client::~Client()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "EXFM_clearResultAllDef",
    "EXFM_getBootFactor",
@@ -1573,15 +1573,15 @@
   "n_exports": 44,
   "n_imports": 139,
   "n_boilerplate": 42,
-  "n_funcionales": 2,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 2,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "DU_ClearDiagCode",
    "DU_SetDiagCode",
@@ -1652,16 +1652,16 @@
   "n_exports": 43,
   "n_imports": 121,
   "n_boilerplate": 40,
-  "n_funcionales": 3,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 3,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "void boost::signals2::detail::connection_body_base::dec_slot_refcount<boost::signals2::mutex>(boost::signals2::detail::g",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -1732,17 +1732,17 @@
   "n_exports": 44,
   "n_imports": 240,
   "n_boilerplate": 40,
-  "n_funcionales": 4,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 4,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "Acn_inf_set",
    "void boost::signals2::detail::connection_body_base::dec_slot_refcount<boost::signals2::mutex>(boost::signals2::detail::g",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "DFW_initialize",
    "DFW_loop",
@@ -1813,17 +1813,17 @@
   "n_exports": 50,
   "n_imports": 164,
   "n_boilerplate": 46,
-  "n_funcionales": 4,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 4,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "void boost::signals2::detail::connection_body_base::dec_slot_refcount<boost::signals2::detail::connection_body_base>(boo",
    "void boost::signals2::detail::connection_body_base::dec_slot_refcount<boost::signals2::mutex>(boost::signals2::detail::g",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "PRCM_init",
    "PRCM_responseComponentState",
@@ -1894,12 +1894,12 @@
   "n_exports": 3,
   "n_imports": 33,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -1940,15 +1940,15 @@
   "n_exports": 14,
   "n_imports": 270,
   "n_boilerplate": 12,
-  "n_funcionales": 2,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 2,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "isprint",
    "tolower"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "ConnectAttach",
    "MsgReceive_r",
@@ -2019,18 +2019,18 @@
   "n_exports": 49,
   "n_imports": 260,
   "n_boilerplate": 44,
-  "n_funcionales": 5,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 5,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "str_loglevel",
    "void boost::signals2::detail::connection_body_base::dec_slot_refcount<boost::signals2::detail::connection_body_base>(boo",
    "void boost::signals2::detail::connection_body_base::dec_slot_refcount<boost::signals2::mutex>(boost::signals2::detail::g",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "DFW_initialize",
    "DFW_loop",
@@ -2101,12 +2101,12 @@
   "n_exports": 3,
   "n_imports": 52,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "CidEventQueueName",
    "CidlogCusQueueName",
@@ -2190,11 +2190,11 @@
   "n_exports": 117,
   "n_imports": 285,
   "n_boilerplate": 106,
-  "n_funcionales": 11,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 11,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "FwCortCmdTbl",
    "FwMesFifoTbl",
    "G_IOLogBuf",
@@ -2207,7 +2207,7 @@
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "EXFM_getBootFactor",
    "EXFM_init",
@@ -2278,12 +2278,12 @@
   "n_exports": 3,
   "n_imports": 38,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -2329,12 +2329,12 @@
   "n_exports": 3,
   "n_imports": 92,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_Ctype",
    "_ITM_deregisterTMCloneTable",
@@ -2405,12 +2405,12 @@
   "n_exports": 3,
   "n_imports": 44,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_Ctype",
    "_ITM_deregisterTMCloneTable",
@@ -2462,12 +2462,12 @@
   "n_exports": 1,
   "n_imports": 127,
   "n_boilerplate": 1,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_Ctype",
    "_ITM_deregisterTMCloneTable",
@@ -2538,12 +2538,12 @@
   "n_exports": 3,
   "n_imports": 86,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_Ctype",
    "_ITM_deregisterTMCloneTable",
@@ -2614,12 +2614,12 @@
   "n_exports": 3,
   "n_imports": 78,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_Ctype",
    "_ITM_deregisterTMCloneTable",
@@ -2690,12 +2690,12 @@
   "n_exports": 3,
   "n_imports": 79,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_Ctype",
    "_ITM_deregisterTMCloneTable",
@@ -2766,14 +2766,14 @@
   "n_exports": 4,
   "n_imports": 45,
   "n_boilerplate": 3,
-  "n_funcionales": 1,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 1,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "G_dlt_trc"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -2826,16 +2826,16 @@
   "n_exports": 78,
   "n_imports": 212,
   "n_boilerplate": 75,
-  "n_funcionales": 3,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 3,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "void boost::signals2::detail::connection_body_base::dec_slot_refcount<boost::signals2::mutex>(boost::signals2::detail::g",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [
+  "imports_notable": [
    "druf_log",
    "druf_log_fin",
    "druf_log_init"
@@ -2916,12 +2916,12 @@
   "n_exports": 13,
   "n_imports": 150,
   "n_boilerplate": 13,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "GetRecvPCE_BootFactor",
    "GetRecvPCE_Datalength",
@@ -2998,12 +2998,12 @@
   "n_exports": 3,
   "n_imports": 36,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "ThreadCtl",
    "_ITM_deregisterTMCloneTable",
@@ -3047,12 +3047,12 @@
   "n_exports": 3,
   "n_imports": 15,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -3075,12 +3075,12 @@
   "n_exports": 1,
   "n_imports": 19,
   "n_boilerplate": 1,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -3107,12 +3107,12 @@
   "n_exports": 3,
   "n_imports": 109,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -3183,12 +3183,12 @@
   "n_exports": 3,
   "n_imports": 90,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "EXFM_reqHardRest",
    "_ITM_deregisterTMCloneTable",
@@ -3259,12 +3259,12 @@
   "n_exports": 3,
   "n_imports": 83,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -3335,12 +3335,12 @@
   "n_exports": 3,
   "n_imports": 15,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "GVIFTXLIB_SetCIDMute",
    "_ITM_deregisterTMCloneTable",
@@ -3375,12 +3375,12 @@
   "n_exports": 3,
   "n_imports": 44,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "HDCP_Start_authd",
    "HDCP_command_initialize",
@@ -3432,12 +3432,12 @@
   "n_exports": 1,
   "n_imports": 24,
   "n_boilerplate": 1,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -3469,12 +3469,12 @@
   "n_exports": 1,
   "n_imports": 24,
   "n_boilerplate": 1,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -3506,12 +3506,12 @@
   "n_exports": 1,
   "n_imports": 22,
   "n_boilerplate": 1,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -3541,12 +3541,12 @@
   "n_exports": 1,
   "n_imports": 23,
   "n_boilerplate": 1,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -3577,12 +3577,12 @@
   "n_exports": 1,
   "n_imports": 25,
   "n_boilerplate": 1,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -3615,12 +3615,12 @@
   "n_exports": 1,
   "n_imports": 23,
   "n_boilerplate": 1,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -3651,12 +3651,12 @@
   "n_exports": 3,
   "n_imports": 36,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "EXFM_getBootFactor",
    "_ITM_deregisterTMCloneTable",
@@ -3700,12 +3700,12 @@
   "n_exports": 3,
   "n_imports": 37,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "EXFM_getBootFactor",
    "_ITM_deregisterTMCloneTable",
@@ -3750,12 +3750,12 @@
   "n_exports": 3,
   "n_imports": 24,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -3799,12 +3799,12 @@
   "n_exports": 3,
   "n_imports": 47,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "EXFM_getBootFactor",
    "_ITM_deregisterTMCloneTable",
@@ -3859,12 +3859,12 @@
   "n_exports": 3,
   "n_imports": 25,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -3897,12 +3897,12 @@
   "n_exports": 3,
   "n_imports": 36,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "EXFM_getBootFactor",
    "_ITM_deregisterTMCloneTable",
@@ -3946,12 +3946,12 @@
   "n_exports": 3,
   "n_imports": 39,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -3998,17 +3998,17 @@
   "n_exports": 47,
   "n_imports": 98,
   "n_boilerplate": 43,
-  "n_funcionales": 4,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 4,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "bool boost::detail::variant::forced_return<bool>()",
    "void boost::detail::variant::forced_return<void>()",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "Get_ConstantData_stc",
    "PRCM_fin",
@@ -4085,15 +4085,15 @@
   "n_exports": 41,
   "n_imports": 72,
   "n_boilerplate": 39,
-  "n_funcionales": 2,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 2,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "PRCM_fin",
    "PRCM_init",
@@ -4163,15 +4163,15 @@
   "n_exports": 7,
   "n_imports": 125,
   "n_boilerplate": 5,
-  "n_funcionales": 2,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 2,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "ChannelCreate",
    "EXFM_reqHardRest",
@@ -4242,16 +4242,16 @@
   "n_exports": 15,
   "n_imports": 135,
   "n_boilerplate": 12,
-  "n_funcionales": 3,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 3,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "void boost::signals2::detail::connection_body_base::dec_slot_refcount<boost::signals2::mutex>(boost::signals2::detail::g",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "EXFM_getBootFactor",
    "PRCM_init",
@@ -4328,12 +4328,12 @@
   "n_exports": 3,
   "n_imports": 59,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "MsgReplyv",
    "MsgSendPulse_r",
@@ -4396,12 +4396,12 @@
   "n_exports": 3,
   "n_imports": 120,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "ConnectAttach",
    "ConnectDetach",
@@ -4478,16 +4478,16 @@
   "n_exports": 19,
   "n_imports": 170,
   "n_boilerplate": 16,
-  "n_funcionales": 3,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 3,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "void boost::signals2::detail::connection_body_base::dec_slot_refcount<boost::signals2::mutex>(boost::signals2::detail::g",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "IOC_AsyncFuncCall",
    "IOC_Bind",
@@ -4558,16 +4558,16 @@
   "n_exports": 16,
   "n_imports": 107,
   "n_boilerplate": 13,
-  "n_funcionales": 3,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 3,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "G_Stc_can_data_ctrl",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "DFW_initialize",
    "DFW_loop",
@@ -4638,16 +4638,16 @@
   "n_exports": 180,
   "n_imports": 608,
   "n_boilerplate": 177,
-  "n_funcionales": 3,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 3,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "void boost::signals2::detail::connection_body_base::dec_slot_refcount<boost::signals2::mutex>(boost::signals2::detail::g",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "DFW_initialize",
    "DFW_loop",
@@ -4718,11 +4718,11 @@
   "n_exports": 48,
   "n_imports": 115,
   "n_boilerplate": 42,
-  "n_funcionales": 6,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 6,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "G_Tmd_profile_inf",
    "G_tmd_gpio_state",
    "G_tmd_i2c_terminf",
@@ -4730,7 +4730,7 @@
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "DSCM_initServer",
    "DSCM_openServer",
@@ -4801,17 +4801,17 @@
   "n_exports": 48,
   "n_imports": 160,
   "n_boilerplate": 44,
-  "n_funcionales": 4,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 4,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "void boost::signals2::detail::connection_body_base::dec_slot_refcount<boost::signals2::detail::connection_body_base>(boo",
    "void boost::signals2::detail::connection_body_base::dec_slot_refcount<boost::signals2::mutex>(boost::signals2::detail::g",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "DFW_initialize",
    "DFW_loop",
@@ -4882,12 +4882,12 @@
   "n_exports": 1,
   "n_imports": 23,
   "n_boilerplate": 1,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -4918,12 +4918,12 @@
   "n_exports": 1,
   "n_imports": 23,
   "n_boilerplate": 1,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -4954,12 +4954,12 @@
   "n_exports": 3,
   "n_imports": 116,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "DFW_initialize",
    "DFW_loop",
@@ -5048,11 +5048,11 @@
   "n_exports": 226,
   "n_imports": 300,
   "n_boilerplate": 203,
-  "n_funcionales": 23,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 23,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "Application::setClipSize(Size const&)",
    "Application::setClipSize(int, int)",
    "Application::setPosition(int, int)",
@@ -5074,7 +5074,7 @@
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no",
    "void std::__1::vector<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::a"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "EXFM_getPowerState",
    "HCUPF::PRCMServerProxy::PRCMServerProxy()",
@@ -5145,12 +5145,12 @@
   "n_exports": 3,
   "n_imports": 59,
   "n_boilerplate": 3,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "EXFM_init",
    "EXFM_registLinuxOnlyReboot",
@@ -5217,8 +5217,8 @@
   "n_exports": 5745,
   "n_imports": 90,
   "n_boilerplate": 1482,
-  "n_funcionales": 4263,
-  "componentes": {
+  "n_functional": 4263,
+  "components": {
    "climate::AirconServiceService": [
     ".AirconServiceService",
     ".Finalize",
@@ -5478,7 +5478,7 @@
     "VoiceRecognitionLevel"
    ]
   },
-  "propiedades": {
+  "properties": {
    "airconservice_s.AirconVariation": 8,
    "airconservice_s.AutoIndicator": 8,
    "airconservice_s.AutoStatus": 8,
@@ -5582,8 +5582,8 @@
    "airconservice_u.ViewModeAirconStatus": 8,
    "airconservice_u.VoiceRecognitionLevel": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "airconservice_s::BlowOutPosOps::Getpos(nativesc::climate::BlowingPositionEnum&) const",
    "airconservice_s::BlowOutPosOps::InitializeMember()",
    "airconservice_s::BlowOutPosOps::OnInitialize()",
@@ -5665,7 +5665,7 @@
    "airconservice_s::PushFontBlowerUpOps::OnReceiveMessage(char const*, char const*, unsigned int)",
    "airconservice_s::PushFontBlowerUpOps::OnUpdate(char const*, unsigned int, unsigned int&)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -5728,8 +5728,8 @@
   "n_exports": 1749,
   "n_imports": 97,
   "n_boilerplate": 414,
-  "n_funcionales": 1335,
-  "componentes": {
+  "n_functional": 1335,
+  "components": {
    "androidauto::AndroidAutoServiceService": [
     ".AndroidAutoServiceService",
     ".Finalize",
@@ -5811,7 +5811,7 @@
     "VRStatus"
    ]
   },
-  "propiedades": {
+  "properties": {
    "androidautoservice_s.AndroidAutoExistsNotification": 8,
    "androidautoservice_s.AndroidAutoScreenStatus": 8,
    "androidautoservice_s.DispStatus": 8,
@@ -5849,8 +5849,8 @@
    "androidautoservice_u.State": 11,
    "androidautoservice_u.VRStatus": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "androidautoservice_s::AaScreenModeOffOps::GetReturn(nativesc::androidautoservice::RC_AaScreenSet&) const",
    "androidautoservice_s::AaScreenModeOffOps::InitializeMember()",
    "androidautoservice_s::AaScreenModeOffOps::OnInitialize()",
@@ -5932,7 +5932,7 @@
    "androidautoservice_s::KeyInputOps::Getkind(nativesc::androidautoservice::KeyKind&) const",
    "androidautoservice_s::KeyInputOps::Getphase(nativesc::androidautoservice::KeyPhase&) const"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -5999,8 +5999,8 @@
   "n_exports": 181,
   "n_imports": 93,
   "n_boilerplate": 42,
-  "n_funcionales": 139,
-  "componentes": {
+  "n_functional": 139,
+  "components": {
    "animation::AnimationManagerService": [
     ".AnimationManagerService",
     ".Finalize",
@@ -6020,9 +6020,9 @@
     "StopAnimation"
    ]
   },
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "animationmanager_s::CreateAnimationWindowOps::GetReturn(nativesc::animationmanager::EnumAMResult&) const",
    "animationmanager_s::CreateAnimationWindowOps::Gettype(nativesc::animationmanager::EnumAnimationType&) const",
    "animationmanager_s::CreateAnimationWindowOps::Getwindowgroup(std::__1::basic_string<char, std::__1::char_traits<char>, s",
@@ -6075,7 +6075,7 @@
    "animationmanager_u::StopAnimationOps::Settype(nativesc::animationmanager::EnumAnimationType const&)",
    "animationmanager_u::StopAnimationOps::~StopAnimationOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -6138,11 +6138,11 @@
   "n_exports": 415,
   "n_imports": 107,
   "n_boilerplate": 80,
-  "n_funcionales": 335,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 335,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "RP_Dbus",
    "RoutingClient",
    "RoutingClientCore",
@@ -6224,7 +6224,7 @@
    "am::IAmRoutingClient::ackSinkNotificationConfiguration(am::am_Handle_s, am::am_Error_e)",
    "am::IAmRoutingClient::ackSinkVolumeTick(am::am_Handle_s, unsigned short, short)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -6292,11 +6292,11 @@
   "n_exports": 333,
   "n_imports": 147,
   "n_boilerplate": 151,
-  "n_funcionales": 182,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 182,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "TCLAP::Arg::Arg(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, std::__1::",
    "TCLAP::Arg::acceptsMultipleValues()",
    "TCLAP::Arg::addToList(std::__1::list<TCLAP::Arg*, std::__1::allocator<TCLAP::Arg*> >&) const",
@@ -6378,7 +6378,7 @@
    "am::CAmDltWrapper::deinit()",
    "am::CAmDltWrapper::getEnabled()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -6444,8 +6444,8 @@
   "n_exports": 1807,
   "n_imports": 96,
   "n_boilerplate": 462,
-  "n_funcionales": 1345,
-  "componentes": {
+  "n_functional": 1345,
+  "components": {
    "btaudio::BTAudioSvcService": [
     ".BTAudioSvcService",
     ".Finalize",
@@ -6535,7 +6535,7 @@
     "UpdateTrackListDataNecessary"
    ]
   },
-  "propiedades": {
+  "properties": {
    "btaudiosvc_s.NotifyChangePlayer": 8,
    "btaudiosvc_s.NotifyCoverArtInfo": 15,
    "btaudiosvc_s.NotifyDeviceConnectInfo": 8,
@@ -6577,8 +6577,8 @@
    "btaudiosvc_u.NotifyTrackTotalNum": 8,
    "btaudiosvc_u.NotifyTrackinfo": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "btaudiosvc_s::AlbumDownOps::InitializeMember()",
    "btaudiosvc_s::AlbumDownOps::OnInitialize()",
    "btaudiosvc_s::AlbumDownOps::OnReceiveMessage(char const*, char const*, unsigned int)",
@@ -6660,7 +6660,7 @@
    "btaudiosvc_s::SetRepeatOps::OnReceiveMessage(char const*, char const*, unsigned int)",
    "btaudiosvc_s::SetRepeatOps::OnUpdate(char const*, unsigned int, unsigned int&)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -6726,8 +6726,8 @@
   "n_exports": 1385,
   "n_imports": 94,
   "n_boilerplate": 318,
-  "n_funcionales": 1067,
-  "componentes": {
+  "n_functional": 1067,
+  "components": {
    "beep::BeepSvcService": [
     ".BeepSvcService",
     ".Finalize",
@@ -6793,14 +6793,14 @@
     "SetVolumeList"
    ]
   },
-  "propiedades": {
+  "properties": {
    "beepsvc_s.NotifyInfoList": 9,
    "beepsvc_s.NotifyPlayKind": 8,
    "beepsvc_u.NotifyInfoList": 9,
    "beepsvc_u.NotifyPlayKind": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "beepsvc_s::GetDecisionSoundStatusOps::GetReturn(bool&) const",
    "beepsvc_s::GetDecisionSoundStatusOps::InitializeMember()",
    "beepsvc_s::GetDecisionSoundStatusOps::OnInitialize()",
@@ -6882,7 +6882,7 @@
    "beepsvc_s::GetVolumeOps::OnUpdate(char const*, unsigned int, unsigned int&)",
    "beepsvc_s::GetVolumeOps::SetReturn(nativesc::beep::_ReplyVolumeInfo const&)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -6949,8 +6949,8 @@
   "n_exports": 1530,
   "n_imports": 98,
   "n_boilerplate": 366,
-  "n_funcionales": 1164,
-  "componentes": {
+  "n_functional": 1164,
+  "components": {
    "BluetoothAudioDevice::BluetoothAudioDeviceServiceService": [
     ".BluetoothAudioDeviceServiceService",
     ".Finalize",
@@ -7024,7 +7024,7 @@
     "NumberOfAudioPlayerList_Query"
    ]
   },
-  "propiedades": {
+  "properties": {
    "bluetoothaudiodeviceservice_s.AudioPlayerInformation_Notification": 9,
    "bluetoothaudiodeviceservice_s.AudioPlayerSelection_Notification": 9,
    "bluetoothaudiodeviceservice_s.AudioPlayerState_Notification": 9,
@@ -7050,8 +7050,8 @@
    "bluetoothaudiodeviceservice_u.LinkStrengthLevel_Notification": 9,
    "bluetoothaudiodeviceservice_u.NumberOfAudioPlayerList_Notification": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "bluetoothaudiodeviceservice_s::AudioPlayerInformation_QueryOps::GetPlayerID(unsigned int&) const",
    "bluetoothaudiodeviceservice_s::AudioPlayerInformation_QueryOps::GetReturn(nativesc::bluetoothaudiodeviceservice::_AudioP",
    "bluetoothaudiodeviceservice_s::AudioPlayerInformation_QueryOps::InitializeMember()",
@@ -7133,7 +7133,7 @@
    "bluetoothaudiodeviceservice_s::ConnectAudioPlayer_CancelOps::OnReceiveMessage(char const*, char const*, unsigned int)",
    "bluetoothaudiodeviceservice_s::ConnectAudioPlayer_CancelOps::OnUpdate(char const*, unsigned int, unsigned int&)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -7201,11 +7201,11 @@
   "n_exports": 622,
   "n_imports": 190,
   "n_boilerplate": 406,
-  "n_funcionales": 216,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 216,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "HCUPF::AddressRepositoryTemplate<HCUPF::Dispatcher, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::",
    "HCUPF::ButtonAdapter::eventHappened(HCUPF::ButtonEvent const&)",
    "HCUPF::ButtonAdapter::eventHappenedAsync(HCUPF::ButtonEvent const&)",
@@ -7287,7 +7287,7 @@
    "HCUPF::PPSServiceParameterTemplate<HCUPF::Dispatcher, HCUPF::ProxyFactoryTemplate<HCUPF::Dispatcher, HCUPF::DispatcherSe",
    "HCUPF::PPSServiceProxyBase::isClient()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "HCUPF::ContextID::null()",
    "HCUPF::ContextID::operator=(HCUPF::ContextID const&)",
@@ -7358,8 +7358,8 @@
   "n_exports": 1111,
   "n_imports": 88,
   "n_boilerplate": 294,
-  "n_funcionales": 817,
-  "componentes": {
+  "n_functional": 817,
+  "components": {
    "camera::CameraServiceService": [
     ".CameraServiceService",
     ".Finalize",
@@ -7421,7 +7421,7 @@
     "SteeringGuideLineDisp_Status"
    ]
   },
-  "propiedades": {
+  "properties": {
    "cameraservice_s.CamCautionDisp_Status": 10,
    "cameraservice_s.Cam_RabSetting_Status": 10,
    "cameraservice_s.CameraConnectNti": 10,
@@ -7439,8 +7439,8 @@
    "cameraservice_u.StaticGuideLineDisp_Status": 9,
    "cameraservice_u.SteeringGuideLineDisp_Status": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "cameraservice_s::CameraConnectNtiAskOps::InitializeMember()",
    "cameraservice_s::CameraConnectNtiAskOps::OnInitialize()",
    "cameraservice_s::CameraConnectNtiAskOps::OnReceiveMessage(char const*, char const*, unsigned int)",
@@ -7522,7 +7522,7 @@
    "cameraservice_s::Set_StaticGuideLineDispOps::OnReceiveMessage(char const*, char const*, unsigned int)",
    "cameraservice_s::Set_StaticGuideLineDispOps::OnUpdate(char const*, unsigned int, unsigned int&)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -7583,8 +7583,8 @@
   "n_exports": 226,
   "n_imports": 89,
   "n_boilerplate": 54,
-  "n_funcionales": 172,
-  "componentes": {
+  "n_functional": 172,
+  "components": {
    "viewmanager::CapturingServiceService": [
     ".CapturingServiceService",
     ".Finalize",
@@ -7606,12 +7606,12 @@
     "RequestScreenOff"
    ]
   },
-  "propiedades": {
+  "properties": {
    "capturingservice_s.ImageQualityState": 9,
    "capturingservice_u.ImageQualityState": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "capturingservice_s::DisplayOffNotificationOps::GetReturn(nativesc::capturingservice::_S_REPLY_INFO&) const",
    "capturingservice_s::DisplayOffNotificationOps::Getinfo(nativesc::capturingservice::_S_DISPLAY_OFF_INFO&) const",
    "capturingservice_s::DisplayOffNotificationOps::InitializeMember()",
@@ -7666,7 +7666,7 @@
    "capturingservice_u::RequestScreenOffOps::Setenabled(bool const&)",
    "capturingservice_u::RequestScreenOffOps::~RequestScreenOffOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -7728,8 +7728,8 @@
   "n_exports": 855,
   "n_imports": 93,
   "n_boilerplate": 222,
-  "n_funcionales": 633,
-  "componentes": {
+  "n_functional": 633,
+  "components": {
    "carlife::CarLifeApiService": [
     ".CarLifeApiService",
     ".Finalize",
@@ -7779,7 +7779,7 @@
     "SplitScreenOperationStatus"
    ]
   },
-  "propiedades": {
+  "properties": {
    "carlifeapi_s.CarLifeAvailableStatusNti": 8,
    "carlifeapi_s.CarLifeExistsNotification": 8,
    "carlifeapi_s.CarLifeStatus": 12,
@@ -7799,8 +7799,8 @@
    "carlifeapi_u.MediaPlaybackMetadata": 11,
    "carlifeapi_u.SplitScreenOperationStatus": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "carlifeapi_s::CarLifeHelpScreenTransitionedOps::InitializeMember()",
    "carlifeapi_s::CarLifeHelpScreenTransitionedOps::OnInitialize()",
    "carlifeapi_s::CarLifeHelpScreenTransitionedOps::OnReceiveMessage(char const*, char const*, unsigned int)",
@@ -7882,7 +7882,7 @@
    "carlifeapi_u::ReConnectOps::~ReConnectOps()",
    "carlifeapi_u::RequestMediaDispOps::GetReturn(nativesc::carlifeapi::RequestMediaDispResult&) const"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -7945,8 +7945,8 @@
   "n_exports": 1824,
   "n_imports": 97,
   "n_boilerplate": 438,
-  "n_funcionales": 1386,
-  "componentes": {
+  "n_functional": 1386,
+  "components": {
    "carplay::CarPlayServiceService": [
     ".CarPlayServiceService",
     ".Finalize",
@@ -8032,7 +8032,7 @@
     "VideoPlaybackStarted"
    ]
   },
-  "propiedades": {
+  "properties": {
    "carplayservice_s.ActiveCallInformation_Notification": 9,
    "carplayservice_s.CallStatus_Notification": 9,
    "carplayservice_s.CarPlayAutoShowSettingNotify": 8,
@@ -8072,8 +8072,8 @@
    "carplayservice_u.State_Notification": 11,
    "carplayservice_u.VideoPlaybackStarted": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "carplayservice_s::CancelCarPlaySettingOps::GetReturn(nativesc::carplayservice::RC_CarPlaySetting&) const",
    "carplayservice_s::CancelCarPlaySettingOps::GetsetInfo(nativesc::carplayservice::_SetCarPlaySetting_t&) const",
    "carplayservice_s::CancelCarPlaySettingOps::InitializeMember()",
@@ -8155,7 +8155,7 @@
    "carplayservice_s::NaviGetNextGuidanceInfoOps::OnInitialize()",
    "carplayservice_s::NaviGetNextGuidanceInfoOps::OnReceiveMessage(char const*, char const*, unsigned int)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -8222,8 +8222,8 @@
   "n_exports": 1386,
   "n_imports": 95,
   "n_boilerplate": 342,
-  "n_funcionales": 1044,
-  "componentes": {
+  "n_functional": 1044,
+  "components": {
    "clocktime::ClockSettingService": [
     ".ClockSettingService",
     ".Finalize",
@@ -8293,7 +8293,7 @@
     "UserTimeSetNotification"
    ]
   },
-  "propiedades": {
+  "properties": {
    "clocksetting_s.ClkAutoTzOnOff": 8,
    "clocksetting_s.ClkDestInfo": 10,
    "clocksetting_s.ClkTzofsInfo": 20,
@@ -8327,8 +8327,8 @@
    "clocksetting_u.TimeZoneList": 9,
    "clocksetting_u.UserTimeSetNotification": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "clocksetting_s::SetAutoTimezoneOnOffOps::GetisAutoTz(nativesc::clocktime::IsAutoTimezone&) const",
    "clocksetting_s::SetAutoTimezoneOnOffOps::InitializeMember()",
    "clocksetting_s::SetAutoTimezoneOnOffOps::OnInitialize()",
@@ -8410,7 +8410,7 @@
    "clocksetting_s::SetUserOffsetOps::OnReceiveMessage(char const*, char const*, unsigned int)",
    "clocksetting_s::SetUserOffsetOps::OnUpdate(char const*, unsigned int, unsigned int&)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -8478,8 +8478,8 @@
   "n_exports": 6675,
   "n_imports": 98,
   "n_boilerplate": 1530,
-  "n_funcionales": 5145,
-  "componentes": {
+  "n_functional": 5145,
+  "components": {
    "connection::ConnectionServiceService": [
     ".ConnectionServiceService",
     ".Finalize",
@@ -8747,7 +8747,7 @@
     "WiFi_Exsistence_Notification"
    ]
   },
-  "propiedades": {
+  "properties": {
    "connectionservice_s.AppleDeviceConnect_Notification": 9,
    "connectionservice_s.AutoConnectToPreferredWiFiAP_Notification": 9,
    "connectionservice_s.AutoPairingBtDeviceStatus_Notification": 9,
@@ -8873,8 +8873,8 @@
    "connectionservice_u.WiFiSignalStrength_Notification": 9,
    "connectionservice_u.WiFi_Exsistence_Notification": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "bool sc::BaseBuilder::MakeOperationImpl<connectionservice_s::AppleDeviceConnect_NotificationProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<connectionservice_s::AutoConnectToPreferredWiFiAP_DefaultOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<connectionservice_s::AutoConnectToPreferredWiFiAP_NotificationProperty>(char con",
@@ -8956,7 +8956,7 @@
    "bool sc::BaseBuilder::MakeOperationImpl<connectionservice_s::NumberOfDCMList_QueryOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<connectionservice_s::NumberOfPreferredWiFiAPList_NotificationProperty>(char cons"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -9024,8 +9024,8 @@
   "n_exports": 3820,
   "n_imports": 97,
   "n_boilerplate": 930,
-  "n_funcionales": 2890,
-  "componentes": {
+  "n_functional": 2890,
+  "components": {
    "dab::DabSvcService": [
     ".DabSvcService",
     ".Finalize",
@@ -9193,7 +9193,7 @@
     "TypeSelect"
    ]
   },
-  "propiedades": {
+  "properties": {
    "dabsvc_s.AllSettingStatus": 9,
    "dabsvc_s.AvaliableStationListData": 8,
    "dabsvc_s.Band": 8,
@@ -9257,8 +9257,8 @@
    "dabsvc_u.SoftwareVersion": 8,
    "dabsvc_u.TuningMethod": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "bool sc::BaseBuilder::MakeOperationImpl<dabsvc_s::AllSettingStatusProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<dabsvc_s::AvaliableStationListDataProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<dabsvc_s::DABEnsembleFrequencyListProperty>(char const*)",
@@ -9340,7 +9340,7 @@
    "dabsvc_s::CancelSeekOps::SetReturn(unsigned char const&)",
    "dabsvc_s::CancelSeekOps::~CancelSeekOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -9407,8 +9407,8 @@
   "n_exports": 6130,
   "n_imports": 96,
   "n_boilerplate": 1542,
-  "n_funcionales": 4588,
-  "componentes": {
+  "n_functional": 4588,
+  "components": {
    "deck::DeckSvcService": [
     ".DeckSvcService",
     ".Finalize",
@@ -9678,7 +9678,7 @@
     "RequestListData"
    ]
   },
-  "propiedades": {
+  "properties": {
    "decksvc_s.NotifyAngleInfo": 9,
    "decksvc_s.NotifyAudioInfo": 9,
    "decksvc_s.NotifyButtonIDIsExist": 8,
@@ -9782,8 +9782,8 @@
    "decksvc_u.NotifyVRListMode": 8,
    "decksvc_u.NotifyVRListNum": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "bool sc::BaseBuilder::MakeOperationImpl<decksvc_s::CDDA_CloseOperateOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<decksvc_s::CDDA_DirectTrackPlayOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<decksvc_s::CDDA_EjectOperateOps>(char const*)",
@@ -9865,7 +9865,7 @@
    "bool sc::BaseBuilder::MakeOperationImpl<decksvc_s::NotifyChangeIsallowProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<decksvc_s::NotifyChapterInfoProperty>(char const*)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -9931,11 +9931,11 @@
   "n_exports": 234,
   "n_imports": 106,
   "n_boilerplate": 140,
-  "n_funcionales": 94,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 94,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "HCUPF::AddressRepositoryTemplate<HCUPF::VideoSourceDevice, std::__1::basic_string<char, std::__1::char_traits<char>, std",
    "HCUPF::Client::getObject() const",
    "HCUPF::Client::~Client()",
@@ -9992,7 +9992,7 @@
    "void HCUPF::PPSParameterList::addParameter<HCUPF::PPSStringParameter, char const*>(std::__1::basic_string<char, std::__1",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "HCUPF::ContextID::null()",
    "HCUPF::ContextID::operator=(HCUPF::ContextID const&)",
@@ -10063,8 +10063,8 @@
   "n_exports": 2685,
   "n_imports": 95,
   "n_boilerplate": 642,
-  "n_funcionales": 2043,
-  "componentes": {
+  "n_functional": 2043,
+  "components": {
    "diagnamespace::DiagCoreServiceService": [
     ".DiagCoreServiceService",
     ".Finalize",
@@ -10184,7 +10184,7 @@
     "Stc_State"
    ]
   },
-  "propiedades": {
+  "properties": {
    "diagcoreservice_s.DU_ActiveSPCheck_State": 8,
    "diagcoreservice_s.DU_ActiveTestState": 8,
    "diagcoreservice_s.DU_CCUConnectInfoNti": 10,
@@ -10232,8 +10232,8 @@
    "diagcoreservice_u.Param_Meter": 9,
    "diagcoreservice_u.Stc_State": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "bool sc::BaseBuilder::MakeOperationImpl<diagcoreservice_s::DU_CCUConnectInfoNtiProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<diagcoreservice_s::Param_CanProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<diagcoreservice_s::Param_Current_CanProperty>(char const*)",
@@ -10315,7 +10315,7 @@
    "diagcoreservice_s::DU_DMSDemoModeReqOps::OnInitialize()",
    "diagcoreservice_s::DU_DMSDemoModeReqOps::OnReceiveMessage(char const*, char const*, unsigned int)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -10383,8 +10383,8 @@
   "n_exports": 222,
   "n_imports": 97,
   "n_boilerplate": 54,
-  "n_funcionales": 168,
-  "componentes": {
+  "n_functional": 168,
+  "components": {
    "directorsc::DirectorServiceService": [
     ".DirectorServiceService",
     ".Finalize",
@@ -10406,14 +10406,14 @@
     "RequestMode"
    ]
   },
-  "propiedades": {
+  "properties": {
    "directorservice_s.ActiveContentsList": 9,
    "directorservice_s.FocusedMode": 8,
    "directorservice_u.ActiveContentsList": 9,
    "directorservice_u.FocusedMode": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "directorservice_s::RequestLastModeOps::GetReturn(bool&) const",
    "directorservice_s::RequestLastModeOps::GetmodeRequest(std::__1::vector<nativesc::directorservice::_ModeRequestInfo, std:",
    "directorservice_s::RequestLastModeOps::InitializeMember()",
@@ -10451,7 +10451,7 @@
    "directorservice_u::RequestModeOps::encode_ModeRequestInfo(nativesc::directorservice::_ModeRequestInfo&, json_t**)",
    "directorservice_u::RequestModeOps::~RequestModeOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -10518,8 +10518,8 @@
   "n_exports": 318,
   "n_imports": 89,
   "n_boilerplate": 78,
-  "n_funcionales": 240,
-  "componentes": {
+  "n_functional": 240,
+  "components": {
    "drufdrows::DrufDrowsSvcService": [
     ".DrufDrowsSvcService",
     ".Finalize",
@@ -10545,14 +10545,14 @@
     "NotifyDrows"
    ]
   },
-  "propiedades": {
+  "properties": {
    "drufdrowssvc_s.NotifyDoze": 12,
    "drufdrowssvc_s.NotifyDrows": 12,
    "drufdrowssvc_u.NotifyDoze": 11,
    "drufdrowssvc_u.NotifyDrows": 11
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "drufdrowssvc_s::GetDozeAlarmStateOps::GetReturn(nativesc::drufdrowssvc::EN_DRUFDROWSSVC_ALARMSTATE&) const",
    "drufdrowssvc_s::GetDozeAlarmStateOps::InitializeMember()",
    "drufdrowssvc_s::GetDozeAlarmStateOps::OnInitialize()",
@@ -10606,7 +10606,7 @@
    "drufdrowssvc_u::GetDrowsDipsStateOps::OnUpdate(char const*, unsigned int, unsigned int&)",
    "drufdrowssvc_u::GetDrowsDipsStateOps::~GetDrowsDipsStateOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -10668,8 +10668,8 @@
   "n_exports": 609,
   "n_imports": 89,
   "n_boilerplate": 150,
-  "n_funcionales": 459,
-  "componentes": {
+  "n_functional": 459,
+  "components": {
    "drufla::DrufLASvcService": [
     ".DrufLASvcService",
     ".Finalize",
@@ -10707,7 +10707,7 @@
     "SetLASetting"
    ]
   },
-  "propiedades": {
+  "properties": {
    "druflasvc_s.NotifyLACnt": 12,
    "druflasvc_s.NotifyLACntSetting": 8,
    "druflasvc_s.NotifyLAInfo": 9,
@@ -10719,8 +10719,8 @@
    "druflasvc_u.NotifyLASetting": 8,
    "druflasvc_u.NotifyLAWarn": 11
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "druflasvc_s::GetLACntAlarmStateOps::GetReturn(nativesc::druflasvc::EN_DRUFLASVC_ALARMSTATE&) const",
    "druflasvc_s::GetLACntAlarmStateOps::InitializeMember()",
    "druflasvc_s::GetLACntAlarmStateOps::OnInitialize()",
@@ -10802,7 +10802,7 @@
    "druflasvc_u::GetLAWarnDipsStateOps::OnReceiveMessage(char const*, char const*, unsigned int)",
    "druflasvc_u::GetLAWarnDipsStateOps::OnUpdate(char const*, unsigned int, unsigned int&)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -10864,8 +10864,8 @@
   "n_exports": 460,
   "n_imports": 89,
   "n_boilerplate": 114,
-  "n_funcionales": 346,
-  "componentes": {
+  "n_functional": 346,
+  "components": {
    "drufrefre::DrufRefreSvcService": [
     ".DrufRefreSvcService",
     ".Finalize",
@@ -10897,7 +10897,7 @@
     "SetRestSetting"
    ]
   },
-  "propiedades": {
+  "properties": {
    "drufrefresvc_s.NotifyRefre": 9,
    "drufrefresvc_s.NotifyRefreSetting": 8,
    "drufrefresvc_s.NotifyRest": 12,
@@ -10907,8 +10907,8 @@
    "drufrefresvc_u.NotifyRest": 11,
    "drufrefresvc_u.NotifyRestSetting": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "drufrefresvc_s::GetRefreDispStateOps::GetReturn(nativesc::drufrefresvc::EN_DRUFREFRESVC_DISPSTATE&) const",
    "drufrefresvc_s::GetRefreDispStateOps::InitializeMember()",
    "drufrefresvc_s::GetRefreDispStateOps::OnInitialize()",
@@ -10981,7 +10981,7 @@
    "drufrefresvc_u::SetRestSettingOps::SetRestSetting(nativesc::drufrefresvc::EN_DRUFREFRESVC_SETTING const&)",
    "drufrefresvc_u::SetRestSettingOps::~SetRestSettingOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -11043,8 +11043,8 @@
   "n_exports": 5110,
   "n_imports": 98,
   "n_boilerplate": 1218,
-  "n_funcionales": 3892,
-  "componentes": {
+  "n_functional": 3892,
+  "components": {
    "dtv::DtvSvcService": [
     ".DtvSvcService",
     ".Finalize",
@@ -11260,7 +11260,7 @@
     "WritePreset"
    ]
   },
-  "propiedades": {
+  "properties": {
    "dtvsvc_s.AnnounceEventRelay": 16,
    "dtvsvc_s.AntennaState": 8,
    "dtvsvc_s.AreaBroadcastStationList": 9,
@@ -11346,8 +11346,8 @@
    "dtvsvc_u.SoundComponentNo": 8,
    "dtvsvc_u.SubTitleState": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "bool sc::BaseBuilder::MakeOperationImpl<dtvsvc_s::AnnounceEventRelayProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<dtvsvc_s::AntennaStateProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<dtvsvc_s::AreaBroadcastStationListProperty>(char const*)",
@@ -11429,7 +11429,7 @@
    "bool sc::BaseBuilder::MakeOperationImpl<dtvsvc_u::ChangePresetModeOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<dtvsvc_u::ChangeResideAreaOps>(char const*)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -11497,8 +11497,8 @@
   "n_exports": 665,
   "n_imports": 89,
   "n_boilerplate": 174,
-  "n_funcionales": 491,
-  "componentes": {
+  "n_functional": 491,
+  "components": {
    "extin::ExtinSvcService": [
     ".ExtinSvcService",
     ".Finalize",
@@ -11540,7 +11540,7 @@
     "VtrWideMode"
    ]
   },
-  "propiedades": {
+  "properties": {
    "extinsvc_s.AuxConnectState": 8,
    "extinsvc_s.MuteStatus": 8,
    "extinsvc_s.VtrConnectState": 8,
@@ -11552,8 +11552,8 @@
    "extinsvc_u.VtrExtVideoSetting": 8,
    "extinsvc_u.VtrWideMode": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "extinsvc_s::ChangeExtVideoSettingNTSCOps::GetReturn(unsigned char&) const",
    "extinsvc_s::ChangeExtVideoSettingNTSCOps::InitializeMember()",
    "extinsvc_s::ChangeExtVideoSettingNTSCOps::OnInitialize()",
@@ -11635,7 +11635,7 @@
    "extinsvc_u::ChangeSoundModeVTROps::GetReturn(unsigned char&) const",
    "extinsvc_u::ChangeSoundModeVTROps::Getkind(nativesc::extin::SeatKind&) const"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -11697,8 +11697,8 @@
   "n_exports": 363,
   "n_imports": 89,
   "n_boilerplate": 90,
-  "n_funcionales": 273,
-  "componentes": {
+  "n_functional": 273,
+  "components": {
    "factory_data_reset::FactoryDataResetService": [
     ".FactoryDataResetService",
     ".Finalize",
@@ -11726,7 +11726,7 @@
     "TartgetAplEntry"
    ]
   },
-  "propiedades": {
+  "properties": {
    "factorydatareset_s.NotifyAplStartInitialize": 10,
    "factorydatareset_s.NotifyInitStatusPii2Met": 10,
    "factorydatareset_s.PiiStatus": 8,
@@ -11734,8 +11734,8 @@
    "factorydatareset_u.NotifyInitStatusPii2Met": 9,
    "factorydatareset_u.PiiStatus": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "factorydatareset_s::CompleteAplInitializeOps::Getid(nativesc::factorydatareset::PiiInitId&) const",
    "factorydatareset_s::CompleteAplInitializeOps::Getresult(nativesc::factorydatareset::PiiAplResult&) const",
    "factorydatareset_s::CompleteAplInitializeOps::InitializeMember()",
@@ -11795,7 +11795,7 @@
    "factorydatareset_u::TartgetAplEntryOps::Setid(nativesc::factorydatareset::PiiInitId const&)",
    "factorydatareset_u::TartgetAplEntryOps::~TartgetAplEntryOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -11857,8 +11857,8 @@
   "n_exports": 3030,
   "n_imports": 98,
   "n_boilerplate": 774,
-  "n_funcionales": 2256,
-  "componentes": {
+  "n_functional": 2256,
+  "components": {
    "ipod::IpodSvcService": [
     ".Finalize",
     ".Initialize",
@@ -12000,7 +12000,7 @@
     "TrackUpRelease"
    ]
   },
-  "propiedades": {
+  "properties": {
    "ipodsvc_s.NotifyAudioFileInfo": 9,
    "ipodsvc_s.NotifyAudioPlayState": 8,
    "ipodsvc_s.NotifyAudioPlayTime": 9,
@@ -12060,8 +12060,8 @@
    "ipodsvc_u.NotifyVideoPlayState": 8,
    "ipodsvc_u.NotifyVideoPlayTime": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "bool sc::BaseBuilder::MakeOperationImpl<ipodsvc_s::ChangeiPodModeOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<ipodsvc_s::DirectPlayOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<ipodsvc_s::DirectScreenPlayOps>(char const*)",
@@ -12143,7 +12143,7 @@
    "ipodsvc_s::DirectScreenPlayOps::InitializeMember()",
    "ipodsvc_s::DirectScreenPlayOps::OnInitialize()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -12211,8 +12211,8 @@
   "n_exports": 130,
   "n_imports": 92,
   "n_boilerplate": 30,
-  "n_funcionales": 100,
-  "componentes": {
+  "n_functional": 100,
+  "components": {
    "viewmanager::LayoutControlServiceService": [
     ".Finalize",
     ".Initialize",
@@ -12230,12 +12230,12 @@
     "SwitchLayer"
    ]
   },
-  "propiedades": {
+  "properties": {
    "layoutcontrolservice_s.LayerConfiguration": 10,
    "layoutcontrolservice_u.LayerConfiguration": 10
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "layoutcontrolservice_s::SwitchLayerOps::Getinfonum(unsigned int&) const",
    "layoutcontrolservice_s::SwitchLayerOps::Getlayer(nativesc::layoutcontrolservice::_LayerInformation&) const",
    "layoutcontrolservice_s::SwitchLayerOps::Getsurfaces(std::__1::vector<nativesc::layoutcontrolservice::_SurfaceInformation",
@@ -12260,7 +12260,7 @@
    "layoutcontrolservice_u::SwitchLayerOps::encode_SurfaceInformation(nativesc::layoutcontrolservice::_SurfaceInformation&, ",
    "layoutcontrolservice_u::SwitchLayerOps::~SwitchLayerOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -12325,8 +12325,8 @@
   "n_exports": 5049,
   "n_imports": 98,
   "n_boilerplate": 1158,
-  "n_funcionales": 3891,
-  "componentes": {
+  "n_functional": 3891,
+  "components": {
    "message::MessageServiceService": [
     ".Finalize",
     ".Initialize",
@@ -12532,7 +12532,7 @@
     "UseRepositoryNameFromMailer_Set"
    ]
   },
-  "propiedades": {
+  "properties": {
    "messageservice_s.AddSignatureToOutgoingMessage_Notification": 9,
    "messageservice_s.AutomaticMessageReadout_Notification": 9,
    "messageservice_s.AutomaticMessageTransfer_Notification": 9,
@@ -12604,8 +12604,8 @@
    "messageservice_u.UpdateMessageReadStatus_Notification": 9,
    "messageservice_u.UseRepositoryNameFromMailer_Notification": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "bool sc::BaseBuilder::MakeOperationImpl<messageservice_s::AddQuickMessage_InstructOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<messageservice_s::AddSignatureToOutgoingMessage_DefaultOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<messageservice_s::AddSignatureToOutgoingMessage_NotificationProperty>(char const",
@@ -12687,7 +12687,7 @@
    "bool sc::BaseBuilder::MakeOperationImpl<messageservice_u::AddSignatureToOutgoingMessage_DefaultOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<messageservice_u::AddSignatureToOutgoingMessage_SetOps>(char const*)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -12755,8 +12755,8 @@
   "n_exports": 1114,
   "n_imports": 91,
   "n_boilerplate": 294,
-  "n_funcionales": 820,
-  "componentes": {
+  "n_functional": 820,
+  "components": {
    "metersvc::MeterAppSvcService": [
     ".Finalize",
     ".Initialize",
@@ -12818,7 +12818,7 @@
     "TBTInterruptDisplayChangeFunctionPresent"
    ]
   },
-  "propiedades": {
+  "properties": {
    "meterappsvc_s.DispMetBoostPeakResetFunctionPresent": 8,
    "meterappsvc_s.DispMetLayoutChangeFunctionPresent": 8,
    "meterappsvc_s.DispMetLayoutChangeFunctionValidity": 8,
@@ -12846,8 +12846,8 @@
    "meterappsvc_u.StatusAreaDisplayInformation": 8,
    "meterappsvc_u.TBTInterruptDisplayChangeFunctionPresent": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "meterappsvc_s::ClearVolumeDisplayInformationOps::InitializeMember()",
    "meterappsvc_s::ClearVolumeDisplayInformationOps::OnInitialize()",
    "meterappsvc_s::ClearVolumeDisplayInformationOps::OnReceiveMessage(char const*, char const*, unsigned int)",
@@ -12929,7 +12929,7 @@
    "meterappsvc_u::SetCstmUnitInfoOps::OnUpdate(char const*, unsigned int, unsigned int&)",
    "meterappsvc_u::SetCstmUnitInfoOps::SetCstmUnitInfo(nativesc::metersvc::CSTM_UNIT const&)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -12990,8 +12990,8 @@
   "n_exports": 203,
   "n_imports": 87,
   "n_boilerplate": 54,
-  "n_funcionales": 149,
-  "componentes": {
+  "n_functional": 149,
+  "components": {
    "QNXMirrorService::MirrorServiceService": [
     ".Finalize",
     ".Initialize",
@@ -13013,14 +13013,14 @@
     "Qmvup_update_mirror"
    ]
   },
-  "propiedades": {
+  "properties": {
    "mirrorservice_s.Qmvup_nti_emmc_refresh": 8,
    "mirrorservice_s.Qmvup_nti_mirupdate": 9,
    "mirrorservice_u.Qmvup_nti_emmc_refresh": 8,
    "mirrorservice_u.Qmvup_nti_mirupdate": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "mirrorservice_s::QMvup_func_nti_emmc_refresh_startOps::InitializeMember()",
    "mirrorservice_s::QMvup_func_nti_emmc_refresh_startOps::OnInitialize()",
    "mirrorservice_s::QMvup_func_nti_emmc_refresh_startOps::OnReceiveMessage(char const*, char const*, unsigned int)",
@@ -13047,7 +13047,7 @@
    "mirrorservice_u::Qmvup_update_mirrorOps::encode_S_qmvup_mirupdate_info(nativesc::mirrorservice::_S_qmvup_mirupdate_info&",
    "mirrorservice_u::Qmvup_update_mirrorOps::~Qmvup_update_mirrorOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -13107,8 +13107,8 @@
   "n_exports": 462,
   "n_imports": 98,
   "n_boilerplate": 102,
-  "n_funcionales": 360,
-  "componentes": {
+  "n_functional": 360,
+  "components": {
    "mediator::ModeMediatorServiceService": [
     ".Finalize",
     ".Initialize",
@@ -13138,7 +13138,7 @@
     "ServiceStatus"
    ]
   },
-  "propiedades": {
+  "properties": {
    "modemediatorservice_s.ActiveModesList": 9,
    "modemediatorservice_s.NotifyInterruptState": 14,
    "modemediatorservice_s.NotifyMode": 14,
@@ -13148,8 +13148,8 @@
    "modemediatorservice_u.NotifyMode": 11,
    "modemediatorservice_u.ServiceStatus": 10
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "modemediatorservice_s::ConfirmInterruptStateOps::GetReturn(bool&) const",
    "modemediatorservice_s::ConfirmInterruptStateOps::GetintmodeConfirmation(nativesc::modemediatorservice::_ConfirmInterrupt",
    "modemediatorservice_s::ConfirmInterruptStateOps::InitializeMember()",
@@ -13223,7 +13223,7 @@
    "modemediatorservice_u::RequestModeOps::encode_RequestModeInfo(nativesc::modemediatorservice::_RequestModeInfo&, json_t**",
    "modemediatorservice_u::RequestModeOps::~RequestModeOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -13291,8 +13291,8 @@
   "n_exports": 9980,
   "n_imports": 98,
   "n_boilerplate": 2298,
-  "n_funcionales": 7682,
-  "componentes": {
+  "n_functional": 7682,
+  "components": {
    "navi::NaviServiceService": [
     ".Finalize",
     ".Initialize",
@@ -13688,7 +13688,7 @@
     "VerifyDiagFullMapUpdateAvailability"
    ]
   },
-  "propiedades": {
+  "properties": {
    "naviservice_s.AutoVoiceGuidance": 8,
    "naviservice_s.CurrentDaylightSavingTime": 9,
    "naviservice_s.CurrentMapDetailNotification": 6,
@@ -13812,8 +13812,8 @@
    "naviservice_u.UsbMapUpdateVersion": 8,
    "naviservice_u.VehicleSize": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "bool sc::BaseBuilder::MakeOperationImpl<naviservice_s::AutoVoiceGuidanceProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<naviservice_s::CancelVRCommandOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<naviservice_s::ChangeTCnctAppsMapScaleOps>(char const*)",
@@ -13895,7 +13895,7 @@
    "bool sc::BaseBuilder::MakeOperationImpl<naviservice_s::GetTCnctAppsCurrentPositionCoordinateOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<naviservice_s::GetTCnctAppsCurrentPositionInformationOps>(char const*)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -13963,11 +13963,11 @@
   "n_exports": 10,
   "n_imports": 6,
   "n_boilerplate": 2,
-  "n_funcionales": 8,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 8,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "manifestArray",
    "manifestSize",
    "manifestType",
@@ -13977,7 +13977,7 @@
    "restorationCount",
    "restorationInterval"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -13991,11 +13991,11 @@
   "n_exports": 114,
   "n_imports": 82,
   "n_boilerplate": 62,
-  "n_funcionales": 52,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 52,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "G_PDMDLIB_BACKUP_CLIENT",
    "G_PDMDLIB_BACKUP_SERVER",
    "HCUPF::Client::getObject() const",
@@ -14031,7 +14031,7 @@
    "registered_pdmd_back_sem",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "HCUPF::PPSClientProxyBase::PPSClientProxyBase(int, char*, std::__1::basic_string<char, std::__1::cha",
    "HCUPF::PPSClientProxyBase::sendMessage(std::__1::shared_ptr<HCUPF::PPSMessage>&, HCUPF::Client*)",
@@ -14096,22 +14096,22 @@
   "n_exports": 57,
   "n_imports": 68,
   "n_boilerplate": 46,
-  "n_funcionales": 11,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [
+  "n_functional": 11,
+  "components": {},
+  "properties": {},
+  "flat_functions": [
    "PDMD_Conf_actionResponsePdmFinalize",
    "PDMD_Conf_actionResponsePdmInitialize",
    "createComponentTree",
    "createPlatformState"
   ],
-  "otros": [
+  "others": [
    "HCUPF::PDMDConfig::PDMDConfig(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > cons",
    "HCUPF::PDMDConfig::getInitialPlatformState()",
    "HCUPF::PDMDConfig::loadConfig(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > cons",
    "HCUPF::PDMDConfig::~PDMDConfig()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "G_PDMD_PLATFORM",
    "HCUPF::ClientRepository::getClientProxy()",
@@ -14152,10 +14152,10 @@
   "n_exports": 66,
   "n_imports": 81,
   "n_boilerplate": 47,
-  "n_funcionales": 19,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [
+  "n_functional": 19,
+  "components": {},
+  "properties": {},
+  "flat_functions": [
    "PRCM_Conf_actionBoot",
    "PRCM_Conf_actionPdmFinalize",
    "PRCM_Conf_actionPdmFinalize_inPreShutdown",
@@ -14168,14 +14168,14 @@
    "createComponentTree",
    "createPlatformState"
   ],
-  "otros": [
+  "others": [
    "G_PRCM_CONFIG",
    "HCUPF::PRCMConfig::PRCMConfig(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > cons",
    "HCUPF::PRCMConfig::getInitialPlatformState()",
    "HCUPF::PRCMConfig::loadConfig(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > cons",
    "HCUPF::PRCMConfig::~PRCMConfig()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "EXFM_compPrepareShutdown",
    "EXFM_compSystemBoot",
@@ -14228,11 +14228,11 @@
   "n_exports": 37,
   "n_imports": 29,
   "n_boilerplate": 13,
-  "n_funcionales": 24,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 24,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "PRCMRecoveryProxy::Boot(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)",
    "PRCMRecoveryProxy::PRCMRecoveryProxy()",
    "PRCMRecoveryProxy::Resume(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)",
@@ -14250,7 +14250,7 @@
    "PRCMRecoverySkeleton::~PRCMRecoverySkeleton()",
    "RecoveryData::~RecoveryData()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -14281,18 +14281,18 @@
   "n_exports": 17,
   "n_imports": 23,
   "n_boilerplate": 9,
-  "n_funcionales": 8,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 8,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "Manifest::GetManifestData()",
    "Manifest::Manifest()",
    "Manifest::makeManifestData()",
    "Manifest::~Manifest()",
    "void std::__1::vector<ManifestData, std::__1::allocator<ManifestData> >::__push_back_slow_path<ManifestData const&>(Mani"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -14316,8 +14316,8 @@
   "n_exports": 118,
   "n_imports": 89,
   "n_boilerplate": 30,
-  "n_funcionales": 88,
-  "componentes": {
+  "n_functional": 88,
+  "components": {
    "personalize_qnx::PersonalizeQNXService": [
     ".Finalize",
     ".Initialize",
@@ -14335,12 +14335,12 @@
     "SetCurrentProfileNumber"
    ]
   },
-  "propiedades": {
+  "properties": {
    "personalizeqnx_s.CurrentProfileNumber": 8,
    "personalizeqnx_u.CurrentProfileNumber": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "personalizeqnx_s::SetCurrentProfileNumberOps::GetReturn(bool&) const",
    "personalizeqnx_s::SetCurrentProfileNumberOps::Getnumber(int&) const",
    "personalizeqnx_s::SetCurrentProfileNumberOps::InitializeMember()",
@@ -14358,7 +14358,7 @@
    "personalizeqnx_u::SetCurrentProfileNumberOps::Setnumber(int const&)",
    "personalizeqnx_u::SetCurrentProfileNumberOps::~SetCurrentProfileNumberOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -14420,8 +14420,8 @@
   "n_exports": 963,
   "n_imports": 98,
   "n_boilerplate": 234,
-  "n_funcionales": 729,
-  "componentes": {
+  "n_functional": 729,
+  "components": {
    "personalize::PersonalizeServiceService": [
     ".Finalize",
     ".Initialize",
@@ -14473,7 +14473,7 @@
     "SetTemporaryProfile"
    ]
   },
-  "propiedades": {
+  "properties": {
    "personalizeservice_s.AnniversaryInfo": 9,
    "personalizeservice_s.AnniversaryReminder": 8,
    "personalizeservice_s.BirthAnniOnsInfo": 9,
@@ -14493,8 +14493,8 @@
    "personalizeservice_u.ProfileStatus": 9,
    "personalizeservice_u.ProfileStatusLanguage": 10
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "personalizeservice_s::CurrentProfileChangeOps::Getnum(nativesc::personalizeservice::ProfileNumber&) const",
    "personalizeservice_s::CurrentProfileChangeOps::InitializeMember()",
    "personalizeservice_s::CurrentProfileChangeOps::OnInitialize()",
@@ -14576,7 +14576,7 @@
    "personalizeservice_u::CurrentProfileChangeOps::OnReceiveMessage(char const*, char const*, unsigned int)",
    "personalizeservice_u::CurrentProfileChangeOps::OnUpdate(char const*, unsigned int, unsigned int&)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -14644,8 +14644,8 @@
   "n_exports": 221,
   "n_imports": 91,
   "n_boilerplate": 54,
-  "n_funcionales": 167,
-  "componentes": {
+  "n_functional": 167,
+  "components": {
    "popup::PopupServiceService": [
     ".Finalize",
     ".Initialize",
@@ -14667,14 +14667,14 @@
     "Remove"
    ]
   },
-  "propiedades": {
+  "properties": {
    "popupservice_s.ButtonEventStatus": 10,
    "popupservice_s.PopupEventStatus": 10,
    "popupservice_u.ButtonEventStatus": 9,
    "popupservice_u.PopupEventStatus": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "popupservice_s::AddOps::GethandleID(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> ",
    "popupservice_s::AddOps::Getpopup(nativesc::popupservice::_Popup&) const",
    "popupservice_s::AddOps::InitializeMember()",
@@ -14707,7 +14707,7 @@
    "popupservice_u::RemoveOps::SethandleID(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<cha",
    "popupservice_u::RemoveOps::~RemoveOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -14768,8 +14768,8 @@
   "n_exports": 500,
   "n_imports": 91,
   "n_boilerplate": 126,
-  "n_funcionales": 374,
-  "componentes": {
+  "n_functional": 374,
+  "components": {
    "QNXReproService::QMVUPServiceService": [
     ".Finalize",
     ".Initialize",
@@ -14803,7 +14803,7 @@
     "Qmvup_verify_updsoft"
    ]
   },
-  "propiedades": {
+  "properties": {
    "qmvupservice_s.Qmvup_nti_softupd": 9,
    "qmvupservice_s.Qmvup_nti_softverify": 9,
    "qmvupservice_s.Qmvup_nti_updfinish": 9,
@@ -14815,8 +14815,8 @@
    "qmvupservice_u.Qmvup_nti_updstart": 9,
    "qmvupservice_u.Qmvup_nti_versionget": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "qmvupservice_s::Qmvup_finish_updateOps::Getinfo(nativesc::qmvupservice::_S_qmvup_updfinish_info&) const",
    "qmvupservice_s::Qmvup_finish_updateOps::InitializeMember()",
    "qmvupservice_s::Qmvup_finish_updateOps::OnInitialize()",
@@ -14893,7 +14893,7 @@
    "qmvupservice_u::Qmvup_verify_updsoftOps::encode_S_qmvup_softverify_info(nativesc::qmvupservice::_S_qmvup_softverify_info",
    "qmvupservice_u::Qmvup_verify_updsoftOps::~Qmvup_verify_updsoftOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -14954,8 +14954,8 @@
   "n_exports": 165,
   "n_imports": 95,
   "n_boilerplate": 42,
-  "n_funcionales": 123,
-  "componentes": {
+  "n_functional": 123,
+  "components": {
    "routercontroller::RouterApplicationServiceService": [
     ".Finalize",
     ".Initialize",
@@ -14975,12 +14975,12 @@
     "NotifyTerminatable"
    ]
   },
-  "propiedades": {
+  "properties": {
    "routerapplicationservice_s.AppStatus": 9,
    "routerapplicationservice_u.AppStatus": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "routerapplicationservice_s::NotifyReadyOps::GetmodeId(nativesc::routercontroller::ModeID&) const",
    "routerapplicationservice_s::NotifyReadyOps::GetstatusID(unsigned int&) const",
    "routerapplicationservice_s::NotifyReadyOps::InitializeMember()",
@@ -15011,7 +15011,7 @@
    "routerapplicationservice_u::NotifyTerminatableOps::SetmodeId(nativesc::routercontroller::ModeID const&)",
    "routerapplicationservice_u::NotifyTerminatableOps::~NotifyTerminatableOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -15076,8 +15076,8 @@
   "n_exports": 68,
   "n_imports": 95,
   "n_boilerplate": 18,
-  "n_funcionales": 50,
-  "componentes": {
+  "n_functional": 50,
+  "components": {
    "routercontroller::RouterControllerServiceService": [
     ".Finalize",
     ".Initialize",
@@ -15093,9 +15093,9 @@
     "RequestMode"
    ]
   },
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "routercontrollerservice_s::RequestModeOps::GetmodeRequests(std::__1::vector<nativesc::routercontrollerservice::_ModeRequ",
    "routercontrollerservice_s::RequestModeOps::InitializeMember()",
    "routercontrollerservice_s::RequestModeOps::OnInitialize()",
@@ -15112,7 +15112,7 @@
    "routercontrollerservice_u::RequestModeOps::encode_ModeRequestInfo(nativesc::routercontrollerservice::_ModeRequestInfo&, ",
    "routercontrollerservice_u::RequestModeOps::~RequestModeOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -15177,8 +15177,8 @@
   "n_exports": 300,
   "n_imports": 98,
   "n_boilerplate": 78,
-  "n_funcionales": 222,
-  "componentes": {
+  "n_functional": 222,
+  "components": {
    "routing_adapter_amp::RoutingAdapterAmpService": [
     ".Finalize",
     ".Initialize",
@@ -15204,7 +15204,7 @@
     "SpeakerCheckReq"
    ]
   },
-  "propiedades": {
+  "properties": {
    "routingadapteramp_s.DspVersionNotify": 9,
    "routingadapteramp_s.ExternalAmpVersionNotify": 9,
    "routingadapteramp_s.SPCheckStateNotify": 8,
@@ -15212,8 +15212,8 @@
    "routingadapteramp_u.ExternalAmpVersionNotify": 9,
    "routingadapteramp_u.SPCheckStateNotify": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "routingadapteramp_s::DspVersionReqOps::InitializeMember()",
    "routingadapteramp_s::DspVersionReqOps::OnInitialize()",
    "routingadapteramp_s::DspVersionReqOps::OnReceiveMessage(char const*, char const*, unsigned int)",
@@ -15255,7 +15255,7 @@
    "routingadapteramp_u::SpeakerCheckReqOps::encode_stRequestCheckInfo(nativesc::routingadapteramp::_stRequestCheckInfo&, js",
    "routingadapteramp_u::SpeakerCheckReqOps::~SpeakerCheckReqOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -15323,10 +15323,10 @@
   "n_exports": 757,
   "n_imports": 153,
   "n_boilerplate": 236,
-  "n_funcionales": 521,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [
+  "n_functional": 521,
+  "components": {},
+  "properties": {},
+  "flat_functions": [
    "_VBlind_getZorder",
    "_VBlind_hide",
    "_VBlind_isShowing",
@@ -15383,7 +15383,7 @@
    "_svgVideo_GetVideoMng",
    "_svgVideo_Startup"
   ],
-  "otros": [
+  "others": [
    "HCUPF::BWState_started_Hide::BWState_started_Hide()",
    "HCUPF::BWState_started_Hide::getInstance()",
    "HCUPF::BWState_started_Hide::handleCaptureStopping(std::__1::shared_ptr<HCUPF::BlindWindowControl>)",
@@ -15465,7 +15465,7 @@
    "HCUPF::CaptureDriverImpl::captureFrame(int*)",
    "HCUPF::CaptureDriverImpl::checkChkSumColor(unsigned long)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "HCUPF::DeviceRepositoryProxy::DeviceRepositoryProxy()",
    "HCUPF::PPSServiceProxyBase::~PPSServiceProxyBase()",
@@ -15536,8 +15536,8 @@
   "n_exports": 10032,
   "n_imports": 99,
   "n_boilerplate": 2490,
-  "n_funcionales": 7542,
-  "componentes": {
+  "n_functional": 7542,
+  "components": {
    "sdars::SdarsSvcService": [
     ".Finalize",
     ".Initialize",
@@ -15965,7 +15965,7 @@
     "notifyAdvMessage"
    ]
   },
-  "propiedades": {
+  "properties": {
    "sdarssvc_s.AdvisoryMessage": 10,
    "sdarssvc_s.AlertItem": 9,
    "sdarssvc_s.AlertList": 17,
@@ -16119,8 +16119,8 @@
    "sdarssvc_u.UpdatedChannelInfo": 9,
    "sdarssvc_u.notifyAdvMessage": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "bool sc::BaseBuilder::MakeOperationImpl<sdarssvc_s::AbortTuneScanOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<sdarssvc_s::AddLockChannelsOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<sdarssvc_s::AdvisoryMessageProperty>(char const*)",
@@ -16202,7 +16202,7 @@
    "bool sc::BaseBuilder::MakeOperationImpl<sdarssvc_s::IRPreviousOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<sdarssvc_s::IRStartOps>(char const*)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -16271,8 +16271,8 @@
   "n_exports": 290,
   "n_imports": 98,
   "n_boilerplate": 66,
-  "n_funcionales": 224,
-  "componentes": {
+  "n_functional": 224,
+  "components": {
    "Smartphone::SmartphoneServiceService": [
     ".Finalize",
     ".Initialize",
@@ -16296,12 +16296,12 @@
     "SendDataExt_Instruct"
    ]
   },
-  "propiedades": {
+  "properties": {
    "smartphoneservice_s.ApplicationUtilization_Notification": 9,
    "smartphoneservice_u.ApplicationUtilization_Notification": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "smartphoneservice_s::ApplicationUtilization_DefaultOps::GetAppID(std::__1::basic_string<char, std::__1::char_traits<char",
    "smartphoneservice_s::ApplicationUtilization_DefaultOps::GetDeviceID(unsigned int&) const",
    "smartphoneservice_s::ApplicationUtilization_DefaultOps::InitializeMember()",
@@ -16378,7 +16378,7 @@
    "smartphoneservice_u::SendDataExt_InstructOps::SetSize(unsigned int const&)",
    "smartphoneservice_u::SendDataExt_InstructOps::~SendDataExt_InstructOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -16446,8 +16446,8 @@
   "n_exports": 2869,
   "n_imports": 98,
   "n_boilerplate": 714,
-  "n_funcionales": 2155,
-  "componentes": {
+  "n_functional": 2155,
+  "components": {
    "solidmv::SolidMVSvcService": [
     ".Finalize",
     ".Initialize",
@@ -16579,7 +16579,7 @@
     "VideoTrackUp"
    ]
   },
-  "propiedades": {
+  "properties": {
    "solidmvsvc_s.NotifyAudioFileInfo": 9,
    "solidmvsvc_s.NotifyAudioPlayState": 8,
    "solidmvsvc_s.NotifyAudioPlayTimeInfo": 9,
@@ -16635,8 +16635,8 @@
    "solidmvsvc_u.NotifyVideoPlayTimeInfo": 9,
    "solidmvsvc_u.NotifyVideoWideMode": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "bool sc::BaseBuilder::MakeOperationImpl<solidmvsvc_s::DirectPlayOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<solidmvsvc_s::DirectScreenPlayOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<solidmvsvc_s::NotifyAudioFileInfoProperty>(char const*)",
@@ -16718,7 +16718,7 @@
    "solidmvsvc_s::AudioTrackUpOps::OnInitialize()",
    "solidmvsvc_s::AudioTrackUpOps::OnReceiveMessage(char const*, char const*, unsigned int)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -16786,8 +16786,8 @@
   "n_exports": 1813,
   "n_imports": 93,
   "n_boilerplate": 474,
-  "n_funcionales": 1339,
-  "componentes": {
+  "n_functional": 1339,
+  "components": {
    "starlink_app::StarlinkService": [
     ".Finalize",
     ".Initialize",
@@ -16879,7 +16879,7 @@
     "UpdateAutoConnectSetting"
    ]
   },
-  "propiedades": {
+  "properties": {
    "starlink_s.BrowserStatusChanged": 8,
    "starlink_s.IsLastViewMode": 8,
    "starlink_s.NotifyAudioMetaInfo_AndroidAuto": 16,
@@ -16929,8 +16929,8 @@
    "starlink_u.StartSdlCommandVr": 8,
    "starlink_u.StopSdlCommandVr": 7
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "starlink_s::ChangeDisclaimerScreenSettingOps::GetSkip(bool&) const",
    "starlink_s::ChangeDisclaimerScreenSettingOps::InitializeMember()",
    "starlink_s::ChangeDisclaimerScreenSettingOps::OnInitialize()",
@@ -17012,7 +17012,7 @@
    "starlink_s::UpdateAutoConnectSettingOps::Getsetting(nativesc::starlink::StarlinkAutoConnect&) const",
    "starlink_s::UpdateAutoConnectSettingOps::InitializeMember()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -17075,8 +17075,8 @@
   "n_exports": 4592,
   "n_imports": 93,
   "n_boilerplate": 1110,
-  "n_funcionales": 3482,
-  "componentes": {
+  "n_functional": 3482,
+  "components": {
    "sysinfosvc::SystemInformationService": [
     ".Finalize",
     ".Initialize",
@@ -17274,7 +17274,7 @@
     "SINF_setVehicleConnType"
    ]
   },
-  "propiedades": {
+  "properties": {
    "systeminformation_s.SINF_notifyAMRadioFrequency": 8,
    "systeminformation_s.SINF_notifyMultimediaOperation": 8,
    "systeminformation_s.SINF_notifyMultimediaPanelConfig": 8,
@@ -17318,8 +17318,8 @@
    "systeminformation_u.SINF_notifyVehicleBrand": 8,
    "systeminformation_u.SINF_notifyVehicleConnType": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "bool sc::BaseBuilder::MakeOperationImpl<systeminformation_s::SINF_getPeripheralModelIdOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<systeminformation_s::SINF_getPeripheralVehicleVerOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<systeminformation_s::SINF_getPeripheralVersionCIDOps>(char const*)",
@@ -17401,7 +17401,7 @@
    "bool sc::BaseBuilder::MakeOperationImpl<systeminformation_u::SINF_setPeripheralVersionQNXOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<systeminformation_u::SINF_setPeripheralVersionVCPUOps>(char const*)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -17464,8 +17464,8 @@
   "n_exports": 1014,
   "n_imports": 99,
   "n_boilerplate": 246,
-  "n_funcionales": 768,
-  "componentes": {
+  "n_functional": 768,
+  "components": {
    "SystemSetting::SystemSettingServiceService": [
     ".Finalize",
     ".Initialize",
@@ -17519,7 +17519,7 @@
     "UnitFuelList"
    ]
   },
-  "propiedades": {
+  "properties": {
    "systemsettingservice_s.IconLanguage": 8,
    "systemsettingservice_s.LanguageList": 9,
    "systemsettingservice_s.LastTab": 8,
@@ -17535,8 +17535,8 @@
    "systemsettingservice_u.SenceLevel": 8,
    "systemsettingservice_u.UnitFuelList": 13
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "systemsettingservice_s::GetScrollPositionOps::GetReturn(int&) const",
    "systemsettingservice_s::GetScrollPositionOps::GetScreenID(std::__1::basic_string<char, std::__1::char_traits<char>, std:",
    "systemsettingservice_s::GetScrollPositionOps::InitializeMember()",
@@ -17618,7 +17618,7 @@
    "systemsettingservice_s::SetUnitFuelOps::~SetUnitFuelOps()",
    "systemsettingservice_s::SetUnitMeasureOps::Getvalue(nativesc::systemsettingservice::EN_UnitMeasure&) const"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -17687,8 +17687,8 @@
   "n_exports": 447,
   "n_imports": 91,
   "n_boilerplate": 114,
-  "n_funcionales": 333,
-  "componentes": {
+  "n_functional": 333,
+  "components": {
    "TelApplicationLauncher::TelApplicationLauncherServiceService": [
     ".Finalize",
     ".Initialize",
@@ -17720,7 +17720,7 @@
     "ViewStatus_Set"
    ]
   },
-  "propiedades": {
+  "properties": {
    "telapplicationlauncherservice_s.CallTrigger_Notification": 9,
    "telapplicationlauncherservice_s.DeliverTelStSwExt_Notification": 9,
    "telapplicationlauncherservice_s.ProcTelState_Notification": 8,
@@ -17732,8 +17732,8 @@
    "telapplicationlauncherservice_u.ScreenProhibitByAndroidAuto_Notification": 9,
    "telapplicationlauncherservice_u.UsePhoneState_Notification": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "telapplicationlauncherservice_s::LaunchPhoneApp_InstructOps::InitializeMember()",
    "telapplicationlauncherservice_s::LaunchPhoneApp_InstructOps::OnInitialize()",
    "telapplicationlauncherservice_s::LaunchPhoneApp_InstructOps::OnReceiveMessage(char const*, char const*, unsigned int)",
@@ -17790,7 +17790,7 @@
    "telapplicationlauncherservice_u::ViewStatus_SetOps::SetViewStatus(nativesc::telapplicationlauncherservice::ViewStatus_t ",
    "telapplicationlauncherservice_u::ViewStatus_SetOps::~ViewStatus_SetOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -17851,8 +17851,8 @@
   "n_exports": 76,
   "n_imports": 91,
   "n_boilerplate": 18,
-  "n_funcionales": 58,
-  "componentes": {
+  "n_functional": 58,
+  "components": {
    "telematics_utility::TelematicsUtilityService": [
     ".Finalize",
     ".Initialize",
@@ -17868,13 +17868,13 @@
     "DCMDataToQNX"
    ]
   },
-  "propiedades": {
+  "properties": {
    "telematicsutility_s.DCMDataToQNX": 12,
    "telematicsutility_u.DCMDataToQNX": 10
   },
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -17938,8 +17938,8 @@
   "n_exports": 9304,
   "n_imports": 98,
   "n_boilerplate": 2130,
-  "n_funcionales": 7174,
-  "componentes": {
+  "n_functional": 7174,
+  "components": {
    "telephone::TelephoneServiceService": [
     ".Finalize",
     ".Initialize",
@@ -18307,7 +18307,7 @@
     "VoiceRecognitionStatus_Notification"
    ]
   },
-  "propiedades": {
+  "properties": {
    "telephoneservice_s.ActiveCallInformation_Notification": 9,
    "telephoneservice_s.AdjustIncallVolume_Notification": 9,
    "telephoneservice_s.AdjustRingtoneVolume_Notification": 9,
@@ -18429,8 +18429,8 @@
    "telephoneservice_u.VoiceRecognitionInformation_Notification": 9,
    "telephoneservice_u.VoiceRecognitionStatus_Notification": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "bool sc::BaseBuilder::MakeOperationImpl<telephoneservice_s::ActivateVoiceRecognition_InstructOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<telephoneservice_s::ActiveCallInformation_NotificationProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<telephoneservice_s::AddFavoriteFromRecordID_InstructOps>(char const*)",
@@ -18512,7 +18512,7 @@
    "bool sc::BaseBuilder::MakeOperationImpl<telephoneservice_s::MctLogBinary_InstructOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<telephoneservice_s::MctLogString_InstructOps>(char const*)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -18580,8 +18580,8 @@
   "n_exports": 6976,
   "n_imports": 98,
   "n_boilerplate": 1698,
-  "n_funcionales": 5278,
-  "componentes": {
+  "n_functional": 5278,
+  "components": {
    "usradio::UsRadioSvcService": [
     ".Finalize",
     ".Initialize",
@@ -18877,7 +18877,7 @@
     "TypeSelect"
    ]
   },
-  "propiedades": {
+  "properties": {
    "usradiosvc_s.AFStatus": 8,
    "usradiosvc_s.AMDirectTuneStatus": 10,
    "usradiosvc_s.AMFrequency": 8,
@@ -19007,8 +19007,8 @@
    "usradiosvc_u.TaggingStatus": 8,
    "usradiosvc_u.TunerICFirmwareVersion": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "bool sc::BaseBuilder::MakeOperationImpl<usradiosvc_s::AFStatusProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<usradiosvc_s::AMDirectTuneStatusProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<usradiosvc_s::AMFrequencyListProperty>(char const*)",
@@ -19090,7 +19090,7 @@
    "bool sc::BaseBuilder::MakeOperationImpl<usradiosvc_s::PresetRegNotifyOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<usradiosvc_s::ProgramServiceProperty>(char const*)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -19158,8 +19158,8 @@
   "n_exports": 9071,
   "n_imports": 98,
   "n_boilerplate": 1986,
-  "n_funcionales": 7085,
-  "componentes": {
+  "n_functional": 7085,
+  "components": {
    "vehicle_customization::VehicleCustomizationService": [
     ".Finalize",
     ".Initialize",
@@ -19503,7 +19503,7 @@
     "UnitFuelList"
    ]
   },
-  "propiedades": {
+  "properties": {
    "vehiclecustomization_s.DmsInfo_CurrentUser": 8,
    "vehiclecustomization_s.DmsInfo_FailState": 8,
    "vehiclecustomization_s.DmsInfo_OprKind": 8,
@@ -19747,8 +19747,8 @@
    "vehiclecustomization_u.DspInfo_XmodeAvailable": 8,
    "vehiclecustomization_u.UnitFuelList": 13
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "bool sc::BaseBuilder::MakeOperationImpl<vehiclecustomization_s::DmsInfo_CurrentUserProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<vehiclecustomization_s::DmsInfo_FailStateProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<vehiclecustomization_s::DmsInfo_OprKindProperty>(char const*)",
@@ -19830,7 +19830,7 @@
    "bool sc::BaseBuilder::MakeOperationImpl<vehiclecustomization_s::DspInfo_SrvdProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<vehiclecustomization_s::DspInfo_SupportProperty>(char const*)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -19898,8 +19898,8 @@
   "n_exports": 1137,
   "n_imports": 86,
   "n_boilerplate": 270,
-  "n_funcionales": 867,
-  "componentes": {
+  "n_functional": 867,
+  "components": {
    "VehicleInformation::VehicleInformationServiceService": [
     ".Finalize",
     ".Initialize",
@@ -19957,7 +19957,7 @@
     "VehicleSpeed"
    ]
   },
-  "propiedades": {
+  "properties": {
    "vehicleinformationservice_s.Acc": 10,
    "vehicleinformationservice_s.Adim": 10,
    "vehicleinformationservice_s.BrakeHold": 8,
@@ -20003,9 +20003,9 @@
    "vehicleinformationservice_u.TestTerminal": 9,
    "vehicleinformationservice_u.VehicleSpeed": 9
   },
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -20064,8 +20064,8 @@
   "n_exports": 588,
   "n_imports": 95,
   "n_boilerplate": 150,
-  "n_funcionales": 438,
-  "componentes": {
+  "n_functional": 438,
+  "components": {
    "vehicle_parameter::VehicleParameterService": [
     ".Finalize",
     ".Initialize",
@@ -20103,7 +20103,7 @@
     "Stc_State"
    ]
   },
-  "propiedades": {
+  "properties": {
    "vehicleparameter_s.Data_CPRMKey": 9,
    "vehicleparameter_s.Param_Can": 9,
    "vehicleparameter_s.Param_Current_Can": 9,
@@ -20121,8 +20121,8 @@
    "vehicleparameter_u.Param_Meter": 9,
    "vehicleparameter_u.Stc_State": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "vehicleparameter_s::GetParamCurrentIndataOps::GetReturn(nativesc::vehicle_parameter::_STR_Param_Indata&) const",
    "vehicleparameter_s::GetParamCurrentIndataOps::InitializeMember()",
    "vehicleparameter_s::GetParamCurrentIndataOps::OnInitialize()",
@@ -20179,7 +20179,7 @@
    "vehicleparameter_u::StartParamInitOps::OnUpdate(char const*, unsigned int, unsigned int&)",
    "vehicleparameter_u::StartParamInitOps::~StartParamInitOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -20247,8 +20247,8 @@
   "n_exports": 1504,
   "n_imports": 97,
   "n_boilerplate": 366,
-  "n_funcionales": 1138,
-  "componentes": {
+  "n_functional": 1138,
+  "components": {
    "nms_voicerecognitionhmi::VoiceRecognitionHmiService": [
     ".Finalize",
     ".Initialize",
@@ -20322,7 +20322,7 @@
     "VoiceRecognition_Notify_PTTSW"
    ]
   },
-  "propiedades": {
+  "properties": {
    "voicerecognitionhmi_s.Notify_ChangeIcon": 10,
    "voicerecognitionhmi_s.Notify_DVConfirmations": 8,
    "voicerecognitionhmi_s.Notify_FinishTutorialGuide": 6,
@@ -20342,8 +20342,8 @@
    "voicerecognitionhmi_u.Notify_VROns": 9,
    "voicerecognitionhmi_u.Notify_VRPrompts": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "voicerecognitionhmi_s::NotifyMakeCallEventOps::GetNotifyNo(unsigned int&) const",
    "voicerecognitionhmi_s::NotifyMakeCallEventOps::GetReturn(nativesc::voicerecognitionhmi::_Response_t&) const",
    "voicerecognitionhmi_s::NotifyMakeCallEventOps::InitializeMember()",
@@ -20425,7 +20425,7 @@
    "voicerecognitionhmi_s::Request_OnsinfoOps::OnUpdate(char const*, unsigned int, unsigned int&)",
    "voicerecognitionhmi_s::Request_OnsinfoOps::SetReturn(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1:"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -20492,8 +20492,8 @@
   "n_exports": 2684,
   "n_imports": 98,
   "n_boilerplate": 642,
-  "n_funcionales": 2042,
-  "componentes": {
+  "n_functional": 2042,
+  "components": {
    "nms_voicerecognition::VoiceRecognitionService": [
     ".Finalize",
     ".Initialize",
@@ -20613,7 +20613,7 @@
     "Response_VRDispComp"
    ]
   },
-  "propiedades": {
+  "properties": {
    "voicerecognition_s.Notify_DVConfirmations": 8,
    "voicerecognition_s.Notify_DialogDisplay": 12,
    "voicerecognition_s.Notify_EndDialog": 8,
@@ -20649,8 +20649,8 @@
    "voicerecognition_u.Notify_VoiceRecogResult": 9,
    "voicerecognition_u.Response_TTS_SetLangNarrator": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "bool sc::BaseBuilder::MakeOperationImpl<voicerecognition_s::Notify_DialogDisplayProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<voicerecognition_s::Notify_EngineStateChangeProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<voicerecognition_s::Notify_VoiceRecogDisplayProperty>(char const*)",
@@ -20732,7 +20732,7 @@
    "voicerecognition_s::Request_Engine_OperationOps::InitializeMember()",
    "voicerecognition_s::Request_Engine_OperationOps::OnInitialize()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -20800,8 +20800,8 @@
   "n_exports": 284,
   "n_imports": 93,
   "n_boilerplate": 66,
-  "n_funcionales": 218,
-  "componentes": {
+  "n_functional": 218,
+  "components": {
    "voldisp::VolumeDispService": [
     ".Finalize",
     ".Initialize",
@@ -20825,14 +20825,14 @@
     "SetMutePopup"
    ]
   },
-  "propiedades": {
+  "properties": {
    "volumedisp_s.NotifyVolumePopup": 9,
    "volumedisp_s.NotifyVolumePopup_meter": 9,
    "volumedisp_u.NotifyVolumePopup": 9,
    "volumedisp_u.NotifyVolumePopup_meter": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "volumedisp_s::GetVolumePopupOps::GetReturn(nativesc::volumedisp::_VolumePopup&) const",
    "volumedisp_s::GetVolumePopupOps::InitializeMember()",
    "volumedisp_s::GetVolumePopupOps::OnInitialize()",
@@ -20890,7 +20890,7 @@
    "volumedisp_u::SetMutePopupOps::SetmuteKind(nativesc::volumedisp::MuteKind const&)",
    "volumedisp_u::SetMutePopupOps::~SetMutePopupOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -20953,8 +20953,8 @@
   "n_exports": 2680,
   "n_imports": 94,
   "n_boilerplate": 642,
-  "n_funcionales": 2038,
-  "componentes": {
+  "n_functional": 2038,
+  "components": {
    "volumemanager::VolumeManagementService": [
     ".Finalize",
     ".Initialize",
@@ -21074,7 +21074,7 @@
     "UnMuteTelSound"
    ]
   },
-  "propiedades": {
+  "properties": {
    "volumemanagement_s.NotifyAllMuteStatus": 8,
    "volumemanagement_s.NotifyBaseCommonVolume": 10,
    "volumemanagement_s.NotifyBaseSoundMuteStatus": 8,
@@ -21130,8 +21130,8 @@
    "volumemanagement_u.NotifyTelVolume": 11,
    "volumemanagement_u.NotifyVoiceVolume": 9
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "bool sc::BaseBuilder::MakeOperationImpl<volumemanagement_s::MuteCallTelSoundOps>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<volumemanagement_s::NotifyMaxBaseVolumeProperty>(char const*)",
    "bool sc::BaseBuilder::MakeOperationImpl<volumemanagement_s::NotifyMicInputLevelProperty>(char const*)",
@@ -21213,7 +21213,7 @@
    "volumemanagement_s::SetBaseVolumeRelativeOps::OnReceiveMessage(char const*, char const*, unsigned int)",
    "volumemanagement_s::SetBaseVolumeRelativeOps::OnUpdate(char const*, unsigned int, unsigned int&)"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -21280,8 +21280,8 @@
   "n_exports": 877,
   "n_imports": 93,
   "n_boilerplate": 210,
-  "n_funcionales": 667,
-  "componentes": {
+  "n_functional": 667,
+  "components": {
    "welink::WeLinkApiService": [
     ".Finalize",
     ".Initialize",
@@ -21329,7 +21329,7 @@
     "WeLinkExistsNotification"
    ]
   },
-  "propiedades": {
+  "properties": {
    "welinkapi_s.MediaPlaybackMetadata": 14,
    "welinkapi_s.MsgRecvNotify": 10,
    "welinkapi_s.NotifyAuthFailedErrorCode": 8,
@@ -21353,8 +21353,8 @@
    "welinkapi_u.WeLinkAvailableStatusNti": 8,
    "welinkapi_u.WeLinkExistsNotification": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "welinkapi_s::HmiModeUpdateOps::GetReturn(bool&) const",
    "welinkapi_s::HmiModeUpdateOps::GetviewModeInfo(nativesc::welinkapi::_ViewModeInfo_t&) const",
    "welinkapi_s::HmiModeUpdateOps::InitializeMember()",
@@ -21436,7 +21436,7 @@
    "welinkapi_u::RequestMediaDispOps::OnUpdate(char const*, unsigned int, unsigned int&)",
    "welinkapi_u::RequestMediaDispOps::~RequestMediaDispOps()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -21499,17 +21499,17 @@
   "n_exports": 6,
   "n_imports": 24,
   "n_boilerplate": 2,
-  "n_funcionales": 4,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 4,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "getOpeningStatus",
    "getWelcomeStatus",
    "notifyForegrounded",
    "notifyOpeningCID"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -21541,8 +21541,8 @@
   "n_exports": 475,
   "n_imports": 97,
   "n_boilerplate": 114,
-  "n_funcionales": 361,
-  "componentes": {
+  "n_functional": 361,
+  "components": {
    "WifiHotspot::WifiHotspotServiceService": [
     ".Finalize",
     ".Initialize",
@@ -21574,7 +21574,7 @@
     "WifiHotspotSettingInfo_Set"
    ]
   },
-  "propiedades": {
+  "properties": {
    "wifihotspotservice_s.NetworkStatus_Notification": 8,
    "wifihotspotservice_s.SignalStrength_Notification": 8,
    "wifihotspotservice_s.WifiHotspotAvailableStatus_Notification": 8,
@@ -21584,8 +21584,8 @@
    "wifihotspotservice_u.WifiHotspotAvailableStatus_Notification": 8,
    "wifihotspotservice_u.WifiHotspotOnOffStatus_Notification": 8
   },
-  "funciones_planas": [],
-  "otros": [
+  "flat_functions": [],
+  "others": [
    "wifihotspotservice_s::ConnectedDevicesInfo_QueryOps::GetReturn(nativesc::wifihotspotservice::_ConnectedDevicesInfo_Notif",
    "wifihotspotservice_s::ConnectedDevicesInfo_QueryOps::InitializeMember()",
    "wifihotspotservice_s::ConnectedDevicesInfo_QueryOps::OnInitialize()",
@@ -21667,7 +21667,7 @@
    "wifihotspotservice_u::WifiHotspotSettingInfo_QueryOps::decode_WifiHotspotSettingInfo_Notification_t(json_t*, nativesc::w",
    "wifihotspotservice_u::WifiHotspotSettingInfo_QueryOps::decode_WifiHotspotSettingInfo_t(json_t*, nativesc::wifihotspotser"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -21740,11 +21740,11 @@
   "n_exports": 50,
   "n_imports": 34,
   "n_boilerplate": 2,
-  "n_funcionales": 48,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 48,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "ADV_DLT_CONTEXT",
    "GetHueVal",
    "GetSatValCb",
@@ -21794,7 +21794,7 @@
    "ntscDecoder_reset",
    "ntscDecoder_update_property"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "EXFM_getPowerState",
    "_ITM_deregisterTMCloneTable",
@@ -21836,12 +21836,12 @@
   "n_exports": 24,
   "n_imports": 31,
   "n_boilerplate": 24,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -21867,12 +21867,12 @@
   "n_exports": 24,
   "n_imports": 31,
   "n_boilerplate": 24,
-  "n_funcionales": 0,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [],
-  "imports_notables": [],
+  "n_functional": 0,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -21898,11 +21898,11 @@
   "n_exports": 15,
   "n_imports": 29,
   "n_boilerplate": 2,
-  "n_funcionales": 13,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 13,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "CamLib_Log",
    "Camlib_close_shm",
    "Camlib_open_shm",
@@ -21917,7 +21917,7 @@
    "lib_display_log_init",
    "str_loglevel"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -21954,11 +21954,11 @@
   "n_exports": 73,
   "n_imports": 49,
   "n_boilerplate": 2,
-  "n_funcionales": 71,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 71,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "CANLIB_Del_rcv_bit_mask",
    "CANLIB_Finazlize",
    "CANLIB_Initialize",
@@ -22031,7 +22031,7 @@
    "canlib_diagGetFailStatus",
    "canlib_set_backup_can_reception"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "DU_ClearDiagCode",
    "DU_SetDiagCode",
@@ -22094,11 +22094,11 @@
   "n_exports": 34,
   "n_imports": 48,
   "n_boilerplate": 2,
-  "n_funcionales": 32,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 32,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "GMSLDESER_DLT_CONTEXT",
    "capture_create_buffers",
    "capture_create_context",
@@ -22132,7 +22132,7 @@
    "port_monitoring_recovery_check",
    "port_monitoring_thread"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -22188,18 +22188,18 @@
   "n_exports": 7,
   "n_imports": 16,
   "n_boilerplate": 2,
-  "n_funcionales": 5,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 5,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "CidEventQueueName",
    "CidlogCusQueueName",
    "CidlogSidsQueueName",
    "cidlog_callback_reg",
    "cidlog_lib_thread"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -22223,11 +22223,11 @@
   "n_exports": 15,
   "n_imports": 30,
   "n_boilerplate": 2,
-  "n_funcionales": 13,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 13,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "DcmMute_DetectStart",
    "DcmMute_DetectStop",
    "G_DcmMuteCallback",
@@ -22242,7 +22242,7 @@
    "dcmmute_ServerStart",
    "dcmmute_ServerStop"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -22280,11 +22280,11 @@
   "n_exports": 35,
   "n_imports": 52,
   "n_boilerplate": 2,
-  "n_funcionales": 33,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 33,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "DFW_dly_thread",
    "DFW_initialize",
    "DFW_loop",
@@ -22319,7 +22319,7 @@
    "dfw_tmr_gettime",
    "dfw_tmr_gettmrinfo"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -22379,11 +22379,11 @@
   "n_exports": 14,
   "n_imports": 28,
   "n_boilerplate": 2,
-  "n_funcionales": 12,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 12,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "DISPLIB_Can_AddFailCheck",
    "DISPLIB_Can_CtrlFailCheck",
    "DISPLIB_Can_Fin",
@@ -22397,7 +22397,7 @@
    "Dispcanlib_canStart",
    "dispcanlib_canRecvThread"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -22433,11 +22433,11 @@
   "n_exports": 19,
   "n_imports": 37,
   "n_boilerplate": 2,
-  "n_funcionales": 17,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 17,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "DISPLIB_DiagCan_End",
    "DISPLIB_DiagCan_Init",
    "DISPLIB_DiagCan_Read",
@@ -22456,7 +22456,7 @@
    "uart_thread_end_handler",
    "uart_thread_main"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -22501,11 +22501,11 @@
   "n_exports": 21,
   "n_imports": 31,
   "n_boilerplate": 2,
-  "n_funcionales": 19,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 19,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "C_ConvertRcvIdBytePos",
    "C_ConvertSndIdBytePos",
    "DISPLIB_Met_End",
@@ -22526,7 +22526,7 @@
    "displib_met_receive_thread",
    "displib_met_recv"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -22565,11 +22565,11 @@
   "n_exports": 279,
   "n_imports": 111,
   "n_boilerplate": 2,
-  "n_funcionales": 277,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 277,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "buffer",
    "checkUserBufferForFreeSpace",
    "check_buffer",
@@ -22651,7 +22651,7 @@
    "dlt_ext_backup_ringbuf",
    "dlt_ext_check_extension"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -22722,21 +22722,21 @@
   "n_exports": 9,
   "n_imports": 20,
   "n_boilerplate": 2,
-  "n_funcionales": 7,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [
+  "n_functional": 7,
+  "components": {},
+  "properties": {},
+  "flat_functions": [
    "druf_log",
    "druf_log_fin",
    "druf_log_init"
   ],
-  "otros": [
+  "others": [
    "druf_log_debug",
    "druf_log_err",
    "druf_log_if",
    "druf_log_prcm"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -22764,11 +22764,11 @@
   "n_exports": 18,
   "n_imports": 9,
   "n_boilerplate": 2,
-  "n_funcionales": 16,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 16,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "DRUF_MDEst::DRUF_MDEst()",
    "DRUF_MDEst::calcFlagRatio()",
    "DRUF_MDEst::calcStatistics()",
@@ -22784,7 +22784,7 @@
    "DRUF_MDEst::setParam(S_DRUF_MDE_PARAM*)",
    "DRUF_MDEst::~DRUF_MDEst()"
   ],
-  "imports_notables": [
+  "imports_notable": [
    "druf_log"
   ],
   "imports_cpp": [
@@ -22802,11 +22802,11 @@
   "n_exports": 77,
   "n_imports": 33,
   "n_boilerplate": 2,
-  "n_funcionales": 75,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 75,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "DSCM_closeServer",
    "DSCM_init",
    "DSCM_initServer",
@@ -22883,7 +22883,7 @@
    "dscm_thread_id",
    "dscm_tsk_run"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -22924,11 +22924,11 @@
   "n_exports": 18,
   "n_imports": 27,
   "n_boilerplate": 2,
-  "n_funcionales": 16,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 16,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "DU_ClearDiagCode",
    "DU_SetDiagCode",
    "DU_reg_func_DiagMask",
@@ -22946,7 +22946,7 @@
    "du_send_to_DiagMaskSubThread",
    "du_send_to_SubThread"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -22981,11 +22981,11 @@
   "n_exports": 33,
   "n_imports": 42,
   "n_boilerplate": 2,
-  "n_funcionales": 31,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 31,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "ipcomm_async_send",
    "ipcomm_async_start",
    "ipcomm_async_stop",
@@ -23018,7 +23018,7 @@
    "ipcomm_timer_stop",
    "ipcomm_unref"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -23068,11 +23068,11 @@
   "n_exports": 178,
   "n_imports": 85,
   "n_boilerplate": 51,
-  "n_funcionales": 127,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 127,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "CheckFactRepro",
    "CheckFrstbatt",
    "CheckInspectprg",
@@ -23154,7 +23154,7 @@
    "HCUPF::NamedSemaphore::unlock_all()",
    "HCUPF::NamedSemaphore::~NamedSemaphore()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "IOC_AsyncFuncCall",
    "IOC_Bind",
@@ -23215,11 +23215,11 @@
   "n_exports": 39,
   "n_imports": 30,
   "n_boilerplate": 2,
-  "n_funcionales": 37,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 37,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "GVIFTXLIB_AUXInit",
    "GVIFTXLIB_CheckLinkisEstablished",
    "GVIFTXLIB_ChipInit",
@@ -23258,7 +23258,7 @@
    "gviftxlib_dlt_unregister",
    "trimTable"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "ABS_Close",
    "ABS_Open",
@@ -23302,11 +23302,11 @@
   "n_exports": 25,
   "n_imports": 35,
   "n_boilerplate": 2,
-  "n_funcionales": 23,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 23,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "AuthEv_CB",
    "ErrorEV_CB",
    "HDCPLIB_DLT_CONTEXT",
@@ -23331,7 +23331,7 @@
    "hdcplib_dlt_unregister",
    "processSeq"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "GVIFTXLIB_Close",
    "GVIFTXLIB_GetStatus",
@@ -23374,11 +23374,11 @@
   "n_exports": 90,
   "n_imports": 44,
   "n_boilerplate": 2,
-  "n_funcionales": 88,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 88,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "IOC_AsyncFuncCall",
    "IOC_AsyncFuncCallExt",
    "IOC_Bind",
@@ -23460,7 +23460,7 @@
    "IocSrv_LocalRecvEvent",
    "IocSrv_RcvMain"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -23512,10 +23512,10 @@
   "n_exports": 22,
   "n_imports": 48,
   "n_boilerplate": 2,
-  "n_funcionales": 20,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [
+  "n_functional": 20,
+  "components": {},
+  "properties": {},
+  "flat_functions": [
    "S_MDP_SaveMngInfo_log",
    "calcElapsedDays",
    "checkDir",
@@ -23525,7 +23525,7 @@
    "setTimeNow",
    "writeManageInfo"
   ],
-  "otros": [
+  "others": [
    "emmc_Finalize",
    "emmc_Initialize",
    "emmc_Refresh",
@@ -23539,7 +23539,7 @@
    "emmc_updateInfo",
    "emmc_writeManageInfo"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -23595,13 +23595,13 @@
   "n_exports": 272,
   "n_imports": 173,
   "n_boilerplate": 200,
-  "n_funcionales": 72,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [
+  "n_functional": 72,
+  "components": {},
+  "properties": {},
+  "flat_functions": [
    "loadPDMDataStore"
   ],
-  "otros": [
+  "others": [
    "G_PDMDLIB_COMPONENT_CLIENT",
    "HCUPF::Client::getObject() const",
    "HCUPF::Client::~Client()",
@@ -23657,7 +23657,7 @@
    "void std::__1::vector<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::a",
    "void std::__1::vector<std::__1::pair<unsigned int, unsigned int>, std::__1::allocator<std::__1::pair<unsigned int, unsig"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "HCUPF::PPSClientSkeletonBase::PPSClientSkeletonBase(HCUPF::Client*, std::__1::basic_string<char, std",
    "HCUPF::PPSClientSkeletonBase::requestRead()",
@@ -23728,17 +23728,17 @@
   "n_exports": 6,
   "n_imports": 6,
   "n_boilerplate": 2,
-  "n_funcionales": 4,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 4,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "Pii_set_apl_callback",
    "Pii_snd_apl_check",
    "Pii_snd_apl_end",
    "Pii_snd_apl_init"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -23752,11 +23752,11 @@
   "n_exports": 616,
   "n_imports": 206,
   "n_boilerplate": 293,
-  "n_funcionales": 323,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 323,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "HCUPF::Client::getObject() const",
    "HCUPF::Client::~Client()",
    "HCUPF::ContextID::ContextID()",
@@ -23838,7 +23838,7 @@
    "HCUPF::PPSDoubleParameter::~PPSDoubleParameter()",
    "HCUPF::PPSIntParameter::PPSIntParameter()"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -23909,11 +23909,11 @@
   "n_exports": 82,
   "n_imports": 44,
   "n_boilerplate": 60,
-  "n_funcionales": 22,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 22,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "HCUPF::Client::getObject() const",
    "HCUPF::Client::~Client()",
    "HCUPF::PRCMComponentAdapter::PRCMComponentAdapter()",
@@ -23932,7 +23932,7 @@
    "PRCM_responsePowerEvent",
    "g_prcm_lib"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "HCUPF::PRCMServerProxy::PRCMServerProxy()",
    "_ITM_deregisterTMCloneTable",
@@ -23970,11 +23970,11 @@
   "n_exports": 186,
   "n_imports": 107,
   "n_boilerplate": 96,
-  "n_funcionales": 90,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 90,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "CheckFactRepro",
    "CheckFrstbatt",
    "CheckInspectprg",
@@ -24044,7 +24044,7 @@
    "void HCUPF::PPSParameterList::addParameter<HCUPF::PPSIntParameter, int>(std::__1::basic_string<char, std::__1::char_trai",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "HCUPF::PPSClientProxyBase::PPSClientProxyBase(int, char*, std::__1::basic_string<char, std::__1::cha",
    "HCUPF::PPSClientProxyBase::sendMessage(std::__1::shared_ptr<HCUPF::PPSMessage>&, HCUPF::Client*)",
@@ -24115,11 +24115,11 @@
   "n_exports": 86,
   "n_imports": 82,
   "n_boilerplate": 54,
-  "n_funcionales": 32,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 32,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "HCUPF::ContextID::~ContextID()",
    "HCUPF::MonitoringComponentRegistrationProxy::MonitoringComponentRegistrationProxy()",
    "HCUPF::MonitoringComponentRegistrationProxy::MonitoringComponentRegistrationProxy(std::__1::basic_string<char, std::__1:",
@@ -24140,7 +24140,7 @@
    "ProcessTerminationNoticeSkeleton::~ProcessTerminationNoticeSkeleton()",
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "HCUPF::ContextID::null()",
    "HCUPF::ContextID::operator=(HCUPF::ContextID const&)",
@@ -24193,11 +24193,11 @@
   "n_exports": 472,
   "n_imports": 167,
   "n_boilerplate": 146,
-  "n_funcionales": 326,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 326,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "create_receiver",
    "fatal_ctx",
    "ipcomm::bad_loop::~bad_loop()",
@@ -24279,7 +24279,7 @@
    "receiver::waltham::IviApplicationInstance::IviApplicationInstance(wthp_ivi_application*)",
    "receiver::waltham::IviApplicationInstance::SurfaceCreate_(wthp_ivi_application*, unsigned int, wthp_surface*, wthp_ivi_s"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -24350,11 +24350,11 @@
   "n_exports": 1826,
   "n_imports": 115,
   "n_boilerplate": 1175,
-  "n_funcionales": 651,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 651,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "_auto_decref_json_t::_auto_decref_json_t()",
    "_auto_decref_json_t::~_auto_decref_json_t()",
    "add_service_obj<sc::BaseService*>::add_service_obj(std::__1::map<std::__1::basic_string<char, std::__1::char_traits<char",
@@ -24436,7 +24436,7 @@
    "json_object_update_missing",
    "json_pack"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "ConnectAttach",
    "ConnectDetach",
@@ -24507,11 +24507,11 @@
   "n_exports": 32,
   "n_imports": 33,
   "n_boilerplate": 2,
-  "n_funcionales": 30,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 30,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "G_DltContext",
    "SIDS_Finalize",
    "SIDS_GetScratchPad",
@@ -24543,7 +24543,7 @@
    "SidsLib_set_atomic_data",
    "sids_recv_thread"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -24584,13 +24584,13 @@
   "n_exports": 48,
   "n_imports": 40,
   "n_boilerplate": 2,
-  "n_funcionales": 46,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [
+  "n_functional": 46,
+  "components": {},
+  "properties": {},
+  "flat_functions": [
    "SINF_LOG"
   ],
-  "otros": [
+  "others": [
    "IocCreateFlag",
    "SINF_common_cacheExistCheck",
    "SINF_common_getConstData",
@@ -24637,7 +24637,7 @@
    "sinf_os_init",
    "sinf_shm"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "IOC_Bind",
    "IOC_EnvironmentCreate",
@@ -24685,11 +24685,11 @@
   "n_exports": 9,
   "n_imports": 31,
   "n_boilerplate": 2,
-  "n_funcionales": 7,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 7,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "Get_ConstantData_stc",
    "STC_Confirmed_Callback",
    "STC_Reg_Callback",
@@ -24698,7 +24698,7 @@
    "STC_lib_datamember_table",
    "Set_ConstantData_stc"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -24737,11 +24737,11 @@
   "n_exports": 26,
   "n_imports": 25,
   "n_boilerplate": 2,
-  "n_funcionales": 24,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 24,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "G_TmdEventQueue",
    "G_TmdEventQueueName",
    "G_TmdLibQueue",
@@ -24767,7 +24767,7 @@
    "tmd_open_msg_queue",
    "tmd_open_sem"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -24800,14 +24800,14 @@
   "n_exports": 219,
   "n_imports": 69,
   "n_boilerplate": 166,
-  "n_funcionales": 53,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [
+  "n_functional": 53,
+  "components": {},
+  "properties": {},
+  "flat_functions": [
    "CLK_StartedServiceHandler",
    "ClockSetting_UserTimeSetNotificationListener"
   ],
-  "otros": [
+  "others": [
    "G_COUNT",
    "G_clocksetting",
    "G_tmm",
@@ -24860,7 +24860,7 @@
    "void std::__1::__tree_balance_after_insert<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::",
    "void std::__1::__tree_remove<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*, std::__1::__tree_no"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "DFW_initialize",
    "DFW_regist_comm",
@@ -24926,11 +24926,11 @@
   "n_exports": 81,
   "n_imports": 25,
   "n_boilerplate": 2,
-  "n_funcionales": 79,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 79,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "VsiEventFactor",
    "VsiEventQueue",
    "VsiEventQueueName",
@@ -25011,7 +25011,7 @@
    "vsi_set_value",
    "vsi_sync_value"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",
@@ -25044,11 +25044,11 @@
   "n_exports": 111,
   "n_imports": 34,
   "n_boilerplate": 2,
-  "n_funcionales": 109,
-  "componentes": {},
-  "propiedades": {},
-  "funciones_planas": [],
-  "otros": [
+  "n_functional": 109,
+  "components": {},
+  "properties": {},
+  "flat_functions": [],
+  "others": [
    "dummy_dummy_request",
    "wth_accept",
    "wth_array_add",
@@ -25130,7 +25130,7 @@
    "wthp_region_add",
    "wthp_region_destroy"
   ],
-  "imports_notables": [],
+  "imports_notable": [],
   "imports_cpp": [
    "_ITM_deregisterTMCloneTable",
    "_ITM_registerTMCloneTable",

@@ -347,7 +347,7 @@ proven). This is the concrete target.
 4. `REG_EX "HOME_COMMON@VehicleParameter"`, `REG_EX "HOME_COMMON@SystemInformation"`.
 
 **[V] busd pending/flush mechanism.** busd logs `SEND sin ruta -> PENDIENTE para '<name>' (N en
-espera)` and later `flush pendiente -> <name> (qlen=M)`: sends to not-yet-registered destinations
+espera)` ("SEND without route -> PENDING for '<name>' (N waiting)") and later `flush pendiente -> <name> (qlen=M)` ("flush pending -> <name> (qlen=M)"): sends to not-yet-registered destinations
 are queued and flushed when the destination registers. **This is how the app still receives the
 history OverWriteStatus despite the failed SubscribeOps.**
 
@@ -366,7 +366,7 @@ socket). Not yet explained; does NOT block history delivery (pending/flush cover
 **[V] Push round 2 (positional format, app alive).** With the app stable + registered, re-sent the
 positional-entry payload (`services: [["VehicleParameter@VehicleParameter","HU",1,0], ...]`,
 419 B) to `HMI@ServiceManager`: busd `SEND routed ... (fd=7, qlen=1)` + `RECV: entregados 419
-bytes` — **delivery confirmed at the bus layer**, app alive the whole time. Result: **zero
+bytes` ("419 bytes delivered") — **delivery confirmed at the bus layer**, app alive the whole time. Result: **zero
 reaction** — frames still 100% black, no gradeDest change, no new dispatch. Combined with §13
 (round 1, object format, also delivered, also no reaction): **runtime OverWriteStatus pushes do not
 reach the property's vector** — consistent with the §8 dispatch gap (BusAdapter receives,
@@ -427,20 +427,20 @@ whether the app samples history/data only at startup; a stable DLT capture path.
 
 ### 17. GradeDest RE breakthrough — fields, handler, retry; app never sends to VehicleParameter (2026-12-18, late)
 
-Strings de `Director20FHI.swf` (Robotlegs + SwiftSuspenders AS3 app) revelan el flujo de
-GradeDest:
-- Arranque: `VehicleParameter Service Start on GradeDest` → `vehicleParameterStartHandler()` →
+Strings from `Director20FHI.swf` (Robotlegs + SwiftSuspenders AS3 app) reveal the
+GradeDest flow:
+- Startup: `VehicleParameter Service Start on GradeDest` → `vehicleParameterStartHandler()` →
   `VehicleParameter Service Started! on GradeDest`.
-- Subscribe: **`subscribeParamCurrentIndata`** con **retry** —
+- Subscribe: **`subscribeParamCurrentIndata`** with **retry** —
   `subscribeParamCurrentIndataRetryTimerHandler`, `getGradeDestRetryTimer` ("is null"),
   `VehicleParameter start retry`, `ParamCurrentIndata subscribe retry`.
-- Handler: **`GradeDest.Param_Current_IndataHandler`** procesa la api **`Param_Current_Indata`**
-  (`STR_Param_Indata`). Campos logueados: **`grade:`**, **`carType:`** (también `car_type`,
+- Handler: **`GradeDest.Param_Current_IndataHandler`** processes the **`Param_Current_Indata`** api
+  (`STR_Param_Indata`). Logged fields: **`grade:`**, **`carType:`** (also `car_type`,
   `defaultCarType`, `_carType`), **`dest_part_no:`** (`destPartNo`).
 - Gate: **`gradeDest.initialzed:`** + `gradeDestInitializedHandler`;
-  `validateInitializeCompleteCheck() isLoadedAllwords:`. Estado: `state.transition.hmi`,
-  `gradeDest`; mediador `FilePrivateNS:GradeDest`, `GradeDestEvent`.
-- View modes del app: Starlink, Sxmtravellink, StatusBar, **AndroidAuto** (`VIEW_MODE_ANDROIDAUTO.swf`).
+  `validateInitializeCompleteCheck() isLoadedAllwords:`. State: `state.transition.hmi`,
+  `gradeDest`; mediator `FilePrivateNS:GradeDest`, `GradeDestEvent`.
+- App view modes: Starlink, Sxmtravellink, StatusBar, **AndroidAuto** (`VIEW_MODE_ANDROIDAUTO.swf`).
 
 **[V] The app NEVER sends to VehicleParameter.** sbfake across all runs: the only app SEND
 destination is `ServiceManager@ServiceManager` (the §13 SubscribeOps). No SEND to
@@ -462,87 +462,87 @@ service-start?); whether a data push reaches the handler given §8.
 
 ---
 
-## §18 — RE profundo del arranque `sc::`: dónde muere el cliente VehicleParameter
-*(libservice_container.so, no stripped; `.text` VMA base 0x3000412de0)*
+## §18 — Deep RE of the `sc::` startup: where the VehicleParameter client dies
+*(libservice_container.so, not stripped; `.text` VMA base 0x3000412de0)*
 
-**[V] Ruta de arranque (reconstruida por desensamblado + strings):**
+**[V] Startup path (reconstructed from disassembly + strings):**
 - `ServiceFacade::Initialize(char const*)` @0x300041ff40 → `SCManagerInstance::Instance()` →
-  arma un serial (`GetSerialString` + `_M_append`) → `SCManager::GetObject(string)` →
-  **`SCManager::Initialize(BaseBuildImpl*)`** → `cmpl $0x1,0xc0(%rbx)`; si `0xc0!=1` setea
-  **`0xc4=1`** y devuelve 1. `0xc4` es el gate "inicializado".
-- `ServiceFacade::Start()` @0x3000420f50 → `test 0xc4`: **si no está seteado, devuelve 0 (no-op)**.
-  Si está: `SCManager::GetObject(GetName())` (**aborta si null**) → `SCManager::Setup(name)`
-  (**aborta si <0**) → si `0xc0==1`, arma `<name>@ServiceManager` (rodata 0x3000434d05) y lo
-  re-`GetObject` en un bucle con deadline (`movabs 0x7fffffffffffffff; sub ts; cmp $0xe`).
+  builds a serial (`GetSerialString` + `_M_append`) → `SCManager::GetObject(string)` →
+  **`SCManager::Initialize(BaseBuildImpl*)`** → `cmpl $0x1,0xc0(%rbx)`; if `0xc0!=1` it sets
+  **`0xc4=1`** and returns 1. `0xc4` is the "initialized" gate.
+- `ServiceFacade::Start()` @0x3000420f50 → `test 0xc4`: **if not set, returns 0 (no-op)**.
+  If set: `SCManager::GetObject(GetName())` (**aborts if null**) → `SCManager::Setup(name)`
+  (**aborts if <0**) → if `0xc0==1`, builds `<name>@ServiceManager` (rodata 0x3000434d05) and
+  re-`GetObject`s it in a deadline loop (`movabs 0x7fffffffffffffff; sub ts; cmp $0xe`).
 - `BaseService::StartService(sfw::EventThread*&)` @0x3000416c80 → **`svc_bus_register_ex`**
-  (el REG_EX que se ve en sbfake) → lanza **`sfw::EventThread`** (`EventThread::Run`, bucle de
-  mensajes) → `svc_bus_unregister` al teardown. Strings de log: `RegisterService error`,
+  (the REG_EX seen in sbfake) → spawns **`sfw::EventThread`** (`EventThread::Run`, message
+  loop) → `svc_bus_unregister` at teardown. Log strings: `RegisterService error`,
   `new sfw::EventThread error`, `thread_obj_->AddEventListener error`, `receiver_ == NULL`,
   `Decode/Encode error`, `fktid error or not found operation`.
 - `ServiceSubscriber::Subscribe(_OverwriteKind, BaseService*, BaseOperation*)` @0x3000427ba0
-  construye el literal **`SubscribeOps`** (12 B) = el mensaje §13 que el app envió a
-  `ServiceManager@ServiceManager`. El subscribe de VehicleParameter (`Param_Current_Indata`) es
-  otra llamada que **nunca se dispara**.
+  builds the literal **`SubscribeOps`** (12 B) = the §13 message the app sent to
+  `ServiceManager@ServiceManager`. The VehicleParameter subscribe (`Param_Current_Indata`) is
+  another call that **never fires**.
 
-**[V] Todo el arranque está acoplado al SCManager in-process + los objetos `<svc>@ServiceManager`.**
-`Start` aborta salvo que `SCManager::GetObject("<svc>@ServiceManager")` resuelva; `Initialize`
-siembra el SCManager vía `SCManager::Initialize`. En el lab la history de estado de ServiceManager
-está vacía (CONTROL sin implementar, §15), así que la vista de descubrimiento del app ("qué está
-arriba") está vacía.
+**[V] The whole startup is coupled to the in-process SCManager + the `<svc>@ServiceManager` objects.**
+`Start` aborts unless `SCManager::GetObject("<svc>@ServiceManager")` resolves; `Initialize`
+seeds the SCManager via `SCManager::Initialize`. In the lab the ServiceManager status history
+is empty (CONTROL unimplemented, §15), so the app's discovery view ("what is
+up") is empty.
 
-**[I] Causa raíz (refinada):** el cliente VehicleParameter nunca llega al envío al bus porque su
-start/subscribe está gateado por descubrimiento/disponibilidad de servicio — el app no ve
-VehicleParameter como "activo" (history vacía / SCManager), así que `subscribeParamCurrentIndata`
-se queda en retry y nunca emite un SEND → exit 101. Consistente con §17 y explica por qué un push
-de datos en crudo tampoco se consumiría.
+**[I] Root cause (refined):** the VehicleParameter client never reaches the bus send because its
+start/subscribe is gated by service discovery/availability — the app does not see
+VehicleParameter as "active" (empty history / SCManager), so `subscribeParamCurrentIndata`
+stays in retry and never emits a SEND → exit 101. Consistent with §17 and explains why a push
+of raw data would not be consumed either.
 
-**[GAP]** el gate exacto que retiene `subscribeParamCurrentIndata` (¿`0xc4` nunca seteado? ¿
-`SCManager::GetObject` null? ¿una espera de descubrimiento?). **Ruta de confirmación = opción B:**
-implementar CONTROL `0x11/0x12` en sbfake4 para que ServiceManager puebla su history → el app
-descubre servicios → el cliente empieza a suscribirse. El layout `_ServiceRegInfo` sigue [GAP] (§15).
+**[GAP]** the exact gate holding `subscribeParamCurrentIndata` (is `0xc4` never set? is
+`SCManager::GetObject` null? a discovery wait?). **Confirmation route = option B:**
+implement CONTROL `0x11/0x12` in sbfake4 so ServiceManager populates its history → the app
+discovers services → the client starts subscribing. The `_ServiceRegInfo` layout is still [GAP] (§15).
 
-## §19 — OPCIÓN B CONFIRMADA: CONTROL 0x11/0x12 poblado → el app descubre VehicleParameter (2026-12-18, noche)
+## §19 — OPTION B CONFIRMED: CONTROL 0x11/0x12 populated → the app discovers VehicleParameter (2026-12-18, night)
 
-### Qué se implementó
-- **busd**: op nueva `6` (LIST) — devuelve `{u32 count}{name\0}...` con todos los nombres vivos registrados.
-- **sbfake4**: `case 7` (CONTROL `0xC0106207`) real:
-  - `0x11` GET_SERVICE_STATUS_BUFF_SIZE → escribe `4 + Σ(8+len+8)` en out_ptr.
-  - `0x12` GET_SERVICE_STATUS → rellena `{u32 count, entradas[]}`; entrada = `{u64 len, nombre[len], u32 st1=1, u32 st2=0}`.
-- Rebuild en **hmi-base5** (gcc 6.3 / glibc 2.24): el gcc 15.2 del host generaba refs `GLIBC_2.34` que el chroot (ADIT/Genivi6, glibc ≤2.24) rechaza al cargar (`version GLIBC_2.34 not found`). Los binarios nuevos exigen solo GLIBC_2.2.5/2.14/2.17.
-- Limpieza del lab: el tmpfs `/var/volatile/tmp` estaba al **100%** (frames/ 1.9G + 12 `core.RecvBus.*` + `dlt_air33.log` 2.3G) → el `ENOSPC` del `logf` de sbfake4 ocultaba todo rastro. Limpieza → 12% usado.
+### What was implemented
+- **busd**: new op `6` (LIST) — returns `{u32 count}{name\0}...` with all live registered names.
+- **sbfake4**: real `case 7` (CONTROL `0xC0106207`):
+  - `0x11` GET_SERVICE_STATUS_BUFF_SIZE → writes `4 + Σ(8+len+8)` to out_ptr.
+  - `0x12` GET_SERVICE_STATUS → fills `{u32 count, entries[]}`; entry = `{u64 len, name[len], u32 st1=1, u32 st2=0}`.
+- Rebuild on **hmi-base5** (gcc 6.3 / glibc 2.24): the host gcc 15.2 generated `GLIBC_2.34` refs that the chroot (ADIT/Genivi6, glibc ≤2.24) rejects at load (`version GLIBC_2.34 not found`). The new binaries require only GLIBC_2.2.5/2.14/2.17.
+- Lab cleanup: the tmpfs `/var/volatile/tmp` was at **100%** (frames/ 1.9G + 12 `core.RecvBus.*` + `dlt_air33.log` 2.3G) → the `ENOSPC` from sbfake4's `logf` was hiding every trace. Cleanup → 12% used.
 
-### [V] Flujo verificado end-to-end (el breakthrough)
-1. AIRPlayer registra `HMI@ServiceManager` + `HOME_COMMON@PRCMService`.
-2. El app envía `SubscribeOps` a `ServiceManager@ServiceManager` pidiendo `DeviceServiceStatusHistoryProperty`.
-3. **Eso dispara en service_manager**: `CONTROL 0x11 → BUFF_SIZE=754`, luego `CONTROL 0x12 → STATUS=18 entradas` (sbfake4 responde desde el LIST de busd).
-4. service_manager arma la history (1085 B JSON) + `SET → SEND` a `HMI@ServiceManager`.
-5. El app la **RECIBE** (`RECV ... DeviceServiceStatusHistoryProperty`, delivered=1084).
-6. El app **reacciona al descubrimiento**: registra `HOME_COMMON@VehicleParameter` (handle 119) + `HOME_COMMON@SystemInformation` (120).
-7. **El app ya no crasheа**: vivo >260 s (antes: exit-101 recurrente a los 53–167 s).
+### [V] End-to-end verified flow (the breakthrough)
+1. AIRPlayer registers `HMI@ServiceManager` + `HOME_COMMON@PRCMService`.
+2. The app sends `SubscribeOps` to `ServiceManager@ServiceManager` asking for `DeviceServiceStatusHistoryProperty`.
+3. **That fires inside service_manager**: `CONTROL 0x11 → BUFF_SIZE=754`, then `CONTROL 0x12 → STATUS=18 entries` (sbfake4 answers from busd's LIST).
+4. service_manager builds the history (1085 B JSON) + `SET → SEND` to `HMI@ServiceManager`.
+5. The app **RECEIVES it** (`RECV ... DeviceServiceStatusHistoryProperty`, delivered=1084).
+6. The app **reacts to the discovery**: registers `HOME_COMMON@VehicleParameter` (handle 119) + `HOME_COMMON@SystemInformation` (120).
+7. **The app no longer crashes**: alive >260 s (before: recurrent exit-101 at 53–167 s).
 
-Esto confirma la causa raíz de §17/§18: el cliente VehicleParameter del app estaba gateado por un descubrimiento vacío (history/SCManager). Con la history poblada vía CONTROL, el app descubre el servicio + monta su endpoint cliente.
+This confirms the root cause of §17/§18: the app's VehicleParameter client was gated by an empty discovery (history/SCManager). With the history populated via CONTROL, the app discovers the service + mounts its client endpoint.
 
-### [I] Estado actual / siguiente paso
-- El app queda en `WAIT_RECV` — esperando datos de VehicleParameter. Aún **no** envía ningún request a `VehicleParameter@VehicleParameter` (miniprov pasivo: sin RECV nuevo).
-- st1=1/st2=0 bastó para el descubrimiento (el app aceptó la history + registró endpoints). La semántica exacta de esos estados sigue [GAP].
+### [I] Current state / next step
+- The app stays in `WAIT_RECV` — waiting for VehicleParameter data. It still **does not** send any request to `VehicleParameter@VehicleParameter` (passive miniprov: no new RECV).
+- st1=1/st2=0 was enough for the discovery (the app accepted the history + registered endpoints). The exact semantics of those states remain [GAP].
 
 ### [GAP]
-- Cómo recibe el app `grade/carType/dest_part_no`: ¿push a `HOME_COMMON@VehicleParameter` vs subscribe explícito?
-- Formato wire de `Param_Current_Indata` + valores válidos de grade/carType/dest.
-- Siguiente paso: proveedor activo (push `Param_Current_Indata`) → GradeDest renderiza (hito 1 de la plataforma).
+- How the app receives `grade/carType/dest_part_no`: push to `HOME_COMMON@VehicleParameter` vs explicit subscribe?
+- Wire format of `Param_Current_Indata` + valid grade/carType/dest values.
+- Next step: active provider (push `Param_Current_Indata`) → GradeDest renders (platform milestone 1).
 
-## §20 — Hacia el render: formato de datos extraído + el gate exacto del subscribe (2026-12-18, tarde)
+## §20 — Toward the render: data format extracted + the exact subscribe gate (2026-12-18, afternoon)
 
-Sesión de RE profundo del lado **consumidor** (el app): qué datos necesita, en qué formato vienen
-y por qué el app **no llega a suscribirse** a `Param_Current_Indata` aunque ya detecta el servicio.
+Deep RE session on the **consumer** side (the app): what data it needs, in what format it arrives
+and why the app **never gets to subscribe** to `Param_Current_Indata` even though it already detects the service.
 
-Binario RE: `/mnt/g86v14c/usr/etc/hmi_contents/extdir/ServiceContainer.ane/META-INF/ANE/Linux-x86-64/libHMIsvcontainer.so`
-(13 288 240 B, **not stripped, con debug_info** — la fuente principal de esta sección).
+RE binary: `/mnt/g86v14c/usr/etc/hmi_contents/extdir/ServiceContainer.ane/META-INF/ANE/Linux-x86-64/libHMIsvcontainer.so`
+(13 288 240 B, **not stripped, with debug_info** — the main source for this section).
 
-### [V] Formato wire de `Param_Current_Indata` (extraído del decode real, no de strings)
+### [V] Wire format of `Param_Current_Indata` (extracted from the real decode, not from strings)
 
 `vehicleparameter_u::Param_Current_IndataProperty::decode_STR_Param_Indata(json_t*, vehicle_parameter::_STR_Param_Indata&)`
-@**0x4b8d70**. Las 13 claves JSON que espera:
+@**0x4b8d70**. The 13 JSON keys it expects:
 
 ```
 pid, ppw, car_mode_year, mac_addr, bd_addr, serial_no, part_no,
@@ -552,347 +552,347 @@ ship_date, car_name, grade, dest_part_no, car_type, process_assy_no
 - GradeDest (SWF `Director20FHI.swf`, clase `framework.vehicleparameter:GradeDest`) consume
   **`grade`, `car_type`, `dest_part_no`** (+ fallbacks `defaultGrade`/`defaultCarType`, layout
   `layoutList_for_BaseGrade`). Handler: `GradeDest.Param_Current_IndataHandler`.
-- Envelope del mensaje (mismo patrón que la history): `{"msg":{"route":{"type":"OverWriteStatus",
+- Message envelope (same pattern as the history): `{"msg":{"route":{"type":"OverWriteStatus",
   "from":"VehicleParameter@VehicleParameter","to":"HOME_COMMON@VehicleParameter","id":"0"},
-  "api":{"name":"Param_Current_Indata","type":"Property","ver":1,"minor_ver":1,"valid":true,"param":{...13 claves...}}}}`.
-- Decode del history confirmado: `sc::DeviceServiceStatusHistoryProperty::decode_DeviceServiceStatusHistoryInfo`
-  lee `device`, `services[]`, `reg_cnt`, `unreg_cnt` (+ envelope `ver/minor_ver/valid/param`).
+  "api":{"name":"Param_Current_Indata","type":"Property","ver":1,"minor_ver":1,"valid":true,"param":{...13 keys...}}}}`.
+- History decode confirmed: `sc::DeviceServiceStatusHistoryProperty::decode_DeviceServiceStatusHistoryInfo`
+  reads `device`, `services[]`, `reg_cnt`, `unreg_cnt` (+ envelope `ver/minor_ver/valid/param`).
 
-### [V] El app SÍ detecta el servicio — DLT lo prueba
+### [V] The app DOES detect the service — DLT proves it
 
-`dlt_air33.log` (contextos `2AHM`/`2BHM`):
+`dlt_air33.log` (contexts `2AHM`/`2BHM`):
 ```
 VehicleParameter Service Start on GradeDest
 validateInitializeCompleteCheck() isLoadedAllwords:true gradeDest.initialzed:false
 ```
-- El evento "service start" **dispara** (la opción B funciona a nivel de evento).
-- AllWords: recursos presentes en el rootfs (`usr/etc/hmi_contents/resource/allWords/*.xml`) y
-  `isLoadedAllwords:true` → **no son el bloqueo**.
-- **`gradeDest.initialzed` se queda en `false`** → GradeDest nunca renderiza.
+- The "service start" event **fires** (option B works at the event level).
+- AllWords: resources present in the rootfs (`usr/etc/hmi_contents/resource/allWords/*.xml`) and
+  `isLoadedAllwords:true` → **they are not the blocker**.
+- **`gradeDest.initialzed` stays `false`** → GradeDest never renders.
 
-### [V] Trace de bus: el app nunca se suscribe ni pide datos
+### [V] Bus trace: the app never subscribes nor requests data
 
-`sbfake37.log` completo (app pid 3076532): `REG_EX` PRCMService/HMI@ServiceManager/VehicleParameter/
-SystemInformation + 1× SEND (SubscribeOps history) + RECV history + **nada más** (solo WAIT_RECV).
-- Push de prueba manual (script Python al broker con `sudo -n`, el socket es de root):
-  `Param_Current_Indata` a `HOME_COMMON@VehicleParameter` → **entregado por el bus** (delivered=273)
-  pero **cero reacción** del app. [I] El router `sc::` descarta mensajes de property a la que no se
-  está suscripto → sin subscribe no hay consumo de datos. El candado es el subscribe, no los datos.
+`sbfake37.log` full (app pid 3076532): `REG_EX` PRCMService/HMI@ServiceManager/VehicleParameter/
+SystemInformation + 1× SEND (SubscribeOps history) + RECV history + **nothing else** (only WAIT_RECV).
+- Manual test push (Python script to the broker with `sudo -n`, the socket is root-owned):
+  `Param_Current_Indata` to `HOME_COMMON@VehicleParameter` → **delivered by the bus** (delivered=273)
+  but **zero reaction** from the app. [I] The `sc::` router drops messages for a property it is not
+  subscribed to → without a subscribe there is no data consumption. The lock is the subscribe, not the data.
 
-### [V] Gate exacto del subscribe — `sc::ServiceFacade::Start()` (ANE del app)
+### [V] Exact subscribe gate — `sc::ServiceFacade::Start()` (app ANE)
 
-`ServiceFacade::Start()` @**0x4d8a64** — cascade de 4 gates antes de `ServiceSubscriber::Subscribe`
-@0x4dbe24 (el que emite el `SubscribeOps` real):
-1. **`0xc4` ≠ 0** (flag initialized). Lo setea `ServiceFacade::Initialize` @0x4d853a
-   (`movb $0x1,0xc4` @0x4d8701, tras `SCManager::Initialize(BaseBuildImpl*)`).
-2. **`SCManager::GetObject(GetName())` ≠ null** — si es null, Start es no-op (sale).
+`ServiceFacade::Start()` @**0x4d8a64** — cascade of 4 gates before `ServiceSubscriber::Subscribe`
+@0x4dbe24 (the one emitting the real `SubscribeOps`):
+1. **`0xc4` ≠ 0** (initialized flag). Set by `ServiceFacade::Initialize` @0x4d853a
+   (`movb $0x1,0xc4` @0x4d8701, after `SCManager::Initialize(BaseBuildImpl*)`).
+2. **`SCManager::GetObject(GetName())` ≠ null** — if null, Start is a no-op (returns).
 3. **`SCManager::Setup(name)` ≥ 0** — Setup = GetObject + `BaseService::StartService`.
-4. **`0xc0` == 1** — `_SERVICE_TYPE` del facade. El ctor `ServiceFacade(_SERVICE_TYPE)` @0x4d8cf8
-   guarda `esi` en `0xc0` (`mov %esi,%r12d` → `mov %r12d,0xc0(%rbx)` @0x4d8d97).
+4. **`0xc0` == 1** — the facade's `_SERVICE_TYPE`. The ctor `ServiceFacade(_SERVICE_TYPE)` @0x4d8cf8
+   stores `esi` into `0xc0` (`mov %esi,%r12d` → `mov %r12d,0xc0(%rbx)` @0x4d8d97).
 
-Estructuras de apoyo:
-- `SCManager::GetObject` @0x4d7cae = búsqueda en `std::map<string, BaseService*>` (rb_tree find).
-- `SCManager::Initialize(BaseBuildImpl*)` @0x4d7ed0 **inserta** el servicio en el mapa
-  (`map::operator[]`); también existe `SCManager::AddObject` @0x4d7f94.
-- `sc::VehicleParameterUserBuilder::MakeService` @0xd7d6e arma el nombre
-  **`VehicleParameter@VehicleParameter`** (string @0x4e7978; sufijo `@VehicleParameter` @0x4e7988)
-  y crea el `BaseService` + vtable `sc::VehicleParameterUser` (@0x962a08).
-- `BaseBuilder` ctor @0xd14ba guarda el tipo de servicio en `0x8(%rdi)` (`mov %esi,0x8(%rdi)`).
-- `ServiceFacade::CheckServiceStatus()` @0x4d8e10 lee `DeviceServiceStatusHistoryProperty::Getstatus()`
-  y dispara la señal boost `servicemanager::ServiceState` — es la que alimenta a GradeDest (el
-  "service start" del DLT sale de aquí).
-- Constructores del builder VehicleParameterUser (refs a su vtable 0x962a60): **0xd1796 y 0xd27da**.
-  `VehicleParameterBuildImpl` (vtable 0x962a90): refs en 0xd0bc0 y 0xd6d49.
+Support structures:
+- `SCManager::GetObject` @0x4d7cae = lookup in `std::map<string, BaseService*>` (rb_tree find).
+- `SCManager::Initialize(BaseBuildImpl*)` @0x4d7ed0 **inserts** the service into the map
+  (`map::operator[]`); `SCManager::AddObject` @0x4d7f94 also exists.
+- `sc::VehicleParameterUserBuilder::MakeService` @0xd7d6e builds the name
+  **`VehicleParameter@VehicleParameter`** (string @0x4e7978; suffix `@VehicleParameter` @0x4e7988)
+  and creates the `BaseService` + vtable `sc::VehicleParameterUser` (@0x962a08).
+- `BaseBuilder` ctor @0xd14ba stores the service type in `0x8(%rdi)` (`mov %esi,0x8(%rdi)`).
+- `ServiceFacade::CheckServiceStatus()` @0x4d8e10 reads `DeviceServiceStatusHistoryProperty::Getstatus()`
+  and fires the boost signal `servicemanager::ServiceState` — the one feeding GradeDest (the
+  DLT "service start" comes from here).
+- VehicleParameterUser builder constructors (refs to its vtable 0x962a60): **0xd1796 and 0xd27da**.
+  `VehicleParameterBuildImpl` (vtable 0x962a90): refs at 0xd0bc0 and 0xd6d49.
 
-### [I] Lectura
+### [I] Reading
 
-El app detecta el servicio (history poblada → ServiceState → GradeDest sabe que arrancó), monta el
-endpoint cliente, pero **el facade del cliente VehicleParameter no llega al subscribe**: algo de la
-cascade (probablemente gate 2 — el servicio `VehicleParameter@VehicleParameter` no está en el mapa
-del SCManager del app, o gate 4 — el `_SERVICE_TYPE` no es 1) lo frena. Hasta que eso pase,
-`gradeDest.initialzed` queda false y ningún push se consume.
+The app detects the service (populated history → ServiceState → GradeDest knows it started), mounts the
+client endpoint, but **the VehicleParameter client facade never reaches the subscribe**: something in the
+cascade (probably gate 2 — the `VehicleParameter@VehicleParameter` service is not in the SCManager map
+of the app, or gate 4 — `_SERVICE_TYPE` is not 1) holds it back. Until that happens,
+`gradeDest.initialzed` stays false and no push is consumed.
 
-### [GAP] — siguiente paso concreto (ordenado)
+### [GAP] — concrete next step (ordered)
 
-1. **Fijar el `_SERVICE_TYPE` de VehicleParameterUserBuilder**: disasm 0xd1796 y 0xd27da (quién lo
-   construye y qué `esi` pasa al ctor BaseBuilder). Si ≠ 1 → el gate 4 lo explica todo.
-2. **Ver quién inserta `VehicleParameter@VehicleParameter` en el mapa del SCManager** (¿Initialize
-   vía `VehicleParameterBuildImpl`? ¿AddObject?) y si eso corre en el lab.
-3. Si los gates pasan: push `Param_Current_Indata` con las **13 claves** (formato [V] de arriba) a
-   `HOME_COMMON@VehicleParameter` → GradeDest debería renderizar (hito 1).
-4. st1/st2 del history: 1/0 bastó para descubrimiento; semántica exacta sigue [GAP] (no bloqueante).
+1. **Pin down the `_SERVICE_TYPE` of VehicleParameterUserBuilder**: disasm 0xd1796 and 0xd27da (who
+   builds it and what `esi` is passed to the BaseBuilder ctor). If ≠ 1 → gate 4 explains everything.
+2. **See who inserts `VehicleParameter@VehicleParameter` into the SCManager map** (Initialize
+   via `VehicleParameterBuildImpl`? AddObject?) and whether that runs in the lab.
+3. If the gates pass: push `Param_Current_Indata` with the **13 keys** ([V] format above) to
+   `HOME_COMMON@VehicleParameter` → GradeDest should render (milestone 1).
+4. History st1/st2: 1/0 was enough for discovery; exact semantics still [GAP] (not blocking).
 
-### Estado del lab al parada (handoff)
+### Lab state at stop (handoff)
 
-- Chroot `/mnt/g86v14c` (solo lectura salvo overlay); rama docs `docs/hmi-lab-visualization-2026-12-18`.
-- Procesos vivos: busd (nuevo, pid 2785342), miniprov python (2865523, VehicleParameter+SystemInformation
-  pasivos), service_manager real con sbfake4 nuevo (2989240), AIRPlayer (3076520/3076532), weston
+- Chroot `/mnt/g86v14c` (read-only except overlay); docs branch `docs/hmi-lab-visualization-2026-12-18`.
+- Live processes: busd (new, pid 2785342), miniprov python (2865523, VehicleParameter+SystemInformation
+  passive), real service_manager with new sbfake4 (2989240), AIRPlayer (3076520/3076532), weston
   nestedHA (1003369) + nest112 (981077), dlt-daemon/dlt-receive.
-- Binarios opcion-B deployados: `/opt/swgl/bin/busd` + `/opt/swgl/lib/sbfake4.so` (compilados en
-  docker `hmi-base5:latest`, gcc 6.3 — **nunca** gcc del host). Backups: `/tmp/busd_old.bak`,
-  `/tmp/sbfake4_old.bak`; fuentes `~/fw-intake/hmi-build/{busd,sbfake4}.c` (+ `.preB.bak`).
-- tmpfs `/var/volatile/tmp` al 12% (limpieza §19). **`/tmp/frames` fue borrado** → recrear el dir
-  para que framedump vuelva a escribir.
-- El socket del broker es de root: clientes Python necesitan `sudo -n python3`.
-- Parches binarios de lab pendientes de restaurar al cerrar: AIRPlayer PT_INTERP (backup
+- Option-B binaries deployed: `/opt/swgl/bin/busd` + `/opt/swgl/lib/sbfake4.so` (compiled in
+  docker `hmi-base5:latest`, gcc 6.3 — **never** the host gcc). Backups: `/tmp/busd_old.bak`,
+  `/tmp/sbfake4_old.bak`; sources `~/fw-intake/hmi-build/{busd,sbfake4}.c` (+ `.preB.bak`).
+- tmpfs `/var/volatile/tmp` at 12% (cleanup §19). **`/tmp/frames` was deleted** → recreate the dir
+  so framedump writes again.
+- The broker socket is root-owned: Python clients need `sudo -n python3`.
+- Lab binary patches pending restore at close: AIRPlayer PT_INTERP (backup
   `~/fw-intake/AIRPlayer.orig.bak`), MySubaruService NOP 0xf375d, libprcm.so jmp 0x2a1f0
   (backup `~/fw-intake/libprcm.so.orig.bak`).
 
-## §21 — Dispatch gap verificado con gdb: solo PRCMServiceUser escucha el bus (2026-12-18, tarde-2)
+## §21 — Dispatch gap verified with gdb: only PRCMServiceUser listens on the bus (2026-12-18, afternoon-2)
 
-Sesión de observación en vivo (gdb attach, **solo breakpoints de observación**, sin parches) sobre
-AIRPlayer relanzado 3 veces (pids 3076532 → 553337 → 1171251; el flujo opción B es **determinista**).
+Live observation session (gdb attach, **observation breakpoints only**, no patches) on
+AIRPlayer relaunched 3 times (pids 3076532 → 553337 → 1171251; the option-B flow is **deterministic**).
 
-### [V] El lab murió dos veces por tmpfs lleno — watchdog instalado
+### [V] The lab died twice from a full tmpfs — watchdog installed
 
-- `dlt_air33.log` crece ~**2 GB cada 17 min** (tormenta DLT) → tmpfs al 100% → ENOSPC → AIRPlayer
-  muerto en silencio (última línea WAIT_RECV, sin crash trace).
-- Fix: `truncate -s 0` + **watchdog** (sesión background) que trunca el log cuando pasa de 1.5 GB
-  cada 20 s. Con el watchdog el tmpfs se mantiene ~37%.
+- `dlt_air33.log` grows ~**2 GB every 17 min** (DLT storm) → tmpfs at 100% → ENOSPC → AIRPlayer
+  dies silently (last line WAIT_RECV, no crash trace).
+- Fix: `truncate -s 0` + **watchdog** (background session) that truncates the log when it passes 1.5 GB
+  every 20 s. With the watchdog the tmpfs stays at ~37%.
 
-### [V] service_manager NO re-notifica cambios de bus en el lab
+### [V] service_manager does NOT re-notify bus changes in the lab
 
-- Test: matar miniprov (PID) y re-registrarlo → handles nuevos 125/126, conn fd cambia 8→11.
-- Resultado: **cero** CONTROL 0x11/0x12 nuevos, cero SET/SEND → el service_manager no se entera.
-- Causa: su arranque llama CONTROL `0xd`/`0xf` (`BUS_CONTROL_SUBSCRIBE_SERVICE_STATUS` /
-  `BUS_CONTROL_SUBSCRIBE_BUS_STATUS`, strings verificados en el binario + `sm::ServiceMonitorImpl::
-  IsDiff/_RegUnreg`) y **sbfake4 los devuelve "no manejado" (return 0)** → la suscripción a cambios
-  del bus no existe en el lab → nunca re-arma ni re-empuja la history tras el arranque.
+- Test: kill miniprov (PID) and re-register it → new handles 125/126, conn fd changes 8→11.
+- Result: **zero** new CONTROL 0x11/0x12, zero SET/SEND → service_manager does not notice.
+- Cause: its startup calls CONTROL `0xd`/`0xf` (`BUS_CONTROL_SUBSCRIBE_SERVICE_STATUS` /
+  `BUS_CONTROL_SUBSCRIBE_BUS_STATUS`, strings verified in the binary + `sm::ServiceMonitorImpl::
+  IsDiff/_RegUnreg`) and **sbfake4 returns them as "not handled" (return 0)** → the subscription to
+  bus changes does not exist in the lab → it never re-arms nor re-pushes the history after startup.
 
-### [V] El despacho runtime está ROTO: solo PRCMServiceUser escucha (hipótesis §16 CONFIRMADA)
+### [V] Runtime dispatch is BROKEN: only PRCMServiceUser listens (§16 hypothesis CONFIRMED)
 
-Experimento: pushes al app con gdb attachado (breakpoints que loguean sin parar, `stop()->False`).
+Experiment: pushes to the app with gdb attached (breakpoints that log without stopping, `stop()->False`).
 
-1. Push `DeviceServiceStatusHistoryProperty` (397 B, formato §20) a `HMI@ServiceManager` ×2 →
-   sbfake4 lo entrega (`RECV content=..., delivered=397` en el log del app) pero **cero hits** en
+1. Push `DeviceServiceStatusHistoryProperty` (397 B, §20 format) to `HMI@ServiceManager` ×2 →
+   sbfake4 delivers it (`RECV content=..., delivered=397` in the app log) but **zero hits** in
    `DeviceServiceStatusHistoryProperty::OnReceiveMessage` / `Setstatus` / `ServiceFacade::OnMessage`.
-2. Ráfaga de 24× `Param_Current_Indata` (13 claves §20) a `HOME_COMMON@VehicleParameter` →
-   **24/24 hits de `BaseService::OnMessage` con `this` = PRCMServiceUser** (vtable +0x961c70 leída
-   de `$rdi` en vivo) y **nada más**.
-3. Dentro de `BaseService::OnMessage` @0x4d45cc: `GetOpsOp(key)` → `GetOperationObj(key)` →
-   **null → printf error + drop** (ramas verificadas por disasm). El PRCM user no tiene la
-   operation `Param_Current_Indata` → descarte. `OP_NOT_FOUND_printf` @0x4d4637 hit ×1 (verificado).
+2. Burst of 24× `Param_Current_Indata` (13 keys §20) to `HOME_COMMON@VehicleParameter` →
+   **24/24 hits of `BaseService::OnMessage` with `this` = PRCMServiceUser** (vtable +0x961c70 read
+   from `$rdi` live) and **nothing else**.
+3. Inside `BaseService::OnMessage` @0x4d45cc: `GetOpsOp(key)` → `GetOperationObj(key)` →
+   **null → printf error + drop** (branches verified by disasm). The PRCM user does not have the
+   operation `Param_Current_Indata` → discard. `OP_NOT_FOUND_printf` @0x4d4637 hit ×1 (verified).
 
-**Conclusión [V]:** el pump (`BusAdapter::OnMsgReceiveHandler` @0x4d6daa → lista de listeners)
-despacha a **un único listener: `sc::PRCMServiceUser`**. Ningún push runtime puede llegar a
-`Param_Current_IndataProperty` ni a la history property en este estado. `gradeDest.initialzed:false`
-es consecuencia directa: aunque el AS3 recibe el evento "service start" (vía CheckServiceStatus de
-la history inicial), los DATOS nunca le llegan.
+**Conclusion [V]:** the pump (`BusAdapter::OnMsgReceiveHandler` @0x4d6daa → listener list)
+dispatches to **a single listener: `sc::PRCMServiceUser`**. No runtime push can reach
+`Param_Current_IndataProperty` nor the history property in this state. `gradeDest.initialzed:false`
+is a direct consequence: although the AS3 receives the "service start" event (via CheckServiceStatus of
+the initial history), the DATA never reaches it.
 
-### [V] Arquitectura del registro de listeners (por qué solo PRCM)
+### [V] Listener registration architecture (why only PRCM)
 
-- `BusAdapter::AddEventListener(IEventListener<_ServiceReceiveMsgEventType>*)` se llama desde
+- `BusAdapter::AddEventListener(IEventListener<_ServiceReceiveMsgEventType>*)` is called from
   **`BaseBuilder::Setup`** @0x4d2f5a (tail: `BaseService::AddOperationObj` +
   `BaseOperation::AddEventListener(_ServiceSendMsgEventType)`).
-- `BaseBuilder::Setup` se llama desde **`sc::Director::Create(BaseBuilder*)`** @0x4d794a
-  (secuencia: virtual `MakeService` → `MakeNotifyModule` → virtual → `Setup`).
-- `Director::Create` se dispara al crear cada servicio desde su BuildImpl (SCManager::Initialize).
-- **Un servicio solo es listener del bus si su builder pasó por Director::Create→Setup.** En el lab,
-  solo PRCMServiceUser lo hizo / mantiene su BusAdapter vivo.
+- `BaseBuilder::Setup` is called from **`sc::Director::Create(BaseBuilder*)`** @0x4d794a
+  (sequence: virtual `MakeService` → `MakeNotifyModule` → virtual → `Setup`).
+- `Director::Create` fires when each service is created from its BuildImpl (SCManager::Initialize).
+- **A service is only a bus listener if its builder went through Director::Create→Setup.** In the lab,
+  only PRCMServiceUser did it / keeps its BusAdapter alive.
 
-### [V] La history inicial del arranque NO pasa por el pump — vía síncrona aparte
+### [V] The initial startup history does NOT go through the pump — separate synchronous path
 
-- gdb attachado **antes** de la secuencia de bus del app (3ª corrida): **cero hits** durante todo el
-  arranque en `Initialize`/`Start`/`Subscribe`/`DSH_OnRecv`/`SF_OnMessage`/`BS_OnMessage` — y sin
-  embargo el app consumió la history y reaccionó (REG 129/130 + evento DLT
+- gdb attached **before** the app's bus sequence (3rd run): **zero hits** during the whole
+  startup in `Initialize`/`Start`/`Subscribe`/`DSH_OnRecv`/`SF_OnMessage`/`BS_OnMessage` — yet
+  the app consumed the history and reacted (REG 129/130 + DLT event
   `VehicleParameter Service Start on GradeDest`).
-- **[I]** El intercambio `SubscribeOps`→history del arranque es **síncrono** (SendAndWait dentro del
-  framework sc), separado del pump de eventos. Los pushes no solicitados solo tocarían el pump → drop.
-- **[V]** `ServiceFacade::Start` **no se llama ni una vez** en la ventana observada (incluido el
-  arranque): el subscribe nativo del cliente VehicleParameter ni siquiera se intenta por esta vía.
+- **[I]** The startup `SubscribeOps`→history exchange is **synchronous** (SendAndWait inside the
+  sc framework), separate from the event pump. Unsolicited pushes would only touch the pump → drop.
+- **[V]** `ServiceFacade::Start` **is not called even once** in the observed window (including the
+  startup): the VehicleParameter client's native subscribe is not even attempted via this path.
 
-### [V] Refinamientos del gate §20
+### [V] Refinements of the §20 gate
 
-- `0xd1796` era el **destructor** del builder; la construcción real está en
+- `0xd1796` was the builder's **destructor**; the real construction is in
   `VehicleParameterBuildImpl::Create` @0xd27b2: `GetUserName()` → `mov $0x1,%esi` →
-  `BaseBuilder::BaseBuilder(_SERVICE_TYPE=1)` → **el gate `0xc0==1` de Start es consistente (pasa)**.
-- `ServiceFacade::Initialize` @0x4d853a: `0xc4=1` se setea en **ambas** ramas (type==1 y !=1); la
-  rama type==1 hace `GetObject(name)` y, si es null, `SCManager::Initialize(ServiceManagerUserBuildImpl)`
-  (vtable 0x9a8520) — registra el cliente hacia `<name>@ServiceManager` (§18).
-- `SCManager::Initialize(BaseBuildImpl*)` @0x4d7ed0: virtual `Create` del impl → por cada servicio
-  creado inserta `map[svc->GetName()] = svc` en el SCManager (nombre = virtual del BaseService).
+  `BaseBuilder::BaseBuilder(_SERVICE_TYPE=1)` → **Start's `0xc0==1` gate is consistent (passes)**.
+- `ServiceFacade::Initialize` @0x4d853a: `0xc4=1` is set in **both** branches (type==1 and !=1); the
+  type==1 branch does `GetObject(name)` and, if null, `SCManager::Initialize(ServiceManagerUserBuildImpl)`
+  (vtable 0x9a8520) — registers the client toward `<name>@ServiceManager` (§18).
+- `SCManager::Initialize(BaseBuildImpl*)` @0x4d7ed0: virtual `Create` of the impl → for each created
+  service it inserts `map[svc->GetName()] = svc` into the SCManager (name = BaseService virtual).
 
-### [I] Síntesis del estado real
+### [I] Synthesis of the real state
 
-El app del lab funciona así: (1) arranque síncrono consume la history → AS3 sabe que VehicleParameter
-"arrancó" → (2) el AS3 **debería** suscribirse (`subscribeParamCurrentIndata`) pero el retry nunca
-dispara (cero líneas DLT de retry en 3 corridas) y el native `Start`/`Subscribe` nunca se ejecutan,
-y (3) aunque llegaran datos por push, el pump los descarta (solo PRCM escucha). Tres capas
-encadenadas; la (3) está verificada con gdb, la (2) sigue siendo el gate primario.
+The lab app works like this: (1) synchronous startup consumes the history → AS3 knows VehicleParameter
+"started" → (2) the AS3 **should** subscribe (`subscribeParamCurrentIndata`) but the retry never
+fires (zero retry DLT lines in 3 runs) and the native `Start`/`Subscribe` never run,
+and (3) even if data arrived by push, the pump discards it (only PRCM listens). Three chained
+layers; (3) is verified with gdb, (2) remains the primary gate.
 
-### [GAP] — siguiente paso (reordenado tras §21)
+### [GAP] — next step (reordered after §21)
 
-1. **Capa (2), gate primario:** por qué el retry AS3 `subscribeParamCurrentIndata` nunca dispara.
-   Pistas: el ANE expone APIs al AS3; mirar el binding (llamadas ANE registradas en
-   `libHMIsvcontainer.so`) y qué condición AS3 falta (`gradeDest.initialzed` se setea... ¿con qué?).
-   El DLT no loguea el retry → añadir breakpoints en el entry-point ANE del subscribe (buscar la
-   tabla de funciones exportadas del ANE que el AS3 invoca).
-2. **Capa (3):** hacer que VehicleParameterUser sea listener → averiguar qué invoca
-   `Director::Create` con su builder en runtime (¿la inicialización del cliente AS3→ANE?). Alternativa:
-   stub externo que inyecte por la vía síncrona del arranque (repetir el intercambio SubscribeOps
-   hacia VehicleParameter y contestar como lo haría el servicio real).
-3. Implementar CONTROL `0xd`/`0xf` en sbfake4 (notificación de cambios) — necesario para la mecánica
-   real, pero **no desbloquea solo**: los pushes seguirán cayendo en PRCM hasta resolver (2)/(3-listener).
-4. st1/st2 del history y valores válidos grade/car_type/dest: sigue [GAP], no bloqueante.
+1. **Layer (2), primary gate:** why the AS3 retry `subscribeParamCurrentIndata` never fires.
+   Leads: the ANE exposes APIs to the AS3; look at the binding (ANE calls registered in
+   `libHMIsvcontainer.so`) and which AS3 condition is missing (`gradeDest.initialzed` gets set... with what?).
+   DLT does not log the retry → add breakpoints at the subscribe ANE entry point (find the
+   table of ANE exported functions that the AS3 invokes).
+2. **Layer (3):** make VehicleParameterUser a listener → find out what invokes
+   `Director::Create` with its builder at runtime (the AS3→ANE client initialization?). Alternative:
+   external stub injecting via the startup synchronous path (repeat the SubscribeOps exchange
+   toward VehicleParameter and answer as the real service would).
+3. Implement CONTROL `0xd`/`0xf` in sbfake4 (change notification) — needed for the real
+   mechanics, but **does not unblock alone**: pushes will keep landing in PRCM until (2)/(3-listener) is solved.
+4. History st1/st2 and valid grade/car_type/dest values: still [GAP], not blocking.
 
-### Estado del lab tras §21 (handoff)
+### Lab state after §21 (handoff)
 
-- App vivo: pid 1171251 (3ª corrida), handles bus 127-130; miniprov re-registrado (125/126, fd=11);
-  busd/service_manager/weston/DLT sin cambios.
-- **Watchdog DLT activo** (sesión background, trunca `dlt_air33.log` >1.5 GB cada 20 s) — no matar.
-- Scripts de observación reutilizables en el directorio scratch local: `gdb_obs.py` (breakpoints
-  log-only, editar labels según necesidad), `histpush.py` (push history), `pcipush.py` (push
-  Param_Current_Indata 13 claves a HOME_COMMON@VehicleParameter), payloads en `/tmp/hist_push.txt`
-  y `/tmp/pci_push.txt`. Attach: `sudo -n timeout -s INT <s> gdb -p <pid> -batch -x gdb_obs.py
-  -ex continue -ex detach -ex quit`. Cerrar con SIGINT al PID de gdb (cadena ps: timeout→sudo→
-  timeout→gdb) = detach limpio.
+- App alive: pid 1171251 (3rd run), bus handles 127-130; miniprov re-registered (125/126, fd=11);
+  busd/service_manager/weston/DLT unchanged.
+- **DLT watchdog active** (background session, truncates `dlt_air33.log` >1.5 GB every 20 s) — do not kill.
+- Reusable observation scripts in the local scratch directory: `gdb_obs.py` (breakpoints
+  log-only, edit labels as needed), `histpush.py` (history push), `pcipush.py` (push
+  Param_Current_Indata 13 keys to HOME_COMMON@VehicleParameter), payloads in `/tmp/hist_push.txt`
+  and `/tmp/pci_push.txt`. Attach: `sudo -n timeout -s INT <s> gdb -p <pid> -batch -x gdb_obs.py
+  -ex continue -ex detach -ex quit`. Close with SIGINT to the gdb PID (ps chain: timeout→sudo→
+  timeout→gdb) = clean detach.
 
 
-## §22 — El HMI tiene modo dev integrado: Win/Mac → defaults sin bus (2026-12-18, noche)
+## §22 — The HMI has a built-in dev mode: Win/Mac → defaults without bus (2026-12-18, night)
 
-Contexto: el owner muestra screenshot de un colaborador con **el HMI renderizando en QEMU** (home con
-Radio/Media/Phone/Apps/Settings/Maintenance/Add Shortcut, en inglés). Pregunta: ¿lo hizo diferente
-al RE del dispatch?
+Context: the owner shows a screenshot from a collaborator with **the HMI rendering in QEMU** (home with
+Radio/Media/Phone/Apps/Settings/Maintenance/Add Shortcut, in English). Question: did they do it differently
+from the dispatch RE?
 
-### [V] El SWF tiene fallback de desarrollo — decompilado con FFDec
+### [V] The SWF has a development fallback — decompiled with FFDec
 
-- SWFs decompilados: `Director20FHI.swf` (app) + los dos `library.swf` del `ServiceContainer.ane`
-  (default + `META-INF/ANE/Linux-x86-64/` — el real de plataforma, 3.5 MB; ahí vive el
-  `ServiceConnect` con `ExtensionContext`).
-- `utils::DevelopmentEnvironmentSupport.isDevelopmentEnvironment` = **`Capabilities.os` empieza
-  por "Win" o "Mac"** (el SO del host donde corre el runtime AIR). En Linux → false.
-- Con dev-mode **true**, estas clases saltan el bus por completo:
-  - `GradeDest.initialize()`: no espera subscribe ni datos → `Param_Current_Indata.isValid()`
+- Decompiled SWFs: `Director20FHI.swf` (app) + the two `library.swf` of the `ServiceContainer.ane`
+  (default + `META-INF/ANE/Linux-x86-64/` — the real platform one, 3.5 MB; that is where the
+  `ServiceConnect` with `ExtensionContext` lives).
+- `utils::DevelopmentEnvironmentSupport.isDevelopmentEnvironment` = **`Capabilities.os` starts
+  with "Win" or "Mac"** (the OS of the host where the AIR runtime runs). On Linux → false.
+- With dev-mode **true**, these classes skip the bus entirely:
+  - `GradeDest.initialize()`: does not wait for subscribe nor data → `Param_Current_Indata.isValid()`
     (false) → **defaults `grade=3, dest=1, carType=4`** → `initialized=true`.
-  - `SystemLanguage.as:87` y `ThemeSelector.as:83` → idioma/tema por defecto (inglés — el
-    screenshot del colaborador está en inglés).
-  - `HomeMenuPresenter.as:200` — el grid del home del screenshot tiene rama dev propia.
-- Bridge AS3→nativo (library.swf Linux): `ServiceConnect` crea
-  `ExtensionContext("model.service.basic.ServiceConnect")` y llama
+  - `SystemLanguage.as:87` and `ThemeSelector.as:83` → default language/theme (English — the
+    collaborator's screenshot is in English).
+  - `HomeMenuPresenter.as:200` — the screenshot's home grid has its own dev branch.
+- AS3→native bridge (library.swf Linux): `ServiceConnect` creates
+  `ExtensionContext("model.service.basic.ServiceConnect")` and calls
   `SCCreateService/SCBind/SCManagerSetup/SCSendOpsUpdate/SCGetParameter/SCReceiveDataUpdate/...`
-  (tabla de 9 funcs @0x9a8c20, nombres literales confirmados por relocations). Pump: el nativo
-  dispara `StatusEvent` con cookie → AS3 `statusEventHandler` → `SCReceiveDataUpdate(cookie,
-  OpsDictionary)` → despacha al operation → callback AS3 `update` → property. **En host Win/Mac
-  las ANEs nativas Linux no cargan** → el AS3 cae al stub "default platform" (todo trace+return 0)
-  → `create()/setup()` "funcionan" (0) → con dev-mode true el render sale solo.
-- Lógica AS3 completa de GradeDest (decompilada): `start()` ret 0 → si `ServiceStatus` llega con
-  **`serviceStatus == 2` (SERVICESTATUS_ACTIVE)** → `Param_Current_Indata.subscribe(0)` → cuando
-  la property es válida → `initialized=true`. El evento ACTIVE sale de `checkTargetServiceStatus()`
-  (BaseServiceSingle): busca en la history cacheada el device con `services[]` conteniendo
-  "VehicleParameter" y **`reg_cnt > unreg_cnt`**. La history AS3 es **por device**:
-  `{device, services[], reg_cnt[], unreg_cnt[]}` — NO entradas posicionales [name,device,st1,st2].
+  (table of 9 funcs @0x9a8c20, literal names confirmed by relocations). Pump: the native
+  fires `StatusEvent` with cookie → AS3 `statusEventHandler` → `SCReceiveDataUpdate(cookie,
+  OpsDictionary)` → dispatches to the operation → AS3 `update` callback → property. **On Win/Mac hosts
+  the Linux native ANEs do not load** → the AS3 falls to the "default platform" stub (all trace+return 0)
+  → `create()/setup()` "work" (0) → with dev-mode true the render comes up by itself.
+- Full GradeDest AS3 logic (decompiled): `start()` ret 0 → if `ServiceStatus` arrives with
+  **`serviceStatus == 2` (SERVICESTATUS_ACTIVE)** → `Param_Current_Indata.subscribe(0)` → when
+  the property is valid → `initialized=true`. The ACTIVE event comes from `checkTargetServiceStatus()`
+  (BaseServiceSingle): it looks in the cached history for the device with `services[]` containing
+  "VehicleParameter" and **`reg_cnt > unreg_cnt`**. The AS3 history is **per device**:
+  `{device, services[], reg_cnt[], unreg_cnt[]}` — NOT positional entries [name,device,st1,st2].
 
-### [I] Qué hizo probablemente el colaborador
+### [I] What the collaborator probably did
 
-1. **HMI como app AIR de escritorio sobre Windows/Mac** (o VM Windows en QEMU — el título de la
-   ventana): `Capabilities.os`=Win → dev-mode → todo con defaults → render inmediato sin bus.
-2. **VM completa** donde el `service_bus.ko` — driver **software**, no necesita hardware — funciona
-   de verdad: todos los servicios arrancan, se registran como listeners, history real del driver,
-   dispatch completo. Nuestro chroot no puede replicarlo tal cual: sbfake4 sustituye el driver y
-   solo lanzamos un subconjunto de servicios → dispatch queda en PRCM (§21).
-- El inglés + defaults del screenshot apuntan a la variante 1 (dev-mode). [GAP]: confirmar setup.
+1. **HMI as a desktop AIR app on Windows/Mac** (or a Windows VM in QEMU — the window
+   title): `Capabilities.os`=Win → dev-mode → everything with defaults → immediate render without bus.
+2. **Full VM** where `service_bus.ko` — a **software** driver, needs no hardware — works
+   for real: all services start, register as listeners, real driver history,
+   full dispatch. Our chroot cannot replicate it as-is: sbfake4 replaces the driver and
+   we only launch a subset of services → dispatch stays in PRCM (§21).
+- The English + defaults in the screenshot point to variant 1 (dev-mode). [GAP]: confirm setup.
 
-### [V] Atajo potencial para NUESTRO lab (pendiente de decisión del owner)
+### [V] Potential shortcut for OUR lab (pending owner decision)
 
-El check es `Capabilities.os.substring(0,3)=="Win"||"Mac"`. Si el string de SO que devuelve el
-runtime AIR del HU (binario `AIRPlayer`/libs del chroot, hoy "Linux") se parchea **con backup**
-(misma disciplina que la cirugía PT_INTERP de §15) → `isDevelopmentEnvironment` true →
-GradeDest/SystemLanguage/Theme/HomeMenu se auto-inicializan con defaults → **el HMI real
-renderizaría en el chroot sin resolver el dispatch §21**. Suficiente para el hito de estética/
-apps UI; NO ejercita el stack de datos real (para eso: §21 o la VM completa).
+The check is `Capabilities.os.substring(0,3)=="Win"||"Mac"`. If the OS string returned by the
+HU's AIR runtime (binary `AIRPlayer`/chroot libs, today "Linux") is patched **with backup**
+(same discipline as the §15 PT_INTERP surgery) → `isDevelopmentEnvironment` true →
+GradeDest/SystemLanguage/Theme/HomeMenu self-initialize with defaults → **the real HMI
+would render in the chroot without resolving the §21 dispatch**. Enough for the aesthetics/
+apps UI milestone; does NOT exercise the real data stack (for that: §21 or the full VM).
 
-### [GAP] → actualizado con info del owner (mismo día)
+### [GAP] → updated with owner info (same day)
 
-- El colaborador estaba probando **CarPlay wireless con un iPhone real** → consistente con la
-  variante 2 (VM con el guest Linux completo): el home del screenshot ES el HMI Linux
-  (Director20FHI — texturas `Home_SwIcon_Maintenance` y handlers verificados en el AS3
-  decompilado). Para iPhone real por Wi-Fi en QEMU hace falta un AP real: lo habitual es
-  USB-passthrough de un dongle al guest (hostapd) o CarPlay por USB. [GAP]: método exacto del
-  colega (¿dongle pasado a la VM? ¿imagen/QEMU flags?).
-- Observación v9 (attach pre-boot con launcher retrasado `launch_air_slow.sh` en
-  `/var/volatile/tmp/`) cerró con 0 hits — el pid STOPPED volvió a ser el equivocado (el launcher
-  padre); repetir apuntando al pid hijo si se retoma esa vía.
-- NOTA repo: la rama fue reseteada a origin/main (merges squash #73-#75) y los commits locales del
-  lab quedaron huérfanos; recuperados en commit de restauración + este §22. Sigue SIN push.
+- The collaborator was testing **CarPlay wireless with a real iPhone** → consistent with
+  variant 2 (VM with the full Linux guest): the screenshot's home IS the Linux HMI
+  (Director20FHI — `Home_SwIcon_Maintenance` textures and handlers verified in the decompiled
+  AS3). For a real iPhone over Wi-Fi in QEMU a real AP is needed: the usual way is
+  USB-passthrough of a dongle to the guest (hostapd) or CarPlay over USB. [GAP]: the colleague's
+  exact method (dongle passed to the VM? image/QEMU flags?).
+- v9 observation (pre-boot attach with delayed launcher `launch_air_slow.sh` in
+  `/var/volatile/tmp/`) ended with 0 hits — the STOPPED pid was again the wrong one (the parent
+  launcher); repeat pointing at the child pid if that path is resumed.
+- Repo note: the branch was reset to origin/main (squash merges #73-#75) and the lab's local commits
+  were orphaned; recovered in a restoration commit + this §22. Still NOT pushed.
 
-## §23 — VM FULL-SYSTEM: el guest Linux completo arranca con systemd + service_bus real (2026-12-18, noche-2)
+## §23 — FULL-SYSTEM VM: the full Linux guest boots with systemd + real service_bus (2026-12-18, night-2)
 
-Cierre de la sesión: la emulación completa (guest v14 real, todo systemd) está **arrancada y con
-el bus real funcionando**; la ruta de display (puente wayland guest→host) está conectada
-a nivel de transporte. Quedan pendientes los recursos Wayland entre kernels y la presentación de un frame. El owner pidió documentar y parar aquí.
+Session close: the full emulation (real v14 guest, all systemd) is **booted and with
+the real bus working**; the display path (wayland guest→host bridge) is connected
+at the transport level. Pending: Wayland resources across kernels and presenting a frame. The owner asked to document and stop here.
 
-### [V] La imagen VM es el rootfs REAL completo (no recortada)
+### [V] The VM image is the FULL REAL rootfs (not trimmed)
 
-- `vmtest_rfs.img` = **3.67 GB ext4, copia del rootfs v14 real** (no la "trimada" que creíamos):
-  231 unidades systemd, `/usr/etc/hmi_contents/` (Director20FHI + VIEW_MODEs), AIRPlayer,
-  `/usr/bin/weston`, `/lib/modules/denso/service_bus.ko`, `/usr/lib64/mesadri` (solo
-  `i915_dri.so`+`i965_dri.so` — **sin swrast**).
-- Boot REAL en QEMU (q35, `-accel kvm`, kernel `NAVIHVOS_09_bzImage`, root=/dev/vda): systemd →
-  `multi-user.target` → **`service_bus_load` carga el `.ko` → `/dev/service_bus` (chr 247:0)
-  existe**, `service_manager` **active**, `stc` **active** (ver abajo), `bus_proxy` falla (exit
-  55, no fatal). Sin `init=/bin/sh`.
-- Cmdline usado: `systemd.mask=mount-data.service mount-pdm.service adobeair.service
-  weston.service` (sin particiones de datos ni GPU en la VM; AIRPlayer se lanza a mano).
+- `vmtest_rfs.img` = **3.67 GB ext4, copy of the real v14 rootfs** (not the "trimmed" one we thought):
+  231 systemd units, `/usr/etc/hmi_contents/` (Director20FHI + VIEW_MODEs), AIRPlayer,
+  `/usr/bin/weston`, `/lib/modules/denso/service_bus.ko`, `/usr/lib64/mesadri` (only
+  `i915_dri.so`+`i965_dri.so` — **no swrast**).
+- REAL boot in QEMU (q35, `-accel kvm`, kernel `NAVIHVOS_09_bzImage`, root=/dev/vda): systemd →
+  `multi-user.target` → **`service_bus_load` loads the `.ko` → `/dev/service_bus` (chr 247:0)
+  exists**, `service_manager` **active**, `stc` **active** (see below), `bus_proxy` fails (exit
+  55, not fatal). Without `init=/bin/sh`.
+- Cmdline used: `systemd.mask=mount-data.service mount-pdm.service adobeair.service
+  weston.service` (no data partitions nor GPU in the VM; AIRPlayer is launched manually).
 
-### [V] Ediciones offline a la imagen (reproducibles)
+### [V] Offline edits to the image (reproducible)
 
-1. `serial-shell.service` (shell en ttyS0, Restart=always) habilitada en
-   `multi-user.target.wants` — systemd NO da shell en consola serie por defecto (con
-   `init=/bin/sh` la teníamos; con systemd real el serial quedaba mudo).
+1. `serial-shell.service` (shell on ttyS0, Restart=always) enabled in
+   `multi-user.target.wants` — systemd does NOT give a shell on the serial console by default (with
+   `init=/bin/sh` we had it; with real systemd the serial stayed mute).
 2. `/opt/swgl/lib` (108 MB: libEGL/GLESv2/libLLVM-3.9/libdrm + `dri/{swrast,kms_swrast}_dri.so`
-   de 62 MB) y `/opt/swgl/hb/ld.so` copiados del host al MISMO path del rootfs.
-3. `/opt/hmi_vm/bridge.py` (puente unix↔TCP) y `/opt/hmi_vm/hmi_launch.sh` (env del chroot:
+   62 MB) and `/opt/swgl/hb/ld.so` copied from the host to the SAME rootfs path.
+3. `/opt/hmi_vm/bridge.py` (unix↔TCP bridge) and `/opt/hmi_vm/hmi_launch.sh` (chroot env:
    `LD_LIBRARY_PATH=/opt/swgl/lib:/usr/lib64:/usr/etc/adobeair/lib`,
    `LIBGL_DRIVERS_PATH=/opt/swgl/lib/dri`, `GALLIUM_DRIVER=softpipe`,
    `LIBGL_ALWAYS_SOFTWARE=1`, `WAYLAND_DISPLAY=/tmp/wbridge.sock`).
 
-### [V] CORRECCIONES de info anterior
+### [V] CORRECTIONS to earlier info
 
-- **AIRPlayer NO lleva parche PT_INTERP**: interp del binario del chroot idéntico al backup
-  (`/lib64/ld-linux-x86-64.so.2`). Corre tal cual con el ld del rootfs (glibc 2.24); las libs GL
-  de `/opt/swgl/lib` cargan bajo ese glibc (probado: chroot y ahora VM).
-- **virtio-net-pci PANIQUEA este kernel** (ya estaba en la guía §1 — lo violé al añadirlo): red
-  correcta = **`usb-net` por hotplug** desde el monitor (`device_add usb-net,id=net0,netdev=n0`)
-  → guest ve `usb0` (driver `cdc_ether`) → `udhcpc -i usb0` → 10.0.2.15/24 gw 10.0.2.2.
-  Confirmado funcionando.
-- La config del kernel NO es extraíble del bzImage: `IKCFG_ST` existe pero el stream gzip lleva
-  flags reservados + "FNAME" binario (mangle Denso) → abandonado (no es un rabbit hole rentable).
+- **AIRPlayer carries NO PT_INTERP patch**: the chroot binary's interp is identical to the backup
+  (`/lib64/ld-linux-x86-64.so.2`). It runs as-is with the rootfs ld (glibc 2.24); the GL libs
+  from `/opt/swgl/lib` load under that glibc (tested: chroot and now VM).
+- **virtio-net-pci PANICS this kernel** (it was already in guide §1 — I violated it by adding it): correct
+  network = **`usb-net` via hotplug** from the monitor (`device_add usb-net,id=net0,netdev=n0`)
+  → guest sees `usb0` (driver `cdc_ether`) → `udhcpc -i usb0` → 10.0.2.15/24 gw 10.0.2.2.
+  Confirmed working.
+- The kernel config is NOT extractable from the bzImage: `IKCFG_ST` exists but the gzip stream carries
+  reserved flags + binary "FNAME" (Denso mangle) → abandoned (not a profitable rabbit hole).
 
-### [V] stc exige la IP del HU en el loopback del guest
+### [V] stc requires the HU IP on the guest loopback
 
-`stc` no arranca (o el app queda en `SYN_SENT` a `172.16.21.2:54534/65004`) si el guest no tiene
-la IP. Fix: `ifconfig lo:0 172.16.21.2 netmask 255.255.255.255 up` + `systemctl restart stc` →
-active. (En el lab chroot esa IP vivía en el `lo` del host — mismo patrón.)
+`stc` does not start (or the app stays in `SYN_SENT` to `172.16.21.2:54534/65004`) if the guest does not have
+the IP. Fix: `ifconfig lo:0 172.16.21.2 netmask 255.255.255.255 up` + `systemctl restart stc` →
+active. (In the chroot lab that IP lived on the host `lo` — same pattern.)
 
-### [V] Conexión de transporte Wayland entre el guest y el host
+### [V] Wayland transport connection between guest and host
 
-Guest sin GPU ni KMS (kernel i915-gvt no bindea a QEMU; rootfs sin swrast; weston del rootfs solo
-tiene backends drm+wayland). Solución: el AIRPlayer del guest es cliente wayland del **weston del
-host** a través de un puente TCP:
+Guest without GPU nor KMS (i915-gvt kernel does not bind to QEMU; rootfs without swrast; the rootfs weston only
+has drm+wayland backends). Solution: the guest's AIRPlayer is a wayland client of the **host
+weston** through a TCP bridge:
 
 ```
 AIRPlayer(guest) → unix /tmp/wbridge.sock → bridge.py(guest, threads)
   → TCP 10.0.2.2:14444 (slirp) → socat host TCP-LISTEN:14444,fork
-  → unix /mnt/g86v14c/var/volatile/tmp/wldir/nest112 (weston del host, DISPLAY :0)
+  → unix /mnt/g86v14c/var/volatile/tmp/wldir/nest112 (host weston, DISPLAY :0)
 ```
 
-- Estado verificado: cadena completa **ESTABLISHED** (guest `10.0.2.15:41130 → 10.0.2.2:14444`
-  + host `127.0.0.1:36512 → 127.0.0.1:14444`); AIRPlayer vivo y consumiendo CPU (softpipe).
-- Env igual al del chroot (mismo par app↔weston ya probado allí: libwayland guest 0.3.0 contra
-  weston Debian — negociación de versión OK por wire).
-- Comando QEMU final: ver §23 guía actualizada (pendiente volcar a
-  `tools/vm-emulation/`+`vm-setup-guide.md` cuando se retome).
+- Verified state: full chain **ESTABLISHED** (guest `10.0.2.15:41130 → 10.0.2.2:14444`
+  + host `127.0.0.1:36512 → 127.0.0.1:14444`); AIRPlayer alive and consuming CPU (softpipe).
+- Env same as the chroot (same app↔weston pair already tested there: guest libwayland 0.3.0 against
+  Debian weston — version negotiation OK over the wire).
+- Final QEMU command: see §23 of the updated guide (pending dump to
+  `tools/vm-emulation/`+`vm-setup-guide.md` when resumed).
 
-### [GAP] Bloqueador actual: file descriptors de wayland (SCM_RIGHTS)
+### [GAP] Current blocker: wayland file descriptors (SCM_RIGHTS)
 
-`/tmp/air.log`: `file descriptor expected, object (10), message keymap(uhu)` — el puente pasa
-**bytes** pero wayland envía eventos con **fds adjuntos** (keymap de wl_keyboard, buffers shm).
+`/tmp/air.log`: `file descriptor expected, object (10), message keymap(uhu)` — the bridge passes
+**bytes** but wayland sends events with **attached fds** (wl_keyboard keymap, shm buffers).
 The TCP bridge carries bytes across two kernels. Unix-domain SCM_RIGHTS is local to one kernel. A remote Wayland implementation must recreate resources on the receiving side and synchronize buffer contents. Socket establishment is verified; display of a guest frame remains open.
 
-### [GAP] Abiertos menores
+### [GAP] Minor open items
 
-- Listener `127.0.0.1:53000` en el guest (el app abre conexiones locales ahí) — qué servicio es.
-- `bus_proxy.service` exit 55 (¿espera el lado QNX/serial? no bloquea service_manager).
-- Render final en el DISPLAY :0 del host sin verificar (bloqueado por el GAP de fds).
-- El modo dev (§22, patch de `Capabilities.os`) sigue como atajo de render alternativo si el
-  puente con fds no sale; decisión del owner pendiente.
+- Listener `127.0.0.1:53000` in the guest (the app opens local connections there) — which service it is.
+- `bus_proxy.service` exit 55 (waiting for the QNX/serial side? does not block service_manager).
+- Final render on the host DISPLAY :0 unverified (blocked by the fds GAP).
+- The dev mode (§22, `Capabilities.os` patch) remains as an alternative render shortcut if the
+  fds bridge does not work out; owner decision pending.
