@@ -48,7 +48,9 @@ virtio block devices; the rootfs scripts map them:
   the kenpro boot factor from the exfm shared-memory segment `/dev/shm/exfm_shm_001` (exactly
   15 bytes; the od field chars 8–11 = **byte 0**; `KENPRO_BIT = (byte0/2) % 2` — empirically
   `byte0 ∈ {2,3,6,7,…}` → gate 1; retried up to ~30 s when missing/invalid). The factor value
-  is written by the QNX side; the consumer is a Linux script [V].
+  is written by the QNX side; the consumer is a Linux script [V]. The shm *file* is recreated
+  at boot by the guest's own `exfm` service [V — VM dry-run 2026-12-20: file present after a
+  full reboot, `exfm` is a boot service]; who writes byte 0 on a real unit stays [GAP].
 - `ifup_debug_monitor.service` / `ifup_debug_monitor.sh` supervise the interface [V].
 - Naming/trigger: `60-persistent-net-kp.rules` renames a USB netdev matching `KERNEL=="eth*"`
   to `eth_debug` and runs `ifup_debug.sh` — CDC-NCM gadgets enumerate as `usb0` and do
@@ -72,6 +74,17 @@ virtio block devices; the rootfs scripts map them:
   and — if the stock firewall policy blocks it — a small unit re-inserting an ACCEPT rule for
   TCP/5657 at a ~15 s period (the pattern the external source uses against the libiptc blob).
   Nothing reverts these edits, so they persist across power cycles.
+- [V — VM dry-run 2026-12-20] The live patch is confirmed in VM: a full guest reboot keeps the
+  judge patch (forces exit 1 even with the boot factor off), the `authorized_keys` (600,
+  adit-ser) and `sshd.socket`; the socket-activated sshd accepts key login on :5657 as
+  `adit-service` (uid 6498; password auth off). Two corrections to the desk picture:
+  (a) the stock image does not ship `/var/run/sshd` and sshd treats its absence as fatal —
+  `mkdir -p /var/run/sshd` is a required kit step; (b) iptables rules are **not** persistent
+  (kernel memory only: baseline 17 rules back after reboot, chain and DNATs gone, ifup did
+  not run at boot) — the door rules need an ifup execution event (udev/gadget/monitor); the
+  patched gate makes every such run pass. Also: `ifup add` does not return on an
+  interface-less VM after installing the rules (hangs at interface configuration — run under
+  `timeout`; real-unit behavior is a bench item).
 - [I] While no package is flashed, the §7 dump-first golden rule is **not triggered**: the live
   door is a reversible file-level change, and the Linux partition dump (§1) is the experiment
   safety net (rollback = `dd` back), not a flash prerequisite.
@@ -83,6 +96,10 @@ virtio block devices; the rootfs scripts map them:
   SPM 7681/7682, ESTABLISHED,RELATED on `eth_debug`, plus DNATs to the hosted hypervisor
   (172.16.22.2: 5656→SSH, 3491→DLT, 10000–10005 gdb, 8000 Momentics) and configures
   `eth_debug` 192.168.3.55/24 + `eth_exter` 172.16.22.3/24. The gate is the only barrier.
+  **VM-verified (2026-12-20 dry-run, stock scripts + patched gate):** +7 INPUT rules (17→24),
+  chain `ETH_DBG_I` created but empty (0 references — the rules live in INPUT, not the chain),
+  all four DNATs present in nat PREROUTING, `ip_forward=1`, re-run guard idempotent
+  (`Chain already exists` + kmsg `packetfilter is already created`, no duplication).
   - [GAP] libiptc blob ordering at boot: if `tcf_network_manager` reloads after `ifup_debug`
     ran, the rules could be flushed — test in VM (runbook phase 3); if confirmed, the ~15 s
     re-insert unit pattern (external source) applies.
@@ -109,4 +126,5 @@ virtio block devices; the rootfs scripts map them:
 - Access living doc (`docs/access/README.md`, PR #96): integrate this note into the evidence log
   once that section lands on main.
 - Prototype kit: `tools/vm-door-kit/` (live-door patch, exfm injector, phased VM runbook,
-  dump/restore rehearsal) — desk status, pending first VM run.
+  dump/restore rehearsal) — **VM dry-run completed 2026-12-20: all phases executed; results,
+  the kit verification fix, and the serial-harness lessons live in the runbook.**

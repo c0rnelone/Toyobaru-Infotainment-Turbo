@@ -74,7 +74,7 @@ UDEV_RULES="$ROOT/etc/udev/rules.d/60-persistent-net-kp.rules"
 # ---------- verify-only ----------
 if [ "$VERIFY_ONLY" -eq 1 ]; then
     echo "--- state report (no changes) ---"
-    echo "judge_kenpro final line: $(tail -1 "$JUDGE")"
+    echo "judge_kenpro final line: $(grep -v '^[[:space:]]*$' "$JUDGE" | tail -n 1)"
     if [ -f "$SSHD_CFG" ]; then
         echo "sshd PasswordAuthentication: $(grep -E '^#?PasswordAuthentication' "$SSHD_CFG" | tail -1)"
         echo "sshd PermitRootLogin:        $(grep -E '^#?PermitRootLogin' "$SSHD_CFG" | tail -1)"
@@ -104,13 +104,19 @@ backup() {
 }
 
 # ---------- edit 1: judge_kenpro gate ----------
+# NOTE: verification must not rely on `tail -1` — the stock script may end with
+# trailing blank lines (tail then returns an empty last line). Check by content:
+# the KENPRO_BIT exit must be gone and an 'exit 1' line present.
 backup "$JUDGE"
-if tail -1 "$JUDGE" | grep -q 'exit 1'; then
-    echo "[1/4] judge_kenpro.sh: already patched (exit 1)"
-elif grep -q 'exit ${KENPRO_BIT}' "$JUDGE"; then
+if grep -q 'exit ${KENPRO_BIT}' "$JUDGE"; then
     sed -i 's/^exit ${KENPRO_BIT}$/exit 1/' "$JUDGE"
-    tail -1 "$JUDGE" | grep -q '^exit 1$' || die "judge_kenpro patch failed verification"
-    echo "[1/4] judge_kenpro.sh: patched (exit \${KENPRO_BIT} -> exit 1)"
+    if grep -q '^exit 1$' "$JUDGE" && ! grep -q 'exit ${KENPRO_BIT}' "$JUDGE"; then
+        echo "[1/4] judge_kenpro.sh: patched (exit \${KENPRO_BIT} -> exit 1)"
+    else
+        die "judge_kenpro patch failed verification"
+    fi
+elif grep -q '^exit 1$' "$JUDGE"; then
+    echo "[1/4] judge_kenpro.sh: already patched (exit 1 present, no KENPRO_BIT exit)"
 else
     die "unexpected judge_kenpro.sh content — stock script differs from corpus; aborting (no changes kept beyond backups)"
 fi
