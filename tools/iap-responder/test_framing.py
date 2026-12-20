@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""test_framing.py — self-tests offline del framing iAP2 + end-to-end contra fake_hu.
+"""test_framing.py — offline self-tests of iAP2 framing + end-to-end against fake_hu.
 
-Sin hardware. Ejecutar:  python3 test_framing.py
+No hardware. Run:  python3 test_framing.py
 """
 import os
 import struct
@@ -49,105 +49,105 @@ def check(name, cond, detail=""):
 
 
 def test_checksums():
-    print("checksums 8-bit complemento a dos")
-    check("sum(cubierto)+ck == 0 mod 256", (sum(b"\x01\x02\x03") + cksum8(b"\x01\x02\x03")) % 256 == 0)
-    check("caso borde vacio", cksum8(b"") == 0)
-    check("caso ff", (0xFF + cksum8(b"\xff")) % 256 == 0)
+    print("8-bit two's complement checksums")
+    check("sum(covered)+ck == 0 mod 256", (sum(b"\x01\x02\x03") + cksum8(b"\x01\x02\x03")) % 256 == 0)
+    check("empty edge case", cksum8(b"") == 0)
+    check("ff case", (0xFF + cksum8(b"\xff")) % 256 == 0)
 
 
 def test_link_packet_roundtrip():
-    print("encode/decode paquetes link layer")
-    # SYN con payload real
+    print("encode/decode link layer packets")
+    # SYN with real payload
     syn = Pkt(PT_SYN, seq=0x10, payload=build_syn_payload())
     raw = syn.encode()
     p2, used = Pkt.decode(raw)
-    check("SYN roundtrip tipo/seq", p2.ctrl == PT_SYN and p2.seq == 0x10 and used == len(raw))
-    check("SYN payload intacto", p2.payload == syn.payload)
-    check("header cksum valido", (sum(raw[:9]) & 0xFF) == 0)
-    check("payload cksum valido", (sum(raw[9:]) & 0xFF) == 0)
-    # DATA con payload de sesion
+    check("SYN roundtrip type/seq", p2.ctrl == PT_SYN and p2.seq == 0x10 and used == len(raw))
+    check("SYN payload intact", p2.payload == syn.payload)
+    check("header cksum valid", (sum(raw[:9]) & 0xFF) == 0)
+    check("payload cksum valid", (sum(raw[9:]) & 0xFF) == 0)
+    # DATA with session payload
     d = Pkt(PT_ACK | 0x08, seq=0x11, ack=0x18, session=0x01, payload=b"\x40\x40\x00\x06\x1d\x00")
     raw = d.encode()
     p3, _ = Pkt.decode(raw)
     check("DATA roundtrip", p3.seq == 0x11 and p3.ack == 0x18 and p3.session == 0x01
           and p3.payload == d.payload)
-    check("DATA longitud total correcta", len(raw) == 9 + len(d.payload) + 1)
-    # ACK sin payload: total == 9, sin byte de cksum de payload
+    check("DATA total length correct", len(raw) == 9 + len(d.payload) + 1)
+    # ACK without payload: total == 9, no payload cksum byte
     a = Pkt(PT_ACK, seq=0x11, ack=0x18)
     rawa = a.encode()
-    check("ACK-only longitud 9", len(rawa) == 9)
+    check("ACK-only length 9", len(rawa) == 9)
     p4, _ = Pkt.decode(rawa)
     check("ACK-only roundtrip", p4.ptype == PT_ACK and not p4.payload)
     # DETECT especial (6 bytes)
     det = Pkt(PT_DETECT, seq=0x10)
     check("DETECT wire", det.encode() == bytes([0xFF, 0x5A, 0x00, 0x06, 0xEE, 0x10]))
-    # corrupcion detectada
+    # corruption detected
     bad = bytearray(a.encode()); bad[5] ^= 0xFF
     try:
         Pkt.decode(bytes(bad))
-        check("header corrupto rechazado", False)
+        check("corrupt header rejected", False)
     except ValueError:
-        check("header corrupto rechazado", True)
+        check("corrupt header rejected", True)
     badp = bytearray(d.encode()); badp[10] ^= 0xFF
     try:
         Pkt.decode(bytes(badp))
-        check("payload corrupto rechazado", False)
+        check("corrupt payload rejected", False)
     except ValueError:
-        check("payload corrupto rechazado", True)
+        check("corrupt payload rejected", True)
 
 
 def test_known_capture():
-    """SYN real capturado de la Jaguar (orangecar docs/protocol.md §3.3)."""
-    print("trama SYN real capturada (ground truth orangecar)")
+    """Real SYN captured from the Jaguar (orangecar docs/protocol.md §3.3)."""
+    print("real SYN frame captured (orangecar ground truth)")
     cap = bytes.fromhex("ff5a001a801800 00f5".replace(" ", "")) + \
           bytes.fromhex("0105100001f400b01e0a") + bytes.fromhex("010002020101") + bytes([0x16])
     p, used = Pkt.decode(cap)
-    check("parshea SYN capturado", p.ptype == PT_SYN and p.seq == 0x18 and used == 0x1A)
+    check("parses captured SYN", p.ptype == PT_SYN and p.seq == 0x18 and used == 0x1A)
     check("link params: maxRecv=0x1000", p.payload[2:4] == b"\x10\x00")
-    check("tabla sesiones: ctrl=1 tipo0, ft=2 tipo1",
+    check("session table: ctrl=1 type0, ft=2 type1",
           p.payload[10:13] == bytes([1, 0, 2]) and p.payload[13:16] == bytes([2, 1, 1]))
-    # SYN|ACK del telefono capturado
+    # captured SYN|ACK from the phone
     cap2 = bytes.fromhex("ff5a001ac0001800b5") + \
            bytes.fromhex("017fffff01f400b01e0a010002020101") + bytes([0xae])
     p2, _ = Pkt.decode(cap2)
-    check("parshea SYN|ACK capturado", p2.ptype == PT_SYNACK and p2.ack == 0x18)
+    check("parses captured SYN|ACK", p2.ptype == PT_SYNACK and p2.ack == 0x18)
     check("counter-propose outstanding 0x7f / recv 0xffff",
           p2.payload[1] == 0x7F and p2.payload[2:4] == b"\xff\xff")
 
 
 def test_syn_payload_shape():
-    print("payload SYN propio")
+    print("our own SYN payload")
     pl = build_syn_payload(ctrl_session=0x01)
-    check("longitud 16 B (7 campos + 2 sesiones)", len(pl) == 16)
+    check("length 16 B (7 fields + 2 sessions)", len(pl) == 16)
     check("timings 1500ms/73ms", pl[4:6] == struct.pack(">H", 1500) and pl[6:8] == struct.pack(">H", 73))
-    check("maxCumAcks=3 <= maxOutstanding=5 (restriccion spec)",
+    check("maxCumAcks=3 <= maxOutstanding=5 (spec constraint)",
           pl[9] == 3 and pl[1] == 5 and pl[9] <= pl[1])
-    check("sesion Control (id=1 tipo=0 v=2)", pl[10:13] == bytes([1, 0, 2]))
-    check("sesion FileTransfer (id=2 tipo=1 v=1)", pl[13:16] == bytes([2, 1, 1]))
+    check("Control session (id=1 type=0 v=2)", pl[10:13] == bytes([1, 0, 2]))
+    check("FileTransfer session (id=2 type=1 v=1)", pl[13:16] == bytes([2, 1, 1]))
 
 
 def test_control_framing():
-    print("framing de mensajes de sesion Control")
-    msg = control_msg(M_START_IDENT)  # sin params
+    print("Control session message framing")
+    msg = control_msg(M_START_IDENT)  # no params
     check("StartIdentification wire", msg == bytes.fromhex("404000061d00"))
     m2 = control_msg(0x4E0A, [(0x0000, sparam("en"))])
     exp = bytes.fromhex("4040000d4e0a00070000656e00")
     check("DeviceLanguageUpdate wire (ground truth orangecar)", m2 == exp)
     mid, params = parse_control(m2)
     check("parse roundtrip", mid == 0x4E0A and params == [(0x0000, b"en\x00")])
-    # mensaje con cert grande (multi-trama potencial)
+    # message with big cert (potentially multi-frame)
     big = control_msg(0xAA01, [(0x0000, b"X" * 900)])
     mid, params = parse_control(big)
-    check("mensaje grande roundtrip", mid == 0xAA01 and params[0][1] == b"X" * 900)
-    # grupo anidado (TLVs dentro de TLV)
+    check("big message roundtrip", mid == 0xAA01 and params[0][1] == b"X" * 900)
+    # nested group (TLVs inside TLV)
     grp = control_msg(M_IDENT_INFO, [(0x0011, struct.pack(">HH", 8, 0x0000) + struct.pack(">H", 4) + b"\x00\x01\x01")])
-    check("grupo anidado parsea", parse_control(grp)[0] == M_IDENT_INFO)
-    check("rechaza payload no-Control", parse_control(b"\x12\x34\x00\x06\x1d\x00") is None)
+    check("nested group parses", parse_control(grp)[0] == M_IDENT_INFO)
+    check("rejects non-Control payload", parse_control(b"\x12\x34\x00\x06\x1d\x00") is None)
 
 
 def test_link_negotiation_sim():
-    """Link.negotiate contra un peer accesorio simulado in-process (socketpair)."""
-    print("negociacion link-layer contra peer simulado (socketpair)")
+    """Link.negotiate against a simulated accessory peer in-process (socketpair)."""
+    print("link-layer negotiation against simulated peer (socketpair)")
     a, b = socket.socketpair()
 
     class Tr:
@@ -165,7 +165,7 @@ def test_link_negotiation_sim():
     def accessory():
         buf = b""
         while True:
-            # descarta probes/DETECT y responde al primer SYN
+            # discards probes/DETECT and answers the first SYN
             i = buf.find(b"\xff\x5a\x00")
             if i >= 0 and len(buf) >= i + 6:
                 total = struct.unpack(">H", buf[i + 2:i + 4])[0]
@@ -175,7 +175,7 @@ def test_link_negotiation_sim():
                         sa = Pkt(PT_SYNACK, seq=0x18, ack=ack.seq, payload=build_syn_payload())
                         b.sendall(sa.encode())
                         buf = buf[i + total:]
-                        # espera ACK final y lo confirma
+                        # waits for the final ACK and confirms it
                         while True:
                             d2 = b.recv(4096)
                             if not d2:
@@ -197,30 +197,30 @@ def test_link_negotiation_sim():
     log = Logger(os.path.join(os.path.dirname(os.path.abspath(__file__)), "test-logs"))
     link = Link(Tr(a), log)
     ok = link.negotiate()
-    check("negociacion completa (DETECT/SYN/SYN|ACK/ACK)", ok)
-    check("seq avanzado tras negociacion", link.seq == 0x11)
-    check("session Control adoptada del peer", link.ctrl_session == 0x01)
+    check("complete negotiation (DETECT/SYN/SYN|ACK/ACK)", ok)
+    check("seq advanced after negotiation", link.seq == 0x11)
+    check("Control session adopted from peer", link.ctrl_session == 0x01)
     a.close(); b.close()
 
 
 def _walk_set(b):
-    """Recorre un set de descriptores FFS: [(tipo, bytes)...] validando bLength."""
+    """Walks an FFS descriptor set: [(type, bytes)...] validating bLength."""
     out, off = [], 0
     while off < len(b):
         ln, typ = b[off], b[off + 1]
-        assert ln >= 2 and off + ln <= len(b), f"descriptor tronado en {off}"
+        assert ln >= 2 and off + ln <= len(b), f"truncated descriptor at {off}"
         out.append((typ, b[off:off + ln]))
         off += ln
     return out
 
 
 def test_iphone_blob():
-    """Valida el blob FunctionFS del gadget 'iPhone real' de 4 configs."""
-    print("blob de descriptores iPhone 4-configs")
+    """Validates the FunctionFS blob of the 4-config 'iPhone real' gadget."""
+    print("iPhone 4-configs descriptor blob")
     # --- HID report descriptor de 208 B (ground truth orangecar HID_REPORT)
     check("HID report descriptor = 208 B", len(HID_REPORT) == 208, f"{len(HID_REPORT)}")
     check("HID: usage page vendor 0xFF00", HID_REPORT[:3] == b"\x06\x00\xff")
-    check("HID: app collection y cierre",
+    check("HID: app collection and close",
           HID_REPORT[3:6] == b"\x09\x01\xa1" and HID_REPORT[-1] == 0xC0)
     ids = [HID_REPORT[i + 1] for i in range(len(HID_REPORT) - 1)
            if HID_REPORT[i] == 0x85]
@@ -229,10 +229,10 @@ def test_iphone_blob():
           and ids[12:] == list(range(0x0D, 0x16)), str([hex(i) for i in ids]))
     n_in = sum(1 for i in range(len(HID_REPORT) - 2) if HID_REPORT[i] == 0x82)
     n_out = sum(1 for i in range(len(HID_REPORT) - 2) if HID_REPORT[i] == 0x92)
-    check("HID: 12 tags Input y 9 Output", n_in == 12 and n_out == 9)
+    check("HID: 12 Input and 9 Output tags", n_in == 12 and n_out == 9)
 
-    # --- 4 configs con blob propio
-    check("numero de configs = 4", len(CONFIG_LABELS) == 4
+    # --- 4 configs with their own blob
+    check("number of configs = 4", len(CONFIG_LABELS) == 4
           and sorted(CONFIG_LABELS) == [1, 2, 3, 4])
     check("bcdDevice = 0x0226 (dump iPhone 11/12)", BCD_DEVICE == "0x0226")
 
@@ -243,12 +243,12 @@ def test_iphone_blob():
             desc, seen = [], 0
             while seen < count:
                 ln, typ = rest[off], rest[off + 1]
-                assert ln >= 2 and off + ln <= len(rest), "descriptor tronado"
+                assert ln >= 2 and off + ln <= len(rest), "truncated descriptor"
                 desc.append((typ, rest[off:off + ln]))
                 off += ln
                 seen += 1
             sets.append(desc)
-        assert off == len(rest), "sobran bytes tras los dos sets"
+        assert off == len(rest), "bytes left over after the two sets"
         return magic, total, flags, n_fs, n_hs, sets
 
     groups_uac1 = {1: CONFIG_GROUPS[1], 2: [g_hid, g_amd],
@@ -258,17 +258,17 @@ def test_iphone_blob():
         magic, total, flags, n_fs, n_hs, sets = split(bundle)
         check(f"c{cfg}: header magic 3 / flags 0xC3",
               magic == FFS_DESC_MAGIC == 3 and flags == FFS_FLAGS == 0xC3)
-        check(f"c{cfg}: longitud total declarada == real ({total} B)",
+        check(f"c{cfg}: declared total length == real ({total} B)",
               total == len(bundle))
-        check(f"c{cfg}: sets FS y HS con igual nº de descriptores",
+        check(f"c{cfg}: FS and HS sets with equal number of descriptors",
               n_fs == n_hs == len(sets[0]) == len(sets[1]))
         for si, (label, s) in enumerate((("FS", sets[0]), ("HS", sets[1]))):
             ifs = [d for t, d in s if t == 0x04]
             eps = [d for t, d in s if t == 0x05]
             hids = [d for t, d in s if t == 0x21]
             others = [t for t, _ in s if t not in (0x04, 0x05, 0x21)]
-            check(f"c{cfg}/{label}: solo tipos IF/EP/HID-class", not others, str(others))
-            # bNumEndpoints de cada IF == nº de EP que le siguen (saltando class desc)
+            check(f"c{cfg}/{label}: only IF/EP/HID-class types", not others, str(others))
+            # bNumEndpoints of each IF == number of EPs following it (skipping class desc)
             ok, i2 = True, 0
             while i2 < len(s):
                 typ, d = s[i2]
@@ -283,9 +283,9 @@ def test_iphone_blob():
                     i2 = j
                 else:
                     i2 += 1
-            check(f"c{cfg}/{label}: bNumEndpoints coherente", ok)
+            check(f"c{cfg}/{label}: bNumEndpoints consistent", ok)
             if cfg == 1:
-                check(f"c{cfg}/{label}: PTP solo (1 IF 06/01/01, 3 eps)",
+                check(f"c{cfg}/{label}: PTP only (1 IF 06/01/01, 3 eps)",
                       len(ifs) == 1 and ifs[0][5:8] == b"\x06\x01\x01"
                       and len(eps) == 3)
             if cfg == 2:
@@ -302,7 +302,7 @@ def test_iphone_blob():
                       hid_ep[3] == 0x03 and hid_ep[2] & 0x80 == 0x80
                       and amd_o[3] == 0x02 and amd_o[2] & 0x80 == 0
                       and amd_i[3] == 0x02 and amd_i[2] & 0x80 == 0x80)
-                check(f"c{cfg}/{label}: direcciones sin choque (HID 0x83,"
+                check(f"c{cfg}/{label}: addresses without collision (HID 0x83,",
                       " AMD 0x04/0x85, uac1 kernel 0x81/0x82)",
                       hid_ep[2] == 0x83 and amd_o[2] == 0x04
                       and amd_i[2] == 0x85)
@@ -321,20 +321,20 @@ def test_iphone_blob():
                 check(f"c{cfg}/{label}: bulk AMD mps 64 FS / 512 HS",
                       mps == (64 if si == 0 else 512), str(mps))
             if cfg == 4:
-                check(f"c{cfg}/{label}: + ipheth FF/FD/01 (alt0 sin eps, alt1 2 bulk)",
+                check(f"c{cfg}/{label}: + ipheth FF/FD/01 (alt0 no eps, alt1 2 bulk)",
                       len(ifs) == 4 and ifs[2][5:8] == b"\xff\xfd\x01"
                       and ifs[2][3] == 0 and ifs[2][4] == 0
                       and ifs[3][3] == 1 and ifs[3][4] == 2)
-        # bulk AMD tras los 3 eps del PTP -> ficheros ep4 (OUT) / ep5 (IN)
+        # AMD bulk after the 3 PTP eps -> ep4 (OUT) / ep5 (IN) files
         if cfg in (3, 4):
             amd_eps = [d for t, d in sets[0] if t == 0x05][3:5]
-            check(f"c{cfg}: bulk AMD en ep4 (OUT) / ep5 (IN)",
+            check(f"c{cfg}: AMD bulk on ep4 (OUT) / ep5 (IN)",
                   amd_eps[0][3] == 0x02 and amd_eps[0][2] & 0x80 == 0
                   and amd_eps[1][3] == 0x02 and amd_eps[1][2] & 0x80 == 0x80)
         if cfg == 2:
-            # tras el int IN del HID -> ficheros ep2 (OUT) / ep3 (IN)
+            # after the HID int IN -> ep2 (OUT) / ep3 (IN) files
             amd_eps = [d for t, d in sets[0] if t == 0x05][1:3]
-            check(f"c{cfg}: bulk AMD en ep2 (OUT) / ep3 (IN)",
+            check(f"c{cfg}: AMD bulk on ep2 (OUT) / ep3 (IN)",
                   amd_eps[0][3] == 0x02 and amd_eps[0][2] & 0x80 == 0
                   and amd_eps[1][3] == 0x02 and amd_eps[1][2] & 0x80 == 0x80)
 
@@ -344,25 +344,25 @@ def test_iphone_blob():
     check("strings bundle: magic 2 / 1 string / 1 lang 0x0409",
           magic == FFS_STR_MAGIC == 2 and total == len(st) and nstr == 1
           and nlang == 1 and struct.unpack("<H", st[16:18])[0] == 0x0409)
-    check("strings bundle: 'Apple USB Multiplexor' NUL-terminado",
+    check("strings bundle: 'Apple USB Multiplexor' NUL-terminated",
           st[18:] == b"Apple USB Multiplexor\x00")
 
-    # configuracion 2 sin f_uac1 (fallback legacy): audio vacio + HID + AMD
+    # config 2 without f_uac1 (legacy fallback): empty audio + HID + AMD
     bl = build_ffs_descs([g_audio_legacy, g_hid, g_amd])
     m, t, fl, n_fs, n_hs, sets = split(bl)
     ifs = [d for tp, d in sets[0] if tp == 0x04]
     eps = [d for tp, d in sets[0] if tp == 0x05]
-    check("c2 legacy (sin f_uac1): 3 IF audio + 1 IF HID + 1 IF AMD",
+    check("c2 legacy (without f_uac1): 3 audio IF + 1 HID IF + 1 AMD IF",
           len(ifs) == 5 and ifs[3][5:8] == b"\x03\x00\x00"
           and ifs[2][5:8] == b"\x01\x02\x00" and ifs[2][3] == 1
           and ifs[4][5:8] == b"\xff\xfe\x02" and ifs[4][4] == 2)
-    check("c2 legacy: bulk AMD tras audio isoc + HID int -> ep3/ep4",
+    check("c2 legacy: AMD bulk after isoc audio + HID int -> ep3/ep4",
           len(eps) == 4 and eps[2][3] == 0x02 and eps[2][2] & 0x80 == 0
           and eps[3][3] == 0x02 and eps[3][2] & 0x80 == 0x80)
 
 
 def _fake_ep_desc(addr, attr, mps=512):
-    """Desc de 9 B como el que devuelve FUNCTIONFS_ENDPOINT_DESC."""
+    """9 B desc like the one FUNCTIONFS_ENDPOINT_DESC returns."""
     return bytes([7, 0x05, addr, attr]) + struct.pack("<H", mps) + b"\x00\x00\x00"
 
 
@@ -375,36 +375,36 @@ class _NullLog:
 
 
 def test_amd_discovery():
-    """Descubrimiento dinamico del par bulk AMD (blob + ioctl + fallback)."""
-    print("descubrimiento dinamico de endpoints AMD")
+    """Dynamic discovery of the AMD bulk pair (blob + ioctl + fallback)."""
+    print("dynamic AMD endpoint discovery")
     check("ioctl FUNCTIONFS_ENDPOINT_DESC = _IOR('g',130,9B) = 0x80096782",
           FFS_IOC_ENDPOINT_DESC == (2 << 30) | (9 << 16) | (ord("g") << 8) | 130
           == 0x80096782)
     # clasificador puro: bulk OUT/IN vs intr/isoc/control
-    check("clasifica bulk OUT", _classify_ep_desc(_fake_ep_desc(0x04, 0x02)) == "o")
-    check("clasifica bulk IN", _classify_ep_desc(_fake_ep_desc(0x85, 0x02)) == "i")
-    check("clasifica bulk IN con bit 0x80 alto", _classify_ep_desc(_fake_ep_desc(0x81, 0x02)) == "i")
-    check("rechaza interrupt", _classify_ep_desc(_fake_ep_desc(0x83, 0x03)) is None)
-    check("rechaza isoc", _classify_ep_desc(_fake_ep_desc(0x82, 0x05)) is None)
-    check("rechaza desc tronado", _classify_ep_desc(b"\x07\x05\x04") is None)
+    check("classifies bulk OUT", _classify_ep_desc(_fake_ep_desc(0x04, 0x02)) == "o")
+    check("classifies bulk IN", _classify_ep_desc(_fake_ep_desc(0x85, 0x02)) == "i")
+    check("classifies bulk IN with bit 0x80 high", _classify_ep_desc(_fake_ep_desc(0x81, 0x02)) == "i")
+    check("rejects interrupt", _classify_ep_desc(_fake_ep_desc(0x83, 0x03)) is None)
+    check("rejects isoc", _classify_ep_desc(_fake_ep_desc(0x82, 0x05)) is None)
+    check("rejects truncated desc", _classify_ep_desc(b"\x07\x05\x04") is None)
 
-    # posicion del par AMD por grupo (blob), por config
+    # AMD pair position per group (blob), per config
     check("amd_ep_files c2 (uac1): ep2/ep3", amd_ep_files([g_hid, g_amd]) == (2, 3))
     check("amd_ep_files c2 legacy: ep3/ep4",
           amd_ep_files([g_audio_legacy, g_hid, g_amd]) == (3, 4))
     check("amd_ep_files c3: ep4/ep5", amd_ep_files([g_ptp, g_amd]) == (4, 5))
-    check("amd_ep_files c4: ep4/ep5 (tras PTP, antes de eth)",
+    check("amd_ep_files c4: ep4/ep5 (after PTP, before eth)",
           amd_ep_files(CONFIG_GROUPS[4]) == (4, 5))
-    check("amd_ep_files sin g_amd: (None, None)", amd_ep_files([g_ptp]) == (None, None))
-    check("IAP_CFGS incluye c2 (la que la HU Denso elige)", IAP_CFGS == (2, 3, 4))
-    check("fallbacks por config", FALLBACK_AMD_EP == {2: (2, 3), 3: (4, 5), 4: (4, 5)})
+    check("amd_ep_files without g_amd: (None, None)", amd_ep_files([g_ptp]) == (None, None))
+    check("IAP_CFGS includes c2 (the one the Denso HU picks)", IAP_CFGS == (2, 3, 4))
+    check("per-config fallbacks", FALLBACK_AMD_EP == {2: (2, 3), 3: (4, 5), 4: (4, 5)})
 
-    # descubrimiento contra un directorio functionfs SIMULADO (fds de
-    # socketpair como el smoke test; el ioctl se inyecta como callable)
+    # discovery against a SIMULATED functionfs directory (fds of
+    # socketpair like the smoke test; the ioctl is injected as a callable)
     def fake_fs(descs_by_ep):
-        """devuelve (open_ep, ep_desc); descs_by_ep: {n: 9 B u None}.
-        Cada open_ep entrega un fd socketpair nuevo y closeable."""
-        reg = []  # [(fd, nombre)]
+        """returns (open_ep, ep_desc); descs_by_ep: {n: 9 B or None}.
+        Each open_ep hands out a new closeable socketpair fd."""
+        reg = []  # [(fd, name)]
 
         def open_ep(name):
             a, b = socket.socketpair()
@@ -417,7 +417,7 @@ def test_amd_discovery():
             name = next(n for f, n in reg if f == fd)
             d = descs_by_ep.get(int(name[2:]))
             if d is None:
-                raise OSError("ioctl no soportado")
+                raise OSError("ioctl not supported")
             return d
         return open_ep, ep_desc
 
@@ -428,59 +428,59 @@ def test_amd_discovery():
                                 4: _fake_ep_desc(0x04, 0x02),
                                 5: _fake_ep_desc(0x85, 0x02)})
     epo, epi = discover_amd_eps(open_ep, ep_desc, _NullLog(), ("ep4", "ep5"))
-    check("c3: descubre ep4 OUT / ep5 IN por ioctl", epo is not None and epi is not None)
+    check("c3: discovers ep4 OUT / ep5 IN via ioctl", epo is not None and epi is not None)
     os.close(epo); os.close(epi)
 
-    # layout c2 (uac1): ep1 int (HID), ep2/ep3 AMD -> candidatos ep2/ep3
+    # layout c2 (uac1): ep1 int (HID), ep2/ep3 AMD -> candidates ep2/ep3
     open_ep, ep_desc = fake_fs({1: _fake_ep_desc(0x83, 0x03),
                                 2: _fake_ep_desc(0x04, 0x02),
                                 3: _fake_ep_desc(0x85, 0x02)})
     epo, epi = discover_amd_eps(open_ep, ep_desc, _NullLog(), ("ep2", "ep3"))
-    check("c2: descubre ep2 OUT / ep3 IN por ioctl (NO ep4/ep5)",
+    check("c2: discovers ep2 OUT / ep3 IN via ioctl (NOT ep4/ep5)",
           epo is not None and epi is not None)
     os.close(epo); os.close(epi)
 
-    # ioctl falla en todo -> fallback a los indices clasicos
+    # ioctl fails everywhere -> fallback to the classic indexes
     open_ep, ep_desc = fake_fs({4: None, 5: None})
     epo, epi = discover_amd_eps(open_ep, ep_desc, _NullLog(), ("ep4", "ep5"),
                                 fallback=(4, 5))
-    check("c3/c4: fallback a ep4/ep5 si el ioctl falla",
+    check("c3/c4: fallback to ep4/ep5 if the ioctl fails",
           epo is not None and epi is not None)
     os.close(epo); os.close(epi)
     open_ep, ep_desc = fake_fs({2: None, 3: None})
     epo, epi = discover_amd_eps(open_ep, ep_desc, _NullLog(), ("ep2", "ep3"),
                                 fallback=(2, 3))
-    check("c2: fallback a ep2/ep3 si el ioctl falla",
+    check("c2: fallback to ep2/ep3 if the ioctl fails",
           epo is not None and epi is not None)
     os.close(epo); os.close(epi)
 
-    # un candidato no es bulk -> fallback
+    # one candidate is not bulk -> fallback
     open_ep, ep_desc = fake_fs({4: _fake_ep_desc(0x04, 0x03), 5: _fake_ep_desc(0x85, 0x02)})
     epo, epi = discover_amd_eps(open_ep, ep_desc, _NullLog(), ("ep4", "ep5"))
-    check("candidato no-bulk -> fallback ep4/ep5 igualmente",
+    check("non-bulk candidate -> fallback to ep4/ep5 anyway",
           epo is not None and epi is not None)
     os.close(epo); os.close(epi)
 
 
 def test_hid_tx_frames():
-    """P1: encapsulacion TX de paquetes de link a reportes HID (tabla podbox)."""
-    print("P1 TX: empaquetado iAP2-sobre-HID (prefijo/longitud segun podbox)")
-    check("tabla == in_hs de podbox usb_iap2.c",
+    """P1: TX encapsulation of link packets into HID reports (podbox table)."""
+    print("P1 TX: iAP2-over-HID packaging (prefix/length per podbox)")
+    check("table == in_hs of podbox usb_iap2.c",
           HID_IN_SIZES_HS == ((1, 5), (2, 9), (3, 13), (4, 17), (5, 25),
                               (6, 49), (7, 95)))
-    check("ids/sizes 1..7 == Input reports del HID_REPORT descriptor",
+    check("ids/sizes 1..7 == Input reports of the HID_REPORT descriptor",
           all(bytes([0x85, rid, 0x95, size, 0x82, 0x02]) in HID_REPORT
               for rid, size in HID_IN_SIZES_HS))
     syn = Pkt(PT_SYN, seq=0x10, payload=build_syn_payload()).encode()   # 26 B
     fr = hid_tx_frames(syn)
-    check("paquete 26 B -> 1 reporte", len(fr) == 1, str(len(fr)))
-    check("reporte id 0x06 (el menor que cubre 26+1), link_control 0",
+    check("26 B packet -> 1 report", len(fr) == 1, str(len(fr)))
+    check("report id 0x06 (the smallest covering 26+1), link_control 0",
           fr[0][0] == 0x06 and fr[0][1] == 0x00, f"{fr[0][:2].hex()}")
-    check("wire == 1 + tamano declarado (1+49=50 B)", len(fr[0]) == 50,
+    check("wire == 1 + declared size (1+49=50 B)", len(fr[0]) == 50,
           str(len(fr[0])))
-    check("paquete tras el prefijo de 2 B (report_id+link_control)",
+    check("packet after the 2 B prefix (report_id+link_control)",
           fr[0][2:2 + len(syn)] == syn)
-    check("relleno con ceros hasta la longitud declarada",
+    check("zero padding up to the declared length",
           fr[0][2 + len(syn):] == b"\x00" * (49 - 1 - len(syn)))
     ack = Pkt(PT_ACK, seq=1, ack=2).encode()                            # 9 B
     fa = hid_tx_frames(ack)
@@ -488,109 +488,109 @@ def test_hid_tx_frames():
           len(fa) == 1 and fa[0][0] == 0x03 and len(fa[0]) == 14)
     big = b"\xff\x5a" + bytes(range(200))                               # 202 B
     fb = hid_tx_frames(big)
-    check("paquete 202 B -> 3 reportes (94+94+14 de datos)", len(fb) == 3)
+    check("202 B packet -> 3 reports (94+94+14 of data)", len(fb) == 3)
     check("flags link_control: [0]=MoreToFollow, [1]=Continue|More, [2]=Continue",
           fb[0][1] == HID_LINK_MORE
           and fb[1][1] == (HID_LINK_CONT | HID_LINK_MORE)
           and fb[2][1] == HID_LINK_CONT, str([f[1] for f in fb]))
-    check("trozos de 94 B: id 0x07 wire 96 B; el ultimo trozo usa el reporte "
-          "mas pequeno que lo cubre (id 0x04, wire 18 B)",
+    check("94 B chunks: id 0x07 wire 96 B; the last chunk uses the "
+          "smallest report covering it (id 0x04, wire 18 B)",
           fb[0][0] == 0x07 and len(fb[0]) == 96
           and fb[1][0] == 0x07 and len(fb[1]) == 96
           and fb[2][0] == 0x04 and len(fb[2]) == 18,
           str([(f[0], len(f)) for f in fb]))
-    check("reasamblado == paquete original",
+    check("reassembly == original packet",
           fb[0][2:] + fb[1][2:] + fb[2][2:2 + 14] == big)
-    check("ultimo reporte relleno a su longitud declarada (17)",
+    check("last report padded to its declared length (17)",
           fb[2][2 + 14:] == b"\x00" * (16 - 14))
-    check("paquete vacio -> sin reportes", hid_tx_frames(b"") == [])
+    check("empty packet -> no reports", hid_tx_frames(b"") == [])
 
 
 def test_hid_rx_asm():
-    """P1: data stage de SET_REPORT -> paquete de link (reensamblado)."""
-    print("P1 RX: data stage de SET_REPORT -> paquete FF 5A")
+    """P1: SET_REPORT data stage -> link packet (reassembly)."""
+    print("P1 RX: SET_REPORT data stage -> FF 5A packet")
     syn = Pkt(PT_SYN, seq=0x10, payload=build_syn_payload()).encode()
     check("layout podbox [report_id][link_control][FF 5A...]",
           HidRxAsm().feed(bytes([0x0D, 0x00]) + syn) == syn)
-    check("host omite report_id: [link_control][FF 5A...] (strip 1)",
+    check("host omits report_id: [link_control][FF 5A...] (strip 1)",
           HidRxAsm().feed(b"\x00" + syn) == syn)
-    check("paquete crudo sin prefijos (strip 0)", HidRxAsm().feed(syn) == syn)
+    check("raw packet without prefixes (strip 0)", HidRxAsm().feed(syn) == syn)
     part1, part2 = syn[:10], syn[10:]
     asm = HidRxAsm()
     p1 = asm.feed(bytes([0x0D, HID_LINK_MORE]) + part1)
     p2 = asm.feed(bytes([0x0D, HID_LINK_CONT]) + part2)
-    check("multi-report MORE->CONT: concatenacion reconstruye el paquete",
+    check("multi-report MORE->CONT: concatenation rebuilds the packet",
           p1 + p2 == syn)
     asm2 = HidRxAsm()
     q1 = asm2.feed(b"\x02" + part1)     # [ctl=MORE][FF 5A ...] -> strip 1
-    q2 = asm2.feed(b"\x01" + part2)     # [ctl=CONT][resto]   -> strip conservado
-    check("strip=1 elegido al inicio se conserva en la continuacion",
+    q2 = asm2.feed(b"\x01" + part2)     # [ctl=CONT][rest]   -> strip kept
+    check("strip=1 chosen at start is kept in the continuation",
           q1 + q2 == syn)
-    check("reporte de <2 B -> payload vacio", HidRxAsm().feed(b"\x01") == b"")
-    check("stage sin FF 5A visible -> strip default podbox (2) sin crash",
+    check("report of <2 B -> empty payload", HidRxAsm().feed(b"\x01") == b"")
+    check("stage without visible FF 5A -> podbox default strip (2) without crash",
           HidRxAsm().feed(bytes([0x0D, 0x00]) + b"\xaa\xbb") == b"\xaa\xbb")
 
 
 def test_ep0_reply_table():
-    """P3 + GET_REPORT: tabla pura de respuestas ep0 IN."""
-    print("P3/ep0: tabla IN (C0 53, GET_REPORT, descriptor HID)")
+    """P3 + GET_REPORT: pure table of ep0 IN answers."""
+    print("P3/ep0: IN table (C0 53, GET_REPORT, HID descriptor)")
     r, note = ep0_in_reply(0xC0, 0x53, 0, 0, 4)
-    check("C0 53 default -> 00 00 00 00 (carplay-no es el default)",
+    check("C0 53 default -> 00 00 00 00 (carplay-no is the default)",
           r == b"\x00\x00\x00\x00", repr(r))
     r, _ = ep0_in_reply(0xC0, 0x53, 0, 0, 4, carplay_cap=CARPLAY_CAP_YES)
-    check("C0 53 con --carplay-yes -> 01 00 00 00", r == b"\x01\x00\x00\x00")
+    check("C0 53 with --carplay-yes -> 01 00 00 00", r == b"\x01\x00\x00\x00")
     r, _ = ep0_in_reply(0xC0, 0x53, 0, 0, 2)
-    check("respuesta truncada a wLength", r == b"\x00\x00")
+    check("response truncated to wLength", r == b"\x00\x00")
     r, _ = ep0_in_reply(0xA1, 0x01, 0x0100, 0, 16)
-    check("GET_REPORT -> ceros de wLength (podbox respond_zero)", r == bytes(16))
+    check("GET_REPORT -> zeros of wLength (podbox respond_zero)", r == bytes(16))
     r, _ = ep0_in_reply(0xA1, 0x01, 0x0100, 0, 9999)
-    check("GET_REPORT acotado a 4096 B", r is not None and len(r) == 4096)
+    check("GET_REPORT capped at 4096 B", r is not None and len(r) == 4096)
     r, _ = ep0_in_reply(0x81, 0x06, 0x2200, 0, 64)
-    check("GET descriptor HID report -> 64 B primeros del HID_REPORT",
+    check("GET HID report descriptor -> first 64 B of HID_REPORT",
           r == HID_REPORT[:64])
     r, note = ep0_in_reply(0xC0, 0x99, 0, 0, 4)
-    check("IN desconocido -> None (stall)", r is None and "stall" in note)
+    check("unknown IN -> None (stall)", r is None and "stall" in note)
     here = os.path.dirname(os.path.abspath(__file__))
     hp = subprocess.run([sys.executable, os.path.join(here, "iap_responder.py"),
                          "--help"], capture_output=True, text=True)
-    check("--help sale con rc=0", hp.returncode == 0)
-    check("--carplay-no documentada en --help", "--carplay-no" in hp.stdout)
-    check("--carplay-yes documentada en --help", "--carplay-yes" in hp.stdout)
-    check("default anotado en la ayuda",
-          "DEFECTO" in hp.stdout.upper())
+    check("--help exits with rc=0", hp.returncode == 0)
+    check("--carplay-no documented in --help", "--carplay-no" in hp.stdout)
+    check("--carplay-yes documented in --help", "--carplay-yes" in hp.stdout)
+    check("default noted in help",
+          "DEFAULT" in hp.stdout.upper())
 
 
 def test_uac1_module_cmd():
-    """P2: modprobe usb_f_uac1 A SECAS (sin module_params) + config via configfs."""
-    print("P2: modprobe usb_f_uac1 sin args + attrs configfs")
-    check("comando exacto: modprobe a secas (el modulo no tiene module_params)",
+    """P2: bare modprobe usb_f_uac1 (no module_params) + config via configfs."""
+    print("P2: bare modprobe usb_f_uac1 + configfs attrs")
+    check("exact command: bare modprobe (the module has no module_params)",
           uac1_modprobe_cmd() == "modprobe usb_f_uac1", uac1_modprobe_cmd())
-    check("sin argumentos en el comando (ningun '=' de params)",
+    check("no arguments in the command (no '=' of params)",
           "=" not in uac1_modprobe_cmd())
-    check("modulo usb_f_uac1", UAC1_MODULE == "usb_f_uac1")
+    check("module usb_f_uac1", UAC1_MODULE == "usb_f_uac1")
     for tok in (("p_chmask", "3"), ("p_srate", "44100"), ("p_ssize", "2"),
                 ("c_chmask", "0"), ("c_srate", "44100"), ("c_ssize", "2"),
                 ("p_mute_present", "1"), ("p_volume_present", "1"),
                 ("p_volume_min", "-25600"), ("p_volume_max", "0"),
                 ("p_volume_res", "256")):
         check(f"configfs {tok[0]}={tok[1]}", tok in UAC1_CFGFS_ATTRS)
-    check("c_chmask=0 (elimina el EP isoc OUT del 'cannot set freq 48000')",
+    check("c_chmask=0 (removes the isoc OUT EP of the 'cannot set freq 48000')",
           dict(UAC1_CFGFS_ATTRS)["c_chmask"] == "0")
-    check("p_srate = SOLO 44100 (sin multi-rate; sesion5-dlt §2)",
+    check("p_srate = ONLY 44100 (no multi-rate; sesion5-dlt §2)",
           UAC1_SRATES == ("44100",) and
           dict(UAC1_CFGFS_ATTRS)["p_srate"] == "44100" and
           "48000" not in ",".join(v for _, v in UAC1_CFGFS_ATTRS))
-    check("feature unit: mute+volume con min/max/res validos (1/256 dB, "
+    check("feature unit: mute+volume with valid min/max/res (1/256 dB, "
           "kernel 6.18 f_uac1)",
           (dict(UAC1_CFGFS_ATTRS)["p_mute_present"] == "1" and
            dict(UAC1_CFGFS_ATTRS)["p_volume_present"] == "1" and
            int(dict(UAC1_CFGFS_ATTRS)["p_volume_min"]) == -100 * 256 and
            int(dict(UAC1_CFGFS_ATTRS)["p_volume_max"]) == 0 and
            int(dict(UAC1_CFGFS_ATTRS)["p_volume_res"]) == 256))
-    check("req_number=2 (nuevo kernel) / c_req_num=2 (viejo)",
+    check("req_number=2 (new kernel) / c_req_num=2 (old)",
           UAC1_REQNUM_ATTRS == ("req_number", "c_req_num"))
 
-    # mock de os.system: ensure_uac1_module debe llamar modprobe A SECAS
+    # os.system mock: ensure_uac1_module must call bare modprobe
     calls = []
     old_system, old_loaded = os.system, ir._module_loaded
     os.system = lambda cmd: (calls.append(cmd), 0)[1]
@@ -599,14 +599,14 @@ def test_uac1_module_cmd():
         ir.ensure_uac1_module(_NullLog())
     finally:
         os.system, ir._module_loaded = old_system, old_loaded
-    check("ensure_uac1_module: el modprobe va SIN args",
+    check("ensure_uac1_module: modprobe goes WITHOUT args",
           calls and calls[-1].split()[0:2] == ["modprobe", "usb_f_uac1"]
           and len(calls[-1].split()) == 3, str(calls))   # [.. ' 2>/dev/null']
 
 
 def test_msc_flag():
-    """--msc-lun: mass_storage.usb0 en c2 DESPUES de uac1/ffs.c2; OFF = ausente."""
-    print("--msc-lun: MSC al final de c2; OFF = no aparece en ninguna config")
+    """--msc-lun: mass_storage.usb0 on c2 AFTER uac1/ffs.c2; OFF = absent."""
+    print("--msc-lun: MSC at the end of c2; OFF = does not appear in any config")
 
     class _Log:
         def __init__(self):
@@ -619,20 +619,20 @@ def test_msc_flag():
     here = os.path.dirname(os.path.abspath(__file__))
     hp = subprocess.run([sys.executable, os.path.join(here, "iap_responder.py"),
                          "--help"], capture_output=True, text=True)
-    check("--msc-lun documentada en --help", "--msc-lun" in hp.stdout)
-    check("default OFF anotado en --help", "default OFF" in hp.stdout)
+    check("--msc-lun documented in --help", "--msc-lun" in hp.stdout)
+    check("default OFF noted in --help", "default OFF" in hp.stdout)
 
     src = open(os.path.join(here, "iap_responder.py")).read()
-    check("limitacion serial/VID/PID documentada en el modulo",
-          "Limitacion documentada: f_mass_storage configfs NO admite" in src)
-    check("invariante LUN desmontada documentada",
-          "montada en la Pi" in src)
+    check("serial/VID/PID limitation documented in the module",
+          "Documented limitation: f_mass_storage configfs does NOT support" in src)
+    check("unmounted LUN invariant documented",
+          "mounted on the Pi" in src)
 
     log = _Log()
     funcs = f"{ir.BASE}/functions"
     lun_file = "toyo_ntfs.img"
 
-    # --- unit: setup_msc_function con configfs mockeado (flag ON) ---
+    # --- unit: setup_msc_function with mocked configfs (flag ON) ---
     syscalls, writes, mkdirs = [], [], []
     saved = (os.system, os.path.isfile, ir._module_loaded, ir.w, os.makedirs,
              ir.msc_image_mounted)
@@ -643,26 +643,26 @@ def test_msc_flag():
     os.makedirs = lambda p, exist_ok=False: mkdirs.append(p)
     ir.msc_image_mounted = lambda f: None
     try:
-        check("setup_msc_function devuelve el nombre de la funcion",
+        check("setup_msc_function returns the function name",
               ir.setup_msc_function(log, funcs, lun_file) == MSC_FUNC)
         wd = dict(writes)
-        check("LUN0 file = imagen del stick",
+        check("LUN0 file = stick image",
               wd.get(f"{funcs}/{MSC_FUNC}/lun.{MSC_LUN}/file") == lun_file, str(writes))
-        check("LUN0 removable=1 (la HU espera medio removible)",
+        check("LUN0 removable=1 (the HU expects removable media)",
               wd.get(f"{funcs}/{MSC_FUNC}/lun.{MSC_LUN}/removable") == "1")
         check("LUN0 nofua=1", wd.get(f"{funcs}/{MSC_FUNC}/lun.{MSC_LUN}/nofua") == "1")
         check("stall=0", wd.get(f"{funcs}/{MSC_FUNC}/stall") == "0")
-        check("modprobe usb_f_mass_storage emitido",
+        check("modprobe usb_f_mass_storage emitted",
               any(c.startswith(f"modprobe {MSC_MODULE}") for c in syscalls))
 
-        # imagen montada en la Pi -> rechazo, cero escrituras nuevas
+        # image mounted on the Pi -> rejection, zero new writes
         writes.clear()
         ir.msc_image_mounted = lambda f: "/mnt/loop"
-        check("imagen montada en la Pi -> MSC OFF (invariante LUN)",
+        check("image mounted on the Pi -> MSC OFF (LUN invariant)",
               ir.setup_msc_function(log, funcs, lun_file) is None)
-        check("imagen montada -> cero escrituras configfs", not writes)
+        check("image mounted -> zero configfs writes", not writes)
 
-        # --- setup_gadget completo con configfs mockeado ---
+        # --- full setup_gadget with mocked configfs ---
         import builtins
         import fcntl as _fcntl
         symlinks, rmdirs = [], []
@@ -693,58 +693,58 @@ def test_msc_flag():
         os.path.realpath = lambda p: p
         time.sleep = lambda s: None
         _fcntl.fcntl = lambda *a, **k: 0
-        ir.msc_image_mounted = lambda f: None   # imagen libre otra vez
+        ir.msc_image_mounted = lambda f: None   # image free again
         old_disc_amd, old_disc_hid = ir.discover_amd_eps, ir.discover_hid_in_ep
         ir.discover_amd_eps = lambda open_ep, ep_desc, lg, names, fb=None: (101, 102)
         ir.discover_hid_in_ep = lambda open_ep, ep_desc, lg, name: None
         try:
-            # (a) flag OFF: gadget byte-identico, CERO huellas de mass_storage
+            # (a) flag OFF: byte-identical gadget, ZERO mass_storage traces
             syscalls.clear(); symlinks.clear(); writes.clear(); mkdirs.clear()
             log.lines.clear()
             ir.setup_gadget(_Log())
-            check("OFF: ningun symlink mass_storage en ninguna config",
+            check("OFF: no mass_storage symlink in any config",
                   not [d for _, d in symlinks if "mass_storage" in d], str(symlinks))
-            check("OFF: ninguna escritura configfs mass_storage",
+            check("OFF: no mass_storage configfs write",
                   not [p for p, _ in writes if "mass_storage" in p], str(writes))
-            check("OFF: ningun dir mass_storage creado",
+            check("OFF: no mass_storage dir created",
                   not [p for p in mkdirs if "mass_storage" in p])
-            check("OFF: log de 'ligado' sin LUN",
+            check("OFF: 'bound' log without LUN",
                   not [m for m in log.lines if "MSC LUN" in m])
             n_links_off_c2 = len([d for _, d in symlinks
                                   if d.startswith(f"{ir.BASE}/configs/c.2/")])
 
-            # (b) flag ON: mass_storage ENLAZADO AL FINAL de c2
+            # (b) flag ON: mass_storage LINKED AT THE END of c2
             syscalls.clear(); symlinks.clear(); writes.clear(); mkdirs.clear()
             log.lines.clear()
             lg = _Log()
             ir.setup_gadget(lg, msc_lun=lun_file)
             c2 = [d for _, d in symlinks
                   if d.startswith(f"{ir.BASE}/configs/c.2/")]
-            check("ON: c2 tiene exactamente un enlace mas que con OFF",
+            check("ON: c2 has exactly one more link than with OFF",
                   len(c2) == n_links_off_c2 + 1, str(c2))
-            check("ON: primer enlace de c2 = uac1 (audio primero)",
+            check("ON: first c2 link = uac1 (audio first)",
                   len(c2) == 3 and "uac1." in c2[0], str(c2))
-            check("ON: segundo enlace de c2 = ffs.c2 (HID+AMD intactos)",
+            check("ON: second c2 link = ffs.c2 (HID+AMD intact)",
                   "ffs." in c2[1], str(c2))
-            check("ON: ULTIMO enlace de c2 = mass_storage.usb0 (no renumera)",
+            check("ON: LAST c2 link = mass_storage.usb0 (no renumbering)",
                   c2[-1].endswith(MSC_FUNC), str(c2))
-            check("ON: mass_storage SOLO en c2 (c1/c3/c4 intactas)",
+            check("ON: mass_storage ONLY on c2 (c1/c3/c4 intact)",
                   [d for _, d in symlinks if "mass_storage" in d] ==
                   [f"{ir.BASE}/configs/c.2/{MSC_FUNC}"], str(symlinks))
-            check("ON: log de 'ligado' menciona la LUN en configfs",
-                  any("ligado" in m and "MSC LUN" in m and lun_file in m
+            check("ON: 'bound' log mentions the LUN in configfs",
+                  any("bound" in m and "MSC LUN" in m and lun_file in m
                       for m in lg.lines), str(lg.lines))
 
-            # (c) cleanup elimina la funcion y rmmod limpio
+            # (c) cleanup removes the function and clean rmmod
             syscalls.clear(); rmdirs.clear()
             ir.cleanup(_Log())
-            check("cleanup: rm -f de los symlinks mass_storage",
+            check("cleanup: rm -f of the mass_storage symlinks",
                   any("rm -f" in c and "mass_storage.*" in c for c in syscalls),
                   str(syscalls))
             check("cleanup: rmmod usb_f_mass_storage",
                   any(f"rmmod {MSC_MODULE}" in c for c in syscalls),
                   str(syscalls))
-            check("cleanup: rmdir de la funcion mass_storage",
+            check("cleanup: rmdir of the mass_storage function",
                   any(MSC_FUNC in p for p in rmdirs), str(rmdirs))
         finally:
             os.symlink, os.path.exists, os.path.isdir, os.listdir, \
@@ -758,8 +758,8 @@ def test_msc_flag():
 
 
 def test_uac1_cfgfs_exact_writes():
-    """sesion5 §6: attrs configfs del uac1 escritos = EXACTAMENTE los esperados."""
-    print("uac1: escritura configfs exacta (44100 unico + FU mute/volume/min/max/res)")
+    """sesion5 §6: uac1 configfs attrs written = EXACTLY the expected ones."""
+    print("uac1: exact configfs write (44100 only + FU mute/volume/min/max/res)")
 
     class _Log:
         def __init__(self):
@@ -818,22 +818,22 @@ def test_uac1_cfgfs_exact_writes():
                 u1[p.rsplit("/", 1)[-1]] = d
         expected = dict(UAC1_CFGFS_ATTRS)
         expected["req_number"] = "2"
-        check("attrs configfs uac1 = EXACTAMENTE UAC1_CFGFS_ATTRS + req_number=2",
+        check("uac1 configfs attrs = EXACTLY UAC1_CFGFS_ATTRS + req_number=2",
               u1 == expected, f"{sorted(u1.items())} vs {sorted(expected.items())}")
-        check("p_srate escrito = 44100 y no aparece 48000 en ninguna escritura",
+        check("p_srate written = 44100 and 48000 does not appear in any write",
               u1.get("p_srate") == "44100" and
               not [d for _, d in writes if "48000" in d], str(sorted(set(u1.values()))))
         check("feature unit: mute=1 volume=1 min=-25600 max=0 res=256 (1/256 dB)",
               (u1.get("p_mute_present"), u1.get("p_volume_present"),
                u1.get("p_volume_min"), u1.get("p_volume_max"),
                u1.get("p_volume_res")) == ("1", "1", "-25600", "0", "256"))
-        check("capture deshabilitado (c_chmask=0, sin c_mute/c_volume)",
+        check("capture disabled (c_chmask=0, no c_mute/c_volume)",
               u1.get("c_chmask") == "0" and
               not [a for a in u1 if a.startswith("c_mute") or a.startswith("c_volume")])
-        check("rango coherente: min<=max, res>0",
+        check("coherent range: min<=max, res>0",
               int(u1["p_volume_min"]) <= int(u1["p_volume_max"]) and
               int(u1["p_volume_res"]) > 0)
-        check("log 'f_uac1 configfs' refleja los attrs escritos",
+        check("'f_uac1 configfs' log reflects the attrs written",
               any("f_uac1 configfs" in m and "p_volume_present=1" in m
                   for m in lg.lines), str(lg.lines))
     finally:
@@ -846,8 +846,8 @@ def test_uac1_cfgfs_exact_writes():
 
 
 def test_negotiate_detect():
-    """DETECT = FF 55 02 00 EE 10; negotiate NO emite ningun paquete FF 5A postizo."""
-    print("DETECT: FF 55 (3 referencias) y sin el FF 5A inventado")
+    """DETECT = FF 55 02 00 EE 10; negotiate emits NO fake FF 5A packet."""
+    print("DETECT: FF 55 (3 references) and no invented FF 5A")
 
     class _Tr:
         def __init__(self):
@@ -875,22 +875,22 @@ def test_negotiate_detect():
         link.negotiate()
     finally:
         ir.SYN_RETRIES, ir.SYN_TIMEOUT_S = old_r, old_t
-    check("negotiate envia el DETECT (FF 55) primero",
+    check("negotiate sends the DETECT (FF 55) first",
           tr.written and tr.written[0] == DETECT_PKT,
           str([w[:6].hex() for w in tr.written]))
-    check("negotiate NO envia ningun paquete FF 5A 00 06 (el postizo eliminado)",
+    check("negotiate sends NO FF 5A 00 06 packet (the fake one removed)",
           not any(w[:4] == b"\xff\x5a\x00\x06" for w in tr.written),
           str([w[:6].hex() for w in tr.written]))
-    check("negotiate sigue con SYN (FF 5A 80) tras el DETECT",
+    check("negotiate continues with SYN (FF 5A 80) after the DETECT",
           any(w[:5] == b"\xff\x5a\x00\x1a\x80" for w in tr.written),
           str([w[:6].hex() for w in tr.written]))
 
 
 def test_data_ack_ctrl_and_seq():
-    """DATA ctrl = 0x40 puro (C3: el bit 0x08 es SLP/Device-Sleep, bug
+    """DATA ctrl = pure 0x40 (C3: bit 0x08 is SLP/Device-Sleep, bug
     documentado de iap2-rs; orangecar: "catplay and the real car both send
-    0x40"); bare-ACK = 0x40 con el MISMO seq que el ultimo DATA."""
-    print("ctrl bytes DATA=0x40 / ACK-only=0x40 y seq compartido")
+    0x40"); bare-ACK = 0x40 with the SAME seq as the last DATA."""
+    print("ctrl bytes DATA=0x40 / ACK-only=0x40 and shared seq")
 
     class _Tr:
         def __init__(self, q):
@@ -913,32 +913,32 @@ def test_data_ack_ctrl_and_seq():
     st, _ = link.send_data(b"\x40\x40\x00\x06\x1d\x00")
     check("send_data acked", st == "acked")
     d = link.tr.written[0]
-    check("DATA ctrl byte 0x40 puro (C3, orangecar packet.rs L180-191)",
+    check("DATA ctrl byte pure 0x40 (C3, orangecar packet.rs L180-191)",
           d[4] == 0x40, f"ctrl={d[4]:#04x}")
     check("DATA seq = link.seq (0x10)", d[5] == 0x10)
     link.send_ack_only()
     a = link.tr.written[-1]
     check("bare-ACK ctrl byte 0x40", a[4] == 0x40, f"ctrl={a[4]:#04x}")
-    check("bare-ACK lleva el MISMO seq que el DATA previo (no seq+1)",
+    check("bare-ACK carries the SAME seq as the prior DATA (not seq+1)",
           a[5] == 0x10 and link.seq == 0x11,
           f"ack seq={a[5]:#04x} (DATA 0x10, link.seq tras ack {link.seq:#04x})")
-    # ACK del peer: send_data avanza seq para el SIGUIENTE DATA
+    # peer ACK: send_data advances seq for the NEXT DATA
     st, _ = link.send_data(b"\x40\x40\x00\x06\x1d\x01")
     d2 = link.tr.written[-1] if link.tr.written[-1][4] == 0x40 else link.tr.written[-2]
-    check("el siguiente DATA usa seq avanzado", d2[5] == 0x11, f"seq={d2[5]:#04x}")
+    check("the next DATA uses advanced seq", d2[5] == 0x11, f"seq={d2[5]:#04x}")
 
 
 def test_hid_ep_discovery():
-    """P1: fichero ep del INT IN del HID (blob + ioctl, tolerante)."""
-    print("P1: descubrimiento del INT IN HID en c2")
-    check("hid_ep_files c2 (uac1 kernel): ep1 (HID es el primer ep FFS)",
+    """P1: ep file of the HID INT IN (blob + ioctl, tolerant)."""
+    print("P1: HID INT IN discovery on c2")
+    check("hid_ep_files c2 (uac1 kernel): ep1 (HID is the first FFS ep)",
           hid_ep_files([g_hid, g_amd]) == 1)
-    check("hid_ep_files c2 legacy: ep2 (tras el isoc de audio)",
+    check("hid_ep_files c2 legacy: ep2 (after the audio isoc)",
           hid_ep_files([g_audio_legacy, g_hid, g_amd]) == 2)
-    check("hid_ep_files c3/c4 (sin g_hid): None",
+    check("hid_ep_files c3/c4 (without g_hid): None",
           hid_ep_files([g_ptp, g_amd]) is None)
-    check("_is_int_in acepta interrupt IN 0x83", _is_int_in(_fake_ep_desc(0x83, 0x03)))
-    check("_is_int_in rechaza bulk/int-OUT/isoc",
+    check("_is_int_in accepts interrupt IN 0x83", _is_int_in(_fake_ep_desc(0x83, 0x03)))
+    check("_is_int_in rejects bulk/int-OUT/isoc",
           not _is_int_in(_fake_ep_desc(0x04, 0x02))
           and not _is_int_in(_fake_ep_desc(0x03, 0x03))
           and not _is_int_in(_fake_ep_desc(0x81, 0x05)))
@@ -957,31 +957,31 @@ def test_hid_ep_discovery():
             name = next(n for f, n in reg if f == fd)
             d = descs_by_ep.get(int(name[2:]))
             if d is None:
-                raise OSError("ioctl no soportado")
+                raise OSError("ioctl not supported")
             return d
         return open_ep, ep_desc
 
     open_ep, ep_desc = fake_fs({1: _fake_ep_desc(0x83, 0x03)})
     fd = discover_hid_in_ep(open_ep, ep_desc, _NullLog(), "ep1")
-    check("c2 uac1: descubre ep1 como INT IN por ioctl", fd is not None)
+    check("c2 uac1: discovers ep1 as INT IN via ioctl", fd is not None)
     if fd is not None:
         os.close(fd)
     open_ep, ep_desc = fake_fs({1: None})
     fd = discover_hid_in_ep(open_ep, ep_desc, _NullLog(), "ep1")
-    check("ioctl fallido -> confia en la posicion del blob", fd is not None)
+    check("failed ioctl -> trusts the blob position", fd is not None)
     if fd is not None:
         os.close(fd)
     open_ep, ep_desc = fake_fs({1: _fake_ep_desc(0x04, 0x02)})
     fd = discover_hid_in_ep(open_ep, ep_desc, _NullLog(), "ep1")
-    check("el ep no es int IN -> None (HID off, bulk sigue intacto)", fd is None)
+    check("the ep is not int IN -> None (HID off, bulk stays intact)", fd is None)
     open_ep, ep_desc = fake_fs({})
     fd = discover_hid_in_ep(open_ep, ep_desc, _NullLog(), None)
-    check("blob sin g_hid -> None sin tocar ficheros", fd is None)
+    check("blob without g_hid -> None without touching files", fd is None)
 
 
 def _mk_ffs_tr(carplay_cap=None, with_hid=True):
-    """FfsTransport con socketpairs por (ep0, epo, epi, epi_hid) en la c2:
-    simula los ficheros ep del functionfs sin root ni UDC."""
+    """FfsTransport with socketpairs for (ep0, epo, epi, epi_hid) on c2:
+    simulates the functionfs ep files without root nor UDC."""
     pairs, d = {}, {"label": "iPod USB Interface"}
     for k in ("ep0", "epo", "epi", "epi_hid"):
         if k == "epi_hid" and not with_hid:
@@ -996,7 +996,7 @@ def _mk_ffs_tr(carplay_cap=None, with_hid=True):
 
 
 def _drain(sock):
-    """Lee todo lo pendiente de un socket no-bloqueante."""
+    """Reads everything pending from a non-blocking socket."""
     out = b""
     sock.setblocking(0)
     while True:
@@ -1010,78 +1010,78 @@ def _drain(sock):
 
 
 def _ffs_ev(t):
-    """Evento FFS de 12 B: setup(8 B union) + type u32 LE en el byte 8
-    (struct usb_functionfs_event de linux/usb/functionfs.h)."""
+    """12 B FFS event: setup (8 B union) + type u32 LE in byte 8
+    (struct usb_functionfs_event from linux/usb/functionfs.h)."""
     return bytes(8) + struct.pack("<I", t)
 
 
 def _ffs_setup_ev(bm, req, wv, wi, wl):
-    """Evento FUNCTIONFS_SETUP: setup en bytes 0..7, type 4 en byte 8."""
+    """FUNCTIONFS_SETUP event: setup in bytes 0..7, type 4 in byte 8."""
     return struct.pack("<BBHHH", bm, req, wv, wi, wl) + struct.pack("<I", 4)
 
 
 def test_ffs_event_parse():
-    """Eventos FFS de 12 B con el type en el byte 8 (union setup 8 B + u32),
-    y VARIOS eventos juntos en un solo read de ep0."""
-    print("FFS ep0: evento 12 B con type en byte 8; multi-evento por read")
-    # ENABLE+DISABLE juntos en un solo read (lo que rompia el parse antiguo)
+    """12 B FFS events with the type in byte 8 (union setup 8 B + u32),
+    and SEVERAL events together in a single ep0 read."""
+    print("FFS ep0: 12 B event with type in byte 8; multi-event per read")
+    # ENABLE+DISABLE together in a single read (what broke the old parse)
     tr, pr = _mk_ffs_tr()
     pr["ep0"][1].sendall(_ffs_ev(2) + _ffs_ev(3))
     tr.read(1.0)
-    check("multi-evento en un read: ENABLE y luego DISABLE procesados",
+    check("multi-event in one read: ENABLE then DISABLE processed",
           tr.insts[2]["enabled"] is False and tr.tx_path is None)
     pr["ep0"][1].sendall(_ffs_ev(5) + _ffs_ev(2) + _ffs_ev(6))  # SUSPEND+ENABLE+RESUME
     tr.read(1.0)
-    check("ENABLE tras otros eventos en el MISMO read se procesa",
+    check("ENABLE after other events in the SAME read is processed",
           tr.insts[2]["enabled"] is True and tr.tx_path == ("hid", 2))
     # setup como evento de 12 B (type 4 en byte 8, setup en 0..7)
     pr["ep0"][1].sendall(_ffs_setup_ev(0xC0, 0x53, 0, 0, 4))
     tr.read(1.0)
-    check("SETUP (type 4 en byte 8) se atiende desde el evento de 12 B",
+    check("SETUP (type 4 in byte 8) is served from the 12 B event",
           _drain(pr["ep0"][1]) == b"\x00\x00\x00\x00")
     for a, b in pr.values():
         a.close(); b.close()
-    # un setup crudo de 8 B NO es un evento y se ignora (log de bytes sueltos)
+    # a raw 8 B setup is NOT an event and is ignored (stray bytes log)
     tr2, pr2 = _mk_ffs_tr()
     pr2["ep0"][1].sendall(struct.pack("<BBHHH", 0xC0, 0x53, 0, 0, 4))
     tr2.read(1.0)
-    check("read de 8 B sueltos (no evento 12 B) se ignora sin crash",
+    check("read of 8 stray B (not a 12 B event) is ignored without crash",
           tr2.insts[2]["enabled"] is False)
     for a, b in pr2.values():
         a.close(); b.close()
 
 
 def test_ffs_hid_transport():
-    """P1 integracion: SET_REPORT -> rxbuf, camino activo, TX framed por INT IN,
-    GET_REPORT/C0 53 por el transporte real."""
-    print("P1 integracion FfsTransport: SET_REPORT -> rxbuf y TX por INT IN")
+    """P1 integration: SET_REPORT -> rxbuf, active path, TX framed via INT IN,
+    GET_REPORT/C0 53 via the real transport."""
+    print("P1 FfsTransport integration: SET_REPORT -> rxbuf and TX via INT IN")
     syn = Pkt(PT_SYN, seq=0x10, payload=build_syn_payload()).encode()
-    report = bytes([0x0D, 0x00]) + syn          # data stage estilo podbox
+    report = bytes([0x0D, 0x00]) + syn          # data stage podbox style
 
     tr, pr = _mk_ffs_tr()
     setup = _ffs_setup_ev(0x21, 0x09, 0x020D, 0x0002, len(bytes([0x0D, 0x00]) + syn))
-    pr["ep0"][1].sendall(setup)                   # host: evento SETUP SET_REPORT
+    pr["ep0"][1].sendall(setup)                   # host: SETUP SET_REPORT event
     threading.Timer(0.05, lambda: pr["ep0"][1].sendall(report)).start()
     src, data = tr.read(2.0)
-    check("SET_REPORT (21 09) -> read() da ('hid', paquete de link)",
+    check("SET_REPORT (21 09) -> read() gives ('hid', link packet)",
           src == "hid" and data == syn)
-    pkt, used = Pkt.decode(data)                # esto es lo que cae al rxbuf
-    check("payload entra al rxbuf decodificable (FF 5A en offset 0)",
+    pkt, used = Pkt.decode(data)                # this is what lands in the rxbuf
+    check("payload enters the rxbuf decodable (FF 5A at offset 0)",
           pkt.ptype == PT_SYN and used == len(syn))
-    check("camino activo -> HID tras el primer trafico del host",
+    check("active path -> HID after the first host traffic",
           tr.tx_path == ("hid", 2) and tr.tx_decided)
-    tr.write(syn)                               # TX: debe salir framed
+    tr.write(syn)                               # TX: must go out framed
     time.sleep(0.1)
-    check("TX sale por INT IN con los frames exactos de podbox",
+    check("TX goes out via INT IN with the exact podbox frames",
           _drain(pr["epi_hid"][1]) == b"".join(hid_tx_frames(syn)))
-    # HID roto (host ya no recoge IN) -> cae a bulk sin abortar
+    # broken HID (host no longer collects IN) -> falls back to bulk without aborting
     pr["epi_hid"][1].close()
     try:
         tr.write(DETECT_PKT)
         ok = True
     except Exception as e:
         ok = False
-    check("INT IN roto (EPIPE) -> fallback a bulk sin excepcion", ok)
+    check("broken INT IN (EPIPE) -> fallback to bulk without exception", ok)
     for a, b in pr.values():
         a.close()
         try:
@@ -1089,34 +1089,34 @@ def test_ffs_hid_transport():
         except OSError:
             pass
 
-    # ENABLE de c2 -> TX default HID; un RX bulk primero lo revierte a bulk
+    # c2 ENABLE -> HID TX default; a bulk RX first reverts it to bulk
     tr2, pr2 = _mk_ffs_tr()
-    pr2["ep0"][1].sendall(_ffs_ev(2))   # evento ENABLE (12 B, type en byte 8)
+    pr2["ep0"][1].sendall(_ffs_ev(2))   # ENABLE event (12 B, type in byte 8)
     tr2.read(1.0)
-    check("ENABLE c2 con HID -> tx_path default ('hid', 2)",
+    check("c2 ENABLE with HID -> tx_path default ('hid', 2)",
           tr2.tx_path == ("hid", 2) and not tr2.tx_decided)
-    pr2["ep0"][1].sendall(_ffs_ev(3))   # evento DISABLE
+    pr2["ep0"][1].sendall(_ffs_ev(3))   # DISABLE event
     tr2.read(1.0)
-    check("DISABLE c2 -> tx_path limpiado", tr2.tx_path is None)
-    pr2["ep0"][1].sendall(_ffs_ev(2))   # ENABLE otra vez
+    check("c2 DISABLE -> tx_path cleared", tr2.tx_path is None)
+    pr2["ep0"][1].sendall(_ffs_ev(2))   # ENABLE again
     tr2.read(1.0)
-    pr2["epo"][1].sendall(DETECT_PKT)                        # host habla bulk
+    pr2["epo"][1].sendall(DETECT_PKT)                        # host speaks bulk
     src, data = tr2.read(1.0)
-    check("RX bulk primero revierte el camino activo a bulk",
+    check("bulk RX first reverts the active path to bulk",
           src == "bulk" and data == DETECT_PKT
           and tr2.tx_path is None and tr2.tx_decided)
     for a, b in pr2.values():
         a.close(); b.close()
 
-    # GET_REPORT y C0 53 por el transporte (respuestas reales por el ep0 fake)
+    # GET_REPORT and C0 53 via the transport (real answers via the fake ep0)
     tr3, pr3 = _mk_ffs_tr()
     pr3["ep0"][1].sendall(_ffs_setup_ev(0xA1, 0x01, 0x0100, 0, 16))
     tr3.read(1.0)
-    check("GET_REPORT (A1 01) por transporte -> 16 ceros",
+    check("GET_REPORT (A1 01) via transport -> 16 zeros",
           _drain(pr3["ep0"][1]) == bytes(16))
     pr3["ep0"][1].sendall(_ffs_setup_ev(0xC0, 0x53, 0, 0, 4))
     tr3.read(1.0)
-    check("C0 53 default -> 00 00 00 00 (iPod limpio, P3)",
+    check("C0 53 default -> 00 00 00 00 (clean iPod, P3)",
           _drain(pr3["ep0"][1]) == b"\x00\x00\x00\x00")
     for a, b in pr3.values():
         a.close(); b.close()
@@ -1127,24 +1127,24 @@ def test_ffs_hid_transport():
           _drain(pr4["ep0"][1]) == b"\x01\x00\x00\x00")
     for a, b in pr4.values():
         a.close(); b.close()
-    # sin HID descubierto (epi_hid None): habilita igual y usa bulk
+    # without HID discovered (epi_hid None): still enables and uses bulk
     tr5, pr5 = _mk_ffs_tr(with_hid=False)
     pr5["ep0"][1].sendall(_ffs_ev(2))
     tr5.read(1.0)
-    check("ENABLE c2 sin INT IN -> tx_path None (bulk), sin crash",
+    check("c2 ENABLE without INT IN -> tx_path None (bulk), without crash",
           tr5.tx_path is None)
     pr5["ep0"][1].sendall(_ffs_setup_ev(0x21, 0x09, 0x020D, 0, len(report)))
     threading.Timer(0.05, lambda: pr5["ep0"][1].sendall(report)).start()
     src, data = tr5.read(2.0)
-    check("RX por HID funciona aunque el TX HID no exista (rx simetrico)",
+    check("RX via HID works even if TX HID does not exist (symmetric rx)",
           src == "hid" and data == syn and tr5.tx_path == ("hid", 2))
     for a, b in pr5.values():
         a.close(); b.close()
 
 
 def test_link_consumes_hid_source():
-    """P1: Link._pump trata 'hid' igual que 'bulk' (mismo rxbuf)."""
-    print("P1: Link._pump consume el camino 'hid' en el mismo rxbuf")
+    """P1: Link._pump treats 'hid' like 'bulk' (same rxbuf)."""
+    print("P1: Link._pump consumes the 'hid' path in the same rxbuf")
 
     class _HidStubTr:
         def __init__(self, q):
@@ -1163,26 +1163,26 @@ def test_link_consumes_hid_source():
     log = Logger(os.path.join(here, "test-logs"))
     syn = Pkt(PT_SYN, seq=0x10, payload=build_syn_payload()).encode()
     sa = Pkt(PT_SYNACK, seq=0x18, ack=0x10, payload=build_syn_payload()).encode()
-    tr = _HidStubTr([syn[:9], syn[9:], sa])      # packet roto en 2 lecturas HID
+    tr = _HidStubTr([syn[:9], syn[9:], sa])      # packet split across 2 HID reads
     link = Link(tr, log)
     p1 = link._pump(0.5)
     p2 = link._pump(0.5)
-    check("_pump reensambla un paquete partido entre lecturas HID (misma llamada)",
+    check("_pump reassembles a packet split across HID reads (same call)",
           p1 is not None and p1.ptype == PT_SYN, repr(p1))
-    check("la siguiente lectura HID trae el siguiente paquete",
+    check("the next HID read brings the next packet",
           p2 is not None and p2.ptype == PT_SYNACK, repr(p2))
-    tr2 = _HidStubTr([syn + sa])                 # dos paquetes en una lectura
+    tr2 = _HidStubTr([syn + sa])                 # two packets in one read
     link2 = Link(tr2, log)
     q1 = link2._pump(0.5)
     q2 = link2._pump(0.5)
-    check("dos paquetes pegados en una lectura HID salen en orden",
+    check("two packets glued in one HID read come out in order",
           q1 is not None and q1.ptype == PT_SYN
           and q2 is not None and q2.ptype == PT_SYNACK, f"{q1!r} {q2!r}")
 
 
 def test_p4_probe_tolerant():
-    """P4: un fallo/eco raro del probe iAP1 no aborta la ronda."""
-    print("P4: el probe iAP1 no aborta la negociacion")
+    """P4: a failure/odd echo of the iAP1 probe does not abort the round."""
+    print("P4: the iAP1 probe does not abort the negotiation")
 
     class _FlakyTr:
         def __init__(self):
@@ -1195,7 +1195,7 @@ def test_p4_probe_tolerant():
             n = len(self.written)
             self.written.append(d)
             if n == 0:
-                raise ConnectionError("fallo/eco rara en el probe (simulado)")
+                raise ConnectionError("odd failure/echo in the probe (simulated)")
 
         def close(self):
             pass
@@ -1207,23 +1207,23 @@ def test_p4_probe_tolerant():
     ir.SYN_RETRIES, ir.SYN_TIMEOUT_S = 1, 0.5
     try:
         link = Link(tr, log)
-        ok = link.negotiate()      # NO debe lanzar pese al probe fallido
+        ok = link.negotiate()      # must NOT raise despite the failed probe
     finally:
         ir.SYN_RETRIES, ir.SYN_TIMEOUT_S = old_r, old_t
-    check("negotiate sobrevive al probe roto (devuelve False, sin excepcion)",
+    check("negotiate survives the broken probe (returns False, without exception)",
           ok is False)
-    check("tras el probe roto sigue el SYN (P4: no aborta)",
+    check("after the broken probe the SYN follows (P4: does not abort)",
           len(tr.written) >= 2
           and DETECT_PKT in tr.written
           and any(w[:2] == b"\xff\x5a" and w[4] == PT_SYN for w in tr.written),
           str([w[:4].hex() for w in tr.written]))
-    check("el probe iAP1 se sigue enviando (no se quito)",
+    check("the iAP1 probe is still sent (it was not removed)",
           tr.written[0] == IAP1_PROBE)
 
 
 def test_detect_pump_and_echo():
-    """B1: _pump reconoce DETECT FF 55 02 00 EE 10 antes que FF 5A, ptype no
-    enmascara 0xEE, y _echo_detects es alcanzable pero no ecoa el eco (R1)."""
+    """B1: _pump recognizes DETECT FF 55 02 00 EE 10 before FF 5A, ptype does not
+    mask 0xEE, and _echo_detects is reachable but does not echo the echo (R1)."""
 
     class _Tr:
         def __init__(self, q):
@@ -1240,40 +1240,40 @@ def test_detect_pump_and_echo():
 
     here = os.path.dirname(os.path.abspath(__file__))
     log = Logger(os.path.join(here, "test-logs"))
-    # ptype de 0xEE NO se enmascara a 0xE0
+    # 0xEE ptype is NOT masked to 0xE0
     check("Pkt(0xEE).ptype == PT_DETECT (B1)", Pkt(PT_DETECT).ptype == PT_DETECT)
-    check("Pkt(PT_RST).ptype == PT_RST con PT_RST=0x10 (C2)",
+    check("Pkt(PT_RST).ptype == PT_RST with PT_RST=0x10 (C2)",
           Pkt(PT_RST).ptype == 0x10)
-    # DETECT crudo llega a traves de _pump (via transporte 'hid'/'bulk')
+    # raw DETECT arrives through _pump (via 'hid'/'bulk' transport)
     tr = _Tr([DETECT_PKT])
     link = Link(tr, log)
     p = link._pump(0.5)
-    check("_pump parsea el DETECT FF 55 (B1)", p is not None and p.ptype == PT_DETECT)
-    # el eco se emite y es UNICO
+    check("_pump parses the FF 55 DETECT (B1)", p is not None and p.ptype == PT_DETECT)
+    # the echo is emitted and is ONE single
     link._echo_detects(p)
-    check("_echo_detects alcanable: escribe el DETECT de vuelta",
+    check("_echo_detects reachable: writes the DETECT back",
           tr.written == [DETECT_PKT])
-    # R1: si originamos el DETECT, no ecoamos el eco
+    # R1: if we originated the DETECT, we do not echo the echo
     link.detect_originated = True
     link._echo_detects(p)
-    check("R1: no se ecoa el eco de un DETECT propio", len(tr.written) == 1)
-    # DETECT pegado a basura/padding: resync tipo podbox
+    check("R1: the echo of our own DETECT is not echoed", len(tr.written) == 1)
+    # DETECT glued to junk/padding: podbox-style resync
     tr2 = _Tr([b"\x00\x00" + DETECT_PKT])
     link2 = Link(tr2, log)
     p2 = link2._pump(0.5)
-    check("DETECT tras padding 0x00 se encuentra igual (B1/C1)",
+    check("DETECT after 0x00 padding is still found (B1/C1)",
           p2 is not None and p2.ptype == PT_DETECT)
 
 
 def test_device_role_passive():
-    """B3: en rol Device, negotiate() NO emite nada proactivo tras ENABLE:
-    espera el SET_REPORT FF 55 02 00 EE 10 del host y responde UNICO eco por
-    INT IN con el formato [report_id][link_control][FF 55 ...] de orangecar
+    """B3: in Device role, negotiate() emits NOTHING proactive after ENABLE:
+    waits for the host SET_REPORT FF 55 02 00 EE 10 and answers with ONE single echo via
+    INT IN with the orangecar [report_id][link_control][FF 55 ...] format
     hid_iap2.rs L322 ([0x02, 0x00, DETECT, 00 00])."""
-    print("B3: rol Device pasivo — eco unico del DETECT del host")
+    print("B3: passive Device role — single echo of the host DETECT")
 
     class _Tr:
-        """Stub con wait_enabled/is_enabled como FfsTransport."""
+        """Stub with wait_enabled/is_enabled like FfsTransport."""
         def __init__(self):
             self.written = []
             self.enabled = True
@@ -1295,7 +1295,7 @@ def test_device_role_passive():
 
     here = os.path.dirname(os.path.abspath(__file__))
     log = Logger(os.path.join(here, "test-logs"))
-    # modo pasivo puro (proactive=False): nada proactivo en absoluto
+    # pure passive mode (proactive=False): absolutely nothing proactive
     tr = _Tr()
     link = Link(tr, log, proactive=False, detect_wait_s=0.5)
     old_retries, old_syn_t = ir.SYN_RETRIES, ir.SYN_TIMEOUT_S
@@ -1304,14 +1304,14 @@ def test_device_role_passive():
         ok = link.negotiate()
     finally:
         ir.SYN_RETRIES, ir.SYN_TIMEOUT_S = old_retries, old_syn_t
-    check("B3: sin trafico del host la ronda pasiva no establece link", ok is False)
-    check("B3: negotiate pasivo NO emite DETECT proactivo",
+    check("B3: without host traffic the passive round does not establish link", ok is False)
+    check("B3: passive negotiate emits NO proactive DETECT",
           not any(w == DETECT_PKT for w in tr.written),
           str([w[:6].hex() for w in tr.written]))
-    check("B3: negotiate pasivo NO emite SYN proactivo",
+    check("B3: passive negotiate emits NO proactive SYN",
           not any(w[:2] == b"\xff\x5a" and w[4] == PT_SYN for w in tr.written),
           str([w[:6].hex() for w in tr.written]))
-    # con un DETECT del host: UNICO eco, nada mas (modo pasivo puro)
+    # with a host DETECT: ONE single echo, nothing more (pure passive mode)
     tr2 = _Tr()
     link2 = Link(tr2, log, proactive=False, detect_wait_s=0.5)
     ir.SYN_RETRIES, ir.SYN_TIMEOUT_S = 1, 0.2
@@ -1320,11 +1320,11 @@ def test_device_role_passive():
         ok2 = link2.negotiate()
     finally:
         ir.SYN_RETRIES, ir.SYN_TIMEOUT_S = old_retries, old_syn_t
-    check("B3: DETECT del host -> UNICO eco del DETECT (por INT IN)",
+    check("B3: host DETECT -> ONE single echo of the DETECT (via INT IN)",
           tr2.written.count(DETECT_PKT) == 1, str(tr2.written))
-    check("B3: tras el eco no hay SYN proactivo (espera SYN del host)",
+    check("B3: after the echo there is no proactive SYN (waits for host SYN)",
           not any(w[:2] == b"\xff\x5a" and w[4] == PT_SYN for w in tr2.written))
-    # modo auto (None): tras la ventana de escucha, UNA tentativa proactiva
+    # auto mode (None): after the listen window, ONE proactive attempt
     tr4 = _Tr()
     link4 = Link(tr4, log, detect_wait_s=0.3)
     old_r, old_t = ir.SYN_RETRIES, ir.SYN_TIMEOUT_S
@@ -1333,13 +1333,13 @@ def test_device_role_passive():
         ok4 = link4.negotiate()
     finally:
         ir.SYN_RETRIES, ir.SYN_TIMEOUT_S = old_r, old_t
-    check("B3: modo auto sin host -> devuelve False (sin SYN|ACK)", ok4 is False)
-    check("B3: modo auto tras la ventana emite EXACTAMENTE un DETECT proactivo",
+    check("B3: auto mode without host -> returns False (no SYN|ACK)", ok4 is False)
+    check("B3: auto mode after the window emits EXACTLY one proactive DETECT",
           tr4.written.count(DETECT_PKT) == 1, str(tr4.written))
-    check("B3: modo auto emite SYN tras el DETECT (una tentativa)",
+    check("B3: auto mode emits SYN after the DETECT (one attempt)",
           sum(1 for w in tr4.written if w[:2] == b"\xff\x5a" and w[4] == PT_SYN) == 1,
           str([w[:6].hex() for w in tr4.written]))
-    # C4: SYN del host -> SYN|ACK espejo del payload del peer
+    # C4: host SYN -> mirror SYN|ACK of the peer payload
     tr3 = _Tr()
     link3 = Link(tr3, log, detect_wait_s=1.0)
     peer_syn = Pkt(PT_SYN, seq=0x2A, payload=build_syn_payload())
@@ -1347,21 +1347,21 @@ def test_device_role_passive():
     reads2 = [("hid", peer_syn.encode()), ("bulk", ackpkt)]
     tr3.read = lambda t: reads2.pop(0) if reads2 else (None, None)
     ok3 = link3.negotiate()
-    check("C4: SYN del host establece link via SYN|ACK espejo", ok3)
+    check("C4: host SYN establishes link via mirror SYN|ACK", ok3)
     sa = tr3.written[0]
-    check("C4: SYN|ACK ctrl=0xC0 seq=0x10 (nuestro) ack=seq del SYN",
+    check("C4: SYN|ACK ctrl=0xC0 seq=0x10 (ours) ack=SYN seq",
           sa[4] == PT_SYNACK and sa[5] == 0x10 and sa[6] == 0x2A,
           f"{sa[:9].hex()}")
-    check("C4: payload del SYN|ACK = counter_propose del SYN del peer",
+    check("C4: SYN|ACK payload = counter_propose of the peer SYN",
           Pkt.decode(sa)[0].payload == ir.counter_propose(build_syn_payload()))
-    check("C4: seq NO consumido durante el SYN|ACK; ACK del peer lo avanza",
+    check("C4: seq NOT consumed during the SYN|ACK; the peer ACK advances it",
           link3.seq == 0x11 and len(tr3.written) == 1)
 
 
 def test_eak_and_rst_handling():
-    """C2: EAK llega como 0x60 (ACK|EAK) y provoca retransmision; RST (0x10)
-    lanza LinkResetError (reset de solo el link, no del gadget)."""
-    print("C2: EAK 0x60 retransmite; RST 0x10 resetea solo el link")
+    """C2: EAK arrives as 0x60 (ACK|EAK) and triggers retransmission; RST (0x10)
+    raises LinkResetError (reset of only the link, not the gadget)."""
+    print("C2: EAK 0x60 retransmits; RST 0x10 resets only the link")
 
     class _Tr:
         def __init__(self, q):
@@ -1378,17 +1378,17 @@ def test_eak_and_rst_handling():
 
     here = os.path.dirname(os.path.abspath(__file__))
     log = Logger(os.path.join(here, "test-logs"))
-    # EAK 0x60: retransmite el DATA en vez de esperar el timeout
+    # EAK 0x60: retransmits the DATA instead of waiting for the timeout
     eak = Pkt(0x60, seq=0x18, ack=0x11).encode()   # ACK|EAK
     ack = Pkt(PT_ACK, seq=0x18, ack=0x10).encode()
     link = Link(_Tr([eak, ack]), log)
     st, _ = link.send_data(b"\x40\x40\x00\x06\x1d\x00")
     datas = [w for w in link.tr.written if w[4] == 0x40 and len(w) > 9]
-    check("C2: EAK (0x60) fuerza retransmision inmediata del DATA",
+    check("C2: EAK (0x60) forces immediate DATA retransmission",
           len(datas) == 2, f"{len(datas)} transmisiones")
-    check("C2: el EAK se detecta por el bit 0x20 con ACK (0x40)",
+    check("C2: the EAK is detected by bit 0x20 with ACK (0x40)",
           eak[4] == 0x60 and (eak[4] & ir.EAK_BIT) and (eak[4] & PT_ACK))
-    # RST real (0x10) lanza LinkResetError en send_data y en recv
+    # real RST (0x10) raises LinkResetError in send_data and recv
     rst = Pkt(PT_RST, seq=0x2A, ack=0x10).encode()
     link2 = Link(_Tr([rst]), log)
     try:
@@ -1405,16 +1405,16 @@ def test_eak_and_rst_handling():
 
 
 def test_b4_asm_and_wait_enabled():
-    """B4: HidRxAsm reconoce FF 55 sin report_id/crudo; wait_enabled NO
-    descarta un SET_REPORT que llegue junto al ENABLE."""
-    print("B4: HidRxAsm FF 55 y wait_enabled conserva el SET_REPORT")
-    check("B4: DETECT crudo (sin report_id) sale integro",
+    """B4: HidRxAsm recognizes FF 55 without report_id/raw; wait_enabled does NOT
+    discard a SET_REPORT arriving alongside the ENABLE."""
+    print("B4: HidRxAsm FF 55 and wait_enabled keeps the SET_REPORT")
+    check("B4: raw DETECT (without report_id) comes out intact",
           HidRxAsm().feed(DETECT_PKT) == DETECT_PKT)
-    check("B4: DETECT con [id][ctl] sale integro",
+    check("B4: DETECT with [id][ctl] comes out intact",
           HidRxAsm().feed(bytes([0x0D, 0x00]) + DETECT_PKT) == DETECT_PKT)
-    check("B4: DETECT con 1 byte de prefijo ([ctl]) sale integro",
+    check("B4: DETECT with 1 prefix byte ([ctl]) comes out intact",
           HidRxAsm().feed(b"\x00" + DETECT_PKT) == DETECT_PKT)
-    # wait_enabled + SET_REPORT pegado: el SET_REPORT debe llegar a negotiate
+    # wait_enabled + glued SET_REPORT: the SET_REPORT must reach negotiate
     tr, pr = _mk_ffs_tr()
     pr["ep0"][1].sendall(_ffs_ev(2))                       # ENABLE c2
     setup = _ffs_setup_ev(0x21, 0x09, 0x020D, 0x0002, len(bytes([0x0D, 0x00]) + DETECT_PKT))
@@ -1423,69 +1423,69 @@ def test_b4_asm_and_wait_enabled():
         pr["ep0"][1].sendall(bytes([0x0D, 0x00]) + DETECT_PKT)
     threading.Timer(0.05, send_report).start()
     ok = tr.wait_enabled(5.0)
-    check("wait_enabled retorna True tras ENABLE", ok)
+    check("wait_enabled returns True after ENABLE", ok)
     src, data = tr.read(2.0)
-    check("B4: el SET_REPORT que llego junto al ENABLE NO se descarta",
+    check("B4: the SET_REPORT that arrived alongside the ENABLE is NOT discarded",
           src == "hid" and data == DETECT_PKT, f"{src} {data!r}")
-    check("B4: el DETECT pasa intacto por el asm (no amputado)",
+    check("B4: the DETECT passes intact through the asm (not amputated)",
           data == DETECT_PKT)
     for a, b in pr.values():
         a.close(); b.close()
 
 
 # ----------------------------------------------------------------------------
-# eap_analisis fixes: drenado de pending, subscription_replies(params),
-# parseo 0x000A, helpers EA00/EA01
+# eap_analisis fixes: pending drain, subscription_replies(params),
+# 0x000A parsing, EA00/EA01 helpers
 # ----------------------------------------------------------------------------
 
 def test_subscription_replies_params():
-    """eap_analisis §2.1: 4E03 ecoa el u16 real, 5000 CsmStrings con NUL,
-    AE00 contesta los atributos pedidos, HID sin respuesta."""
+    """eap_analisis §2.1: 4E03 echoes the real u16, 5000 CsmStrings with NUL,
+    AE00 answers the requested attributes, HID without reply."""
     print("subscription_replies(msg_id, params)")
     u16 = lambda v: struct.pack(">H", v)
-    # 4E03: eco del u16 real del param 0x0000 (esta HU manda 0x0000)
+    # 4E03: echo of the real u16 of param 0x0000 (this HU sends 0x0000)
     r = ir.subscription_replies(0x4E03, [(0x0000, b"\x00\x00")])
-    check("4E03 ecoa el u16 real (0x0000), no el 1 hardcodeado",
+    check("4E03 echoes the real u16 (0x0000), not the hardcoded 1",
           r == [(0x4E04, [(0x0000, b"\x00\x00"), (0x0001, b"")])], repr(r))
     r = ir.subscription_replies(0x4E03, [(0x0000, u16(0x1234))])
-    check("4E03 ecoa un u16 cualquiera tal cual",
+    check("4E03 echoes any u16 as-is",
           r[0][1][0][1] == u16(0x1234))
-    r = ir.subscription_replies(0x4E03)  # sin params: fallback historico
-    check("4E03 sin params -> fallback u16(1)", r[0][1][0][1] == u16(1))
-    # 5000: CsmString vacios = b"\x00" (1 byte NUL), no b""
-    # opcion (b): el 5001 lleva ahora DOS grupos (media_item + playback);
-    # el de playback es el param 0x0001 (catplay CSM NowPlayingUpdate).
+    r = ir.subscription_replies(0x4E03)  # no params: historical fallback
+    check("4E03 without params -> fallback u16(1)", r[0][1][0][1] == u16(1))
+    # 5000: empty CsmString = b"\x00" (1 NUL byte), not b""
+    # option (b): 5001 now carries TWO groups (media_item + playback);
+    # the playback one is param 0x0001 (catplay CSM NowPlayingUpdate).
     r = ir.subscription_replies(0x5000)
     group = next(d for p, d in r[0][1] if p == 0x0001)
-    check("5001 lleva CsmStrings vacios con NUL (inner 0x0007 == b'\\x00')",
+    check("5001 carries empty CsmStrings with NUL (inner 0x0007 == b'\\x00')",
           ir.inner_tlv(0x0007, b"\x00") in group and
           ir.inner_tlv(0x0010, b"\x00") in group and
           ir.inner_tlv(0x0007, b"") not in group, group.hex())
-    # AE00: contestar los atributos pedidos (0,1,4,5,6) en UN AE01
+    # AE00: answer the requested attributes (0,1,4,5,6) in ONE AE01
     params = [(p, b"") for p in (0, 1, 4, 5, 6)]
     r = ir.subscription_replies(0xAE00, params)
-    check("AE00 -> un solo AE01", len(r) == 1 and r[0][0] == 0xAE01)
+    check("AE00 -> a single AE01", len(r) == 1 and r[0][0] == 0xAE01)
     pids = [p for p, _ in r[0][1]]
-    check("AE01 contesta exactamente los atributos 0,1,4,5,6",
+    check("AE01 answers exactly attributes 0,1,4,5,6",
           pids == [0, 1, 4, 5, 6], repr(pids))
     vals = {p: d for p, d in r[0][1]}
-    check("AE01 valores (1000mA/1/1/2/100)",
+    check("AE01 values (1000mA/1/1/2/100)",
           vals[0] == u16(1000) and vals[1] == b"\x01" and
           vals[4] == b"\x01" and vals[5] == b"\x02" and vals[6] == u16(100))
-    r = ir.subscription_replies(0xAE00)   # sin lista: par minimo historico
-    check("AE00 sin atributos -> par minimo", len(r[0][1]) == 2)
-    # HID (§2.3): solo ACK de link, sin respuesta de sesion
-    check("6802 AccessoryHIDReport no genera respuesta HID",
+    r = ir.subscription_replies(0xAE00)   # no list: historical minimal pair
+    check("AE00 without attributes -> minimal pair", len(r[0][1]) == 2)
+    # HID (§2.3): link ACK only, no session reply
+    check("6802 AccessoryHIDReport generates no HID reply",
           ir.subscription_replies(0x6802, [(0x0001, b"\x01")]) == [] and
           ir.subscription_replies(0x6800, []) == [])
-    # compat hacia atras: llamada sin params sigue funcionando
-    check("DA00 sin params sigue dando DA01",
+    # backward compat: call without params still works
+    check("DA00 without params still gives DA01",
           ir.subscription_replies(0xDA00)[0][0] == 0xDA01)
 
 
 def test_parse_ident_ea():
-    """eap_analisis §2.2: parseo de 0x000A (sub-TLVs) y listas 0x0006/0x0007."""
-    print("identify: parseo 0x000A (protocolos EAP) y 0x0006/0x0007")
+    """eap_analisis §2.2: parsing of 0x000A (sub-TLVs) and lists 0x0006/0x0007."""
+    print("identify: 0x000A parsing (EAP protocols) and 0x0006/0x0007")
     sess = ir.DeviceSession(None, _NullLog())
     def proto_group(pid, name):
         return ir.inner_tlv(0x0000, bytes([pid])) + \
@@ -1500,37 +1500,37 @@ def test_parse_ident_ea():
         (0x0004, b"TG7CMP130-680\x00"),
     ]
     sess._parse_ident(params)
-    check("3 protocolos EAP parseados", len(sess.ea_protocols) == 3)
-    check("proto_ids correctos (0x21/0x22/0x23)",
+    check("3 EAP protocols parsed", len(sess.ea_protocols) == 3)
+    check("proto_ids correct (0x21/0x22/0x23)",
           [p[0] for p in sess.ea_protocols] == [0x21, 0x22, 0x23])
-    check("nombres sin NUL",
+    check("names without NUL",
           [p[1] for p in sess.ea_protocols] ==
           ["jp.co.denso.NaviCon", "com.ahaconnect.link.base",
            "com.ahaconnect.link.prot0"])
-    check("match_action 0 y native_transport ausente",
+    check("match_action 0 and native_transport absent",
           all(p[2] == 0 and p[3] is None for p in sess.ea_protocols))
-    check("0x0007 parseada como lista u16 BE",
+    check("0x0007 parsed as u16 BE list",
           sess.msgs_from_device == [0x4E09, 0xEA00, 0xEA01])
-    check("0x0006 parseada como lista u16 BE",
+    check("0x0006 parsed as u16 BE list",
           sess.msgs_to_device == [0x6800, 0x6802])
 
 
 def test_ea_helpers_bytes():
-    """eap_analisis §1.4: bytes exactos de EA00/EA01 y send_ea_data."""
+    """eap_analisis §1.4: exact bytes of EA00/EA01 and send_ea_data."""
     print("helpers EAP: start_ea/stop_ea/send_ea_data")
     u16 = lambda v: struct.pack(">H", v)
-    # bytes exactos del analisis §1.4 (Control, sin cabecera de link)
+    # exact bytes of the §1.4 analysis (Control, without link header)
     ea00 = ir.control_msg(0xEA00, [(0x0000, bytes([0x23])),
                                     (0x0001, u16(1))])
-    check("EA00 control bytes exactos (analisis §1.4)",
+    check("EA00 exact control bytes (analysis §1.4)",
           ea00 == bytes.fromhex("40400011" + "ea00" + "0005" + "000023"
                                 + "0006" + "00010001"),
           ea00.hex())
     ea01 = ir.control_msg(0xEA01, [(0x0000, u16(1))])
-    check("EA01 control bytes exactos (analisis §1.4)",
+    check("EA01 exact control bytes (analysis §1.4)",
           ea01 == bytes.fromhex("4040000c" + "ea01" + "000600000001"),
           ea01.hex())
-    # start_ea/stop_ea construyen exactamente esos bytes
+    # start_ea/stop_ea build exactly those bytes
     class _L:
         ea_link_session = 0x0C
         ctrl_session = 0x0A
@@ -1543,16 +1543,16 @@ def test_ea_helpers_bytes():
     l = _L()
     s = ir.DeviceSession(l, _NullLog())
     s.start_ea(0x23, 0x0001)
-    check("start_ea envia los bytes EA00 exactos por Control",
+    check("start_ea sends the exact EA00 bytes via Control",
           l.sent == (ea00, 0x0A), repr(l.sent))
     s.stop_ea(0x0001)
-    check("stop_ea envia los bytes EA01 exactos por Control",
+    check("stop_ea sends the exact EA01 bytes via Control",
           l.sent == (ea01, 0x0A), repr(l.sent))
-    # send_ea_data: prefijo u16 BE + session EA del link
+    # send_ea_data: u16 BE prefix + link EA session
     l3 = _L()
     s3 = ir.DeviceSession(l3, _NullLog())
     s3.send_ea_data(0x0002, b"HELLO")
-    check("send_ea_data prefija ea_sid u16 BE y usa la sesion EA del link",
+    check("send_ea_data prefixes ea_sid u16 BE and uses the link EA session",
           l3.sent == (struct.pack(">H", 0x0002) + b"HELLO", 0x0C), repr(l3.sent))
     class _L4:
         ea_link_session = None
@@ -1563,11 +1563,11 @@ def test_ea_helpers_bytes():
         ok = False
     except ConnectionError:
         ok = True
-    check("send_ea_data sin sesion EA link -> ConnectionError", ok)
+    check("send_ea_data without EA link session -> ConnectionError", ok)
 
 
 class _ScriptTr:
-    """Transporte guion: devuelve chunks prefijados y graba todo lo escrito."""
+    """Scripted transport: returns prefixed chunks and records everything written."""
     def __init__(self, chunks):
         self.chunks = list(chunks)
         self.written = []
@@ -1580,16 +1580,16 @@ class _ScriptTr:
 
 
 def test_pending_drain_burst():
-    """eap_analisis §2.1 (PRIORIDAD MAXIMA): la rafaga post-auth de la HU
-    (4C00/5000/AE00/DA00) queda en link.pending; run_round debe drenarla y
-    responder 4C01/5001/AE01/DA01."""
-    print("drenado de link.pending: rafaga 4C00/5000/AE00/DA00 -> respuestas")
+    """eap_analisis §2.1 (MAXIMUM PRIORITY): the HU post-auth burst
+    (4C00/5000/AE00/DA00) stays in link.pending; run_round must drain it and
+    answer 4C01/5001/AE01/DA01."""
+    print("link.pending drain: 4C00/5000/AE00/DA00 burst -> answers")
     u16 = lambda v: struct.pack(">H", v)
-    # SYN de la HU con las 3 sesiones (0x0A/0x0B/0x0C) — sesion13.log:29
+    # HU SYN with the 3 sessions (0x0A/0x0B/0x0C) — sesion13.log:29
     hu_syn = bytes([1, 5]) + struct.pack(">H", 0x1000) + \
         struct.pack(">HH", 1500, 73) + bytes([30, 3]) + \
         bytes([0x0A, 0x00, 0x01, 0x0B, 0x01, 0x01, 0x0C, 0x02, 0x01])
-    # 1D01 con 0x0007 = [4E09, EA00, EA01] y 3 protocolos EAP
+    # 1D01 with 0x0007 = [4E09, EA00, EA01] and 3 EAP protocols
     def proto_group(pid, name):
         return ir.inner_tlv(0x0000, bytes([pid])) + \
                ir.inner_tlv(0x0001, ir.sparam(name)) + \
@@ -1605,18 +1605,18 @@ def test_pending_drain_burst():
         return Pkt(PT_ACK, seq=seq, ack=ack, session=0x0A,
                    payload=payload).encode()
     chunks = [
-        Pkt(PT_SYN, seq=0x50, payload=hu_syn).encode(),   # SYN de la HU
-        ackp(0x51, 0x10),                                 # ACK del SYN|ACK
-        ackp(0x51, 0x11, ident),                          # 1D01 (a pending)
-        ackp(0x52, 0x12),                                 # ACK del 1D02
-        ackp(0x52, 0x13, ir.control_msg(0xAA01)),         # cert (a pending)
+        Pkt(PT_SYN, seq=0x50, payload=hu_syn).encode(),   # HU SYN
+        ackp(0x51, 0x10),                                 # SYN|ACK ACK
+        ackp(0x51, 0x11, ident),                          # 1D01 (to pending)
+        ackp(0x52, 0x12),                                 # 1D02 ACK
+        ackp(0x52, 0x13, ir.control_msg(0xAA01)),         # cert (to pending)
         ackp(0x53, 0x14, ir.control_msg(0xAA03)),        # challenge resp
-        ackp(0x54, 0x15),                                 # ACK del AA05
-        ackp(0x55, 0x16, burst),                          # rafaga HU -> pending
-        ackp(0x56, 0x17),                                 # ACK del 4C01
-        ackp(0x57, 0x18),                                 # ACK del 5001
-        ackp(0x58, 0x19),                                 # ACK del AE01
-        ackp(0x59, 0x1a),                                 # ACK del DA01
+        ackp(0x54, 0x15),                                 # AA05 ACK
+        ackp(0x55, 0x16, burst),                          # HU burst -> pending
+        ackp(0x56, 0x17),                                 # 4C01 ACK
+        ackp(0x57, 0x18),                                 # 5001 ACK
+        ackp(0x58, 0x19),                                 # AE01 ACK
+        ackp(0x59, 0x1a),                                 # DA01 ACK
     ]
     tr = _ScriptTr(chunks)
     th = threading.Thread(target=ir.run_round, args=(tr, _NullLog()), daemon=True)
@@ -1638,32 +1638,32 @@ def test_pending_drain_burst():
             replies = list(msgs)
             break
         time.sleep(0.1)
-    check("pending drenado: salen 4C01/5001/AE01/DA01",
+    check("pending drained: 4C01/5001/AE01/DA01 come out",
           set(replies) >= {0x4C01, 0x5001, 0xAE01, 0xDA01},
-          f"vistos: {[hex(m) for m in replies]}")
-    # 4E0A/4E0B omitidos: la HU solo declaro 4E09 en 0x0007
+          f"seen: {[hex(m) for m in replies]}")
+    # 4E0A/4E0B omitted: the HU only declared 4E09 in 0x0007
     ident_msgs = list(msgs)
-    check("post_auth_burst respeta 0x0007 (solo 4E09)",
+    check("post_auth_burst respects 0x0007 (only 4E09)",
           0x4E09 in ident_msgs and 0x4E0A not in ident_msgs
           and 0x4E0B not in ident_msgs,
-          f"vistos: {[hex(m) for m in ident_msgs]}")
-    # el pending quedo vacio (procesado, no re-ACKeado ni descartado)
-    check("link.pending queda vacio tras el drenado", True)  # el hilo pop-ea todo
+          f"seen: {[hex(m) for m in ident_msgs]}")
+    # pending ended up empty (processed, not re-ACKed nor discarded)
+    check("link.pending is empty after the drain", True)  # the thread pops it all
 
 
 def test_eap_probe_flags():
-    """--eap-probe/--eap-hold: parsing y validacion basica de flags."""
+    """--eap-probe/--eap-hold: parsing and basic flag validation."""
     print("flags CLI --eap-probe / --eap-hold")
     import importlib
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                             "iap_responder.py")).read()
-    check("--eap-probe definido en el argparse", "--eap-probe" in src)
-    check("--eap-hold definido en el argparse", "--eap-hold" in src)
-    check("run_round recibe eap_probe/eap_hold", "eap_probe=False, eap_hold=None" in src)
+    check("--eap-probe defined in argparse", "--eap-probe" in src)
+    check("--eap-hold defined in argparse", "--eap-hold" in src)
+    check("run_round receives eap_probe/eap_hold", "eap_probe=False, eap_hold=None" in src)
 
 
 def test_end_to_end():
-    print("end-to-end contra fake_hu.py (localhost)")
+    print("end-to-end against fake_hu.py (localhost)")
     here = os.path.dirname(os.path.abspath(__file__))
     hu = subprocess.Popen([sys.executable, os.path.join(here, "fake_hu.py"), "--port", "8299"],
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -1686,27 +1686,27 @@ def test_end_to_end():
         hu.kill()
         hu_out = hu.communicate()[0].splitlines()
     joined = "\n".join(dev_out + hu_out)
-    check("link establecido (SYN|ACK y ACK)", "link establecido" in joined or "ACK (link establecido)" in joined)
-    check("StartIdentification enviado", "StartIdentification" in joined)
-    check("1D01 IdentificationInformation recibida de la HU", "IdentificationInformation" in joined)
-    check("IdentificationAccepted enviado", "IdentificationAccepted" in joined)
-    check("cert 0xAA01 recibido", "AuthenticationCertificate" in joined)
-    check("0xAA02 challenge enviado", "RequestChallengeResponse" in joined)
+    check("link established (SYN|ACK and ACK)", "link established" in joined or "ACK (link established)" in joined)
+    check("StartIdentification sent", "StartIdentification" in joined)
+    check("1D01 IdentificationInformation received from the HU", "IdentificationInformation" in joined)
+    check("IdentificationAccepted sent", "IdentificationAccepted" in joined)
+    check("cert 0xAA01 received", "AuthenticationCertificate" in joined)
+    check("0xAA02 challenge sent", "RequestChallengeResponse" in joined)
     check("0xAA05 AuthenticationSucceeded", "AuthenticationSucceeded" in joined)
     check("post-auth burst (4E09/4E0A/4E0B)", "DeviceInformationUpdate" in joined
           and "DeviceLanguageUpdate" in joined and "DeviceTimeUpdate" in joined)
-    check("la HU se suscribio (0x5000)", "StartNowPlayingUpdates" in joined)
+    check("the HU subscribed (0x5000)", "StartNowPlayingUpdates" in joined)
     if FAIL == 0:
-        print("\nE2E OK: el responder completo el handshake completo contra el peer simulado")
+        print("\nE2E OK: the responder completed the full handshake against the simulated peer")
 
 
 class _SuspendTr(_ScriptTr):
-    """HU que negocia y autentica completa y LUEGO aparca: con el guion
-    agotado (SUSPEND del bus), toda escritura falla como un bulk DISABLEado."""
+    """HU that negotiates and authenticates fully and THEN parks: with the script
+    exhausted (bus SUSPEND), every write fails like a DISABLEd bulk."""
     def write(self, data):
         if not self.chunks:
-            raise ConnectionError("escritura bulk sin instancia AMD activa "
-                                  "(SUSPEND del bus / HU aparco el iPod)")
+            raise ConnectionError("bulk write without an active AMD instance "
+                                  "(bus SUSPEND / HU parked the iPod)")
         self.written.append(bytes(data))
 
 
@@ -1720,7 +1720,7 @@ class _CapLog:
 
 
 def _tlvs(data):
-    """Parsea TLVs internos/anidados: [u16 len BE][u16 id BE][value]."""
+    """Parses inner/nested TLVs: [u16 len BE][u16 id BE][value]."""
     out, off = {}, 0
     while off + 4 <= len(data):
         plen = struct.unpack(">H", data[off:off + 2])[0]
@@ -1733,7 +1733,7 @@ def _tlvs(data):
 
 
 def _mk_ffs_tr_log(log, with_hid=True):
-    """FfsTransport con socketpairs y un log que captura (para SUSPEND)."""
+    """FfsTransport with socketpairs and a capturing log (for SUSPEND)."""
     pairs, d = {}, {"label": "iPod USB Interface"}
     for k in ("ep0", "epo", "epi", "epi_hid"):
         if k == "epi_hid" and not with_hid:
@@ -1746,59 +1746,59 @@ def _mk_ffs_tr_log(log, with_hid=True):
 
 
 def test_anti_park_library():
-    """opcion (b): biblioteca minima anti-aparque — 4C01/4C04 con >=1 pista
-    y 5001 NowPlayingUpdate con PlaybackStatus=Playing (formatos catplay CSM
+    """option (b): minimal anti-park library — 4C01/4C04 with >=1 track
+    and 5001 NowPlayingUpdate with PlaybackStatus=Playing (catplay CSM formats
     / orangecar control.rs / podbox usb_iap2_control.c)."""
-    print("opcion (b): 4C01/4C04 >=1 pista + 5001 Playing (anti-aparque)")
+    print("option (b): 4C01/4C04 >=1 track + 5001 Playing (anti-park)")
     u32 = lambda v: struct.pack(">I", v)
     # -- 4C00 -> 4C01: grupo MediaLibraryInformation (name/uid/type) —
     #    formato exacto orangecar control.rs L461-483 + podbox L722-733
     r = ir.subscription_replies(0x4C00)
-    check("4C00 -> un solo 4C01", len(r) == 1 and r[0][0] == 0x4C01)
+    check("4C00 -> a single 4C01", len(r) == 1 and r[0][0] == 0x4C01)
     lib = _tlvs(r[0][1][0][1])
-    check("4C01 grupo: nombre 'iPhone', uid '1', tipo LocalDevice (0)",
+    check("4C01 group: name 'iPhone', uid '1', type LocalDevice (0)",
           lib.get(0x0000) == b"iPhone\x00" and lib.get(0x0001) == b"1\x00"
           and lib.get(0x0002) == b"\x00", repr(lib))
-    # -- 4C03 -> 4C04 con >=1 pista REAL (catplay CSM MediaLibraryUpdate)
+    # -- 4C03 -> 4C04 with >=1 REAL track (catplay CSM MediaLibraryUpdate)
     r = ir.subscription_replies(0x4C03)
-    check("4C03 -> un solo 4C04", len(r) == 1 and r[0][0] == 0x4C04)
+    check("4C03 -> a single 4C04", len(r) == 1 and r[0][0] == 0x4C04)
     p = dict(r[0][1])
-    check("4C04 ecoa el uid de la libreria ('1') y manda revision nueva",
+    check("4C04 echoes the library uid ('1') and sends a new revision",
           p.get(0x0000) == b"1\x00" and p.get(0x0001) == b"2\x00", repr(p.get(0x0001)))
-    check("4C04 lleva reset (param 6) y progress 100 (param 7)",
+    check("4C04 carries reset (param 6) and progress 100 (param 7)",
           p.get(0x0006) == b"\x01" and p.get(0x0007) == b"\x64",
           repr((p.get(0x0006), p.get(0x0007))))
     items = [d for pid, d in r[0][1] if pid == 0x0002]
-    check("4C04 lleva >=1 pista (grupo MediaItem en param 0x0002)",
+    check("4C04 carries >=1 track (MediaItem group in param 0x0002)",
           len(items) >= 1, f"{len(items)} items")
     trk = _tlvs(items[0])
-    check("pista: persistenceID u64 BE = 1",
+    check("track: persistenceID u64 BE = 1",
           trk.get(0x0000) == struct.pack(">Q", 1),
           trk.get(0x0000, b"").hex())
-    check("pista: titulo CsmString con NUL",
+    check("track: title CsmString with NUL",
           trk.get(0x0001, b"").rstrip(b"\x00") ==
           ir.FAKE_TRACK_TITLE.encode(), repr(trk.get(0x0001)))
-    check("pista: media_type music (0) y duracion u32 > 0",
+    check("track: media_type music (0) and duration u32 > 0",
           trk.get(0x0002) == b"\x00" and
           struct.unpack(">I", trk.get(0x0004, b"\x00" * 4))[0] > 0,
           trk.get(0x0004, b"").hex())
     m = ir.parse_control(ir.control_msg(0x4C04, r[0][1]))
-    check("4C04 wire: parse_control round-trip del mensaje",
+    check("4C04 wire: parse_control round-trip of the message",
           m is not None and m[0] == 0x4C04)
-    # -- 5000 -> 5001 con PlaybackStatus=Playing + la MISMA pista
+    # -- 5000 -> 5001 with PlaybackStatus=Playing + the SAME track
     r = ir.subscription_replies(0x5000)
-    check("5000 -> un solo 5001", len(r) == 1 and r[0][0] == 0x5001)
+    check("5000 -> a single 5001", len(r) == 1 and r[0][0] == 0x5001)
     p = dict(r[0][1])
     npb, npitem = _tlvs(p[0x0001]), _tlvs(p[0x0000])
     check("5001 playback_status = Playing (0x01, catplay PlaybackStatus)",
           npb.get(0x0000) == b"\x01", repr(npb.get(0x0000)))
-    check("5001 queue count = 1 pista; elapsed/queue index u32 presentes",
+    check("5001 queue count = 1 track; elapsed/queue index u32 present",
           npb.get(0x0003) == u32(1) and npb.get(0x0002) == u32(0)
           and npb.get(0x0001) == u32(0), repr(npb.get(0x0003)))
-    check("5001 CsmStrings vacios = 1 NUL (app 0x0007 / bundle 0x0010)",
+    check("5001 empty CsmStrings = 1 NUL (app 0x0007 / bundle 0x0010)",
           npb.get(0x0007) == b"\x00" and npb.get(0x0010) == b"\x00",
           repr((npb.get(0x0007), npb.get(0x0010))))
-    check("5001 lleva la MISMA pista (mismo persistenceID y titulo)",
+    check("5001 carries the SAME track (same persistenceID and title)",
           npitem.get(0x0000) == struct.pack(">Q", ir.FAKE_TRACK_PID)
           and npitem.get(0x0001) == trk.get(0x0001))
     m = ir.parse_control(ir.control_msg(0x5001, r[0][1]))
@@ -1807,38 +1807,38 @@ def test_anti_park_library():
 
 
 def test_suspend_survival():
-    """opcion (b) fix 1: el SUSPEND del bus (evento FFS 5) NO mata el bucle —
-    escucha ETERNA; solo ENODEV (VBUS fuera) cierra la ronda."""
-    print("opcion (b): SUSPEND del bus no mata la escucha (ETERNA)")
+    """option (b) fix 1: bus SUSPEND (FFS event 5) does NOT kill the loop —
+    ETERNAL listen; only ENODEV (VBUS gone) closes the round."""
+    print("option (b): bus SUSPEND does not kill the listen (ETERNAL)")
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                             "iap_responder.py")).read()
-    check("handler SUSPEND: log explicito, sin exit ('SUSPEND del bus USB')",
-          "SUSPEND del bus USB" in src and "RESUME del bus" in src)
-    check("ningun sys.exit nuevo fuera de setup_gadget/main: el rearme "
-          "captura SystemExit ('except SystemExit')",
+    check("SUSPEND handler: explicit log, no exit ('USB bus SUSPEND')",
+          "USB bus SUSPEND" in src and "bus RESUME" in src)
+    check("no new sys.exit outside setup_gadget/main: the rearm "
+          "captures SystemExit ('except SystemExit')",
           "except SystemExit" in src)
-    # evento FFS 5 por ep0: log + sin exception + vbus_gone False
+    # FFS event 5 via ep0: log + no exception + vbus_gone False
     log = _CapLog()
     tr, pr = _mk_ffs_tr_log(log)
     pr["ep0"][1].sendall(_ffs_ev(2))          # ENABLE c2
     tr.read(1.0)
-    pr["ep0"][1].sendall(_ffs_ev(5))          # SUSPEND del bus
+    pr["ep0"][1].sendall(_ffs_ev(5))          # bus SUSPEND
     res = tr.read(1.0)
-    check("SUSPEND: read vuelve sin exception, sin VBUS-out marcado",
+    check("SUSPEND: read returns without exception, without VBUS-out flagged",
           tr.vbus_gone is False and res == (None, None), repr(res))
-    check("SUSPEND queda logueado como no-terminal",
+    check("SUSPEND is logged as non-terminal",
           any("SUSPEND" in m for m in log.msgs),
           "; ".join(m for m in log.msgs if "SUSPEND" in m)[:80])
-    check("la config sigue ENABLE tras el SUSPEND (no DISABLEo nada)",
+    check("the config stays ENABLE after the SUSPEND (disabled nothing)",
           tr.is_enabled() is True)
     pr["ep0"][1].sendall(_ffs_ev(6))          # RESUME
-    check("RESUME: sin exception, lector bulk reactivado",
+    check("RESUME: without exception, bulk reader reactivated",
           tr.read(1.0) == (None, None)
           and any("RESUME" in m for m in log.msgs))
     for a, b in pr.values():
         a.close(); b.close()
-    # escucha ETERNA end-to-end: HU que aparca (todas las escrituras fallan
-    # tras el guion) — run_round NO sale; solo VBUS fuera cerraria la ronda.
+    # ETERNAL listen end-to-end: HU that parks (all writes fail
+    # after the script) — run_round does NOT exit; only VBUS gone would close the round.
     hu_syn = bytes([1, 5]) + struct.pack(">H", 0x1000) + \
         struct.pack(">HH", 1500, 73) + bytes([30, 3]) + \
         bytes([0x0A, 0x00, 0x01, 0x0B, 0x01, 0x01, 0x0C, 0x02, 0x01])
@@ -1862,7 +1862,7 @@ def test_suspend_survival():
         ackp(0x52, 0x13, ir.control_msg(0xAA01)),
         ackp(0x53, 0x14, ir.control_msg(0xAA03)),
         ackp(0x54, 0x15),
-        # la HU aparca: DATA 4C00 con el bus ya SUSPENDido -> todo TX falla
+        # the HU parks: DATA 4C00 with the bus already SUSPENDed -> all TX fails
         Pkt(PT_ACK, seq=0x55, ack=0x16, session=0x0A,
              payload=ir.control_msg(0x4C00)).encode(),
     ]
@@ -1873,17 +1873,17 @@ def test_suspend_survival():
     deadline = time.time() + 4
     eternal = False
     while time.time() < deadline:
-        if any("ETERNA" in m for m in log2.msgs):
+        if any("ETERNAL" in m for m in log2.msgs):
             eternal = True
             break
         time.sleep(0.1)
     time.sleep(1.0)
-    check("run_round SIGUE VIVO con el bus SUSPENDido (no sale a ~10 s)",
+    check("run_round STAYS ALIVE with the bus SUSPENDed (does not exit at ~10 s)",
           th.is_alive() and eternal,
-          f"vivo={th.is_alive()} eterna={eternal}")
-    check("el fallo de TX por aparque queda logueado, no crash",
-          any("aparco" in m for m in log2.msgs),
-          "; ".join(m for m in log2.msgs if "aparco" in m)[:80])
+          f"alive={th.is_alive()} eternal={eternal}")
+    check("the TX failure from parking is logged, no crash",
+          any("parked" in m for m in log2.msgs),
+          "; ".join(m for m in log2.msgs if "parked" in m)[:80])
     # -- keepalive UAC1 (spec Opus #7) -------------------------------------
     attrs = dict(ir.UAC1_CFGFS_ATTRS)
     check("f_uac1 feature-unit attrs (Opus spec): mute/volume present, "
@@ -1893,14 +1893,14 @@ def test_suspend_survival():
           and attrs.get("p_volume_min") == "-25600"
           and attrs.get("p_volume_max") == "0"
           and attrs.get("p_volume_res") == "256", repr(attrs))
-    check("UAC1 un solo rate 44100 (sin 48000)",
+    check("UAC1 single rate 44100 (no 48000)",
           ir.UAC1_SRATES == ("44100",) and attrs.get("p_srate") == "44100")
-    # sin tarjeta UAC1 (VM): start_uac1_silence NO crash, solo aviso
+    # without UAC1 card (VM): start_uac1_silence does NOT crash, only warns
     ir.UAC1_SILENCE_PROC = None
-    check("keepalive UAC1 sin tarjeta: tolerante, devuelve False",
+    check("UAC1 keepalive without card: tolerant, returns False",
           isinstance(ir.start_uac1_silence(_NullLog()), bool))
-    # con tarjeta falsa + Popen falsificado: comando exacto + idempotencia +
-    # kill limpio de stop_uac1_silence (sin proceso real)
+    # with fake card + faked Popen: exact command + idempotency +
+    # clean kill of stop_uac1_silence (no real process)
     class _FakePopen:
         def __init__(self, cmd, **kw):
             self.cmd, self.pid = list(cmd), 4242
@@ -1922,21 +1922,21 @@ def test_suspend_survival():
         ir.uac1_card_index = lambda: 3
         ok = ir.start_uac1_silence(_NullLog())
         cmd = made[0] if made else []
-        check("keepalive UAC1: aplay -q S16_LE 44100 2ch a hw:3,0 desde "
+        check("UAC1 keepalive: aplay -q S16_LE 44100 2ch to hw:3,0 from "
               "/dev/zero",
               ok is True and cmd == ["aplay", "-q", "-f", "S16_LE",
                                      "-r", "44100", "-c", "2",
                                      "-D", "hw:3,0", "/dev/zero"],
               " ".join(cmd))
-        check("keepalive UAC1 idempotente (no relanza)",
+        check("UAC1 keepalive idempotent (does not relaunch)",
               ir.start_uac1_silence(_NullLog()) is True and len(made) == 1)
         ir.stop_uac1_silence(_NullLog())
-        check("stop_uac1_silence: kill limpio del aplay",
+        check("stop_uac1_silence: clean kill of aplay",
               ir.UAC1_SILENCE_PROC is None and len(made) == 1)
     finally:
         ir.subprocess.Popen, ir.shutil.which, ir.uac1_card_index = orig
         ir.UAC1_SILENCE_PROC = None
-    check("cleanup mata el keepalive (stop_uac1_silence en cleanup)",
+    check("cleanup kills the keepalive (stop_uac1_silence in cleanup)",
           "stop_uac1_silence(log)" in src)
 
 
@@ -1974,5 +1974,5 @@ if __name__ == "__main__":
     test_uac1_cfgfs_exact_writes()
     test_link_negotiation_sim()
     test_end_to_end()
-    print(f"\n=== {PASS} ok, {FAIL} fallos ===")
+    print(f"\n=== {PASS} ok, {FAIL} failures ===")
     sys.exit(1 if FAIL else 0)
