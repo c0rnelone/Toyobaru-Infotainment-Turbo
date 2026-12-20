@@ -74,6 +74,17 @@ Both are single-sample community decodes; this repo cross-references them in
 [docs/can/2026-12-18-external-gen2-can-decode-sources.md](docs/can/2026-12-18-external-gen2-can-decode-sources.md)
 and treats every item as **[E]** (external, unverified on our unit) until tested.
 
+## External research — HU root access (public)
+
+16. **`github.com/hp3721/68RG`** (public repo, accessed 2026-12-20) — mechanism descriptions of two
+    root SSH access routes on the GR86/BRZ Denso HU (modified dealer update package; iAP2 cover-art
+    heap overflow), plus a wireless CarPlay demonstration and an A14 emulator. S1 credits
+    collaborator `rmroller` with independently arriving at the iAP2 path after a discussion between
+    them. Only mechanism-level descriptions are used in this repo, tagged **[E]** and cross-referenced
+    in [docs/access/2026-12-20-root-ssh-access-routes.md](docs/access/2026-12-20-root-ssh-access-routes.md);
+    no code, exploit payloads, offsets, binaries or images are taken from it (the source repo
+    carries no license; see CONTRIBUTING §3).
+
 ## Reference unit
 
 The GR86-specific data (DLT diagnostic exports, on-screen behaviour, USB sessions) comes from the

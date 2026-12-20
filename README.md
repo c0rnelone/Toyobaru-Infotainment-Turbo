@@ -19,6 +19,7 @@ Documentation is organized **per section of the radio**, not per discovery: each
 | `docs/apps/` | App development and installation |
 | `docs/hardware/` | iAP2/USB interface behavior, observed software versions |
 | `docs/catalog/` | A11–A14 firmware catalog |
+| `docs/access/` | Root SSH access routes: external source mapping, bench gating |
 | `tools/`   | Scripts to extract, unpack and repack the firmware |
 | `patches/` | Modifications over the original firmware |
 | `dumps/`   | Firmware dumps. **Not uploaded to git** (they are large and copyrighted); shared separately |

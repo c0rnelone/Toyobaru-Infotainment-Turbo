@@ -37,3 +37,4 @@ Community registry of observed/bench-tested versions — add your unit with a PR
 - 2026-12-15 [observed HU software versions](2026-12-15-observed-hu-software-versions.md)
 - 2026-12-17 [US access posture vs CP1.5](2026-12-17-us-gr86-access-posture-vs-cp15.md)
 - 2026-12-18 [US v14 Ethernet interfaces and USB driver evidence](2026-12-18-us-v14-ethernet-interfaces.md)
+- 2026-12-19 [iAP2 FileTransfer heap overflow](2026-12-19-iap2-filetransfer-heap-overflow.md) — see also the external source mapping in [docs/access/2026-12-20-root-ssh-access-routes.md](../access/2026-12-20-root-ssh-access-routes.md)
