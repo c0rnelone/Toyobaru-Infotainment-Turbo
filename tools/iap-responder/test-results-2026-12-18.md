@@ -27,7 +27,7 @@ env -i PATH=/usr/bin:/bin HOME=/tmp python3 test_framing.py   # clean environmen
 Three runs (standard, clean-environment, timed) — identical outcome:
 
 ```
-=== 336 ok, 0 fallos ===
+=== 336 ok, 0 failures ===
 ```
 
 - Exit code 0 on every run.

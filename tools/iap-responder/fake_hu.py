@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""fake_hu.py — simulador mínimo del LADO ACCESORIO (rol head unit Denso).
+"""fake_hu.py — minimal simulator of the ACCESSORY SIDE (Denso head unit role).
 
-Acepta el handshake iAP2 iniciado por iap_responder.py (rol dispositivo/iPhone):
-  - eco del probe/detect
+Accepts the iAP2 handshake initiated by iap_responder.py (device/iPhone role):
+  - echo of the probe/detect
   - SYN -> SYN|ACK -> ACK
   - StartIdentification (0x1D00) -> IdentificationInformation (0x1D01)
-  - IdentificationAccepted (0x1D02) -> arranque de sesion Control
+  - IdentificationAccepted (0x1D02) -> Control session start
   - RequestAuthCertificate (0xAA00) -> cert dummy (0xAA01)
-  - Challenge (0xAA02) -> respuesta dummy (0xAA03)
+  - Challenge (0xAA02) -> dummy response (0xAA03)
   - AuthenticationSucceeded (0xAA05) -> post-auth: StartNowPlayingUpdates (0x5000)
 
-Prueba end-to-end en localhost:
+End-to-end test on localhost:
     python3 fake_hu.py --port 8199 &
     python3 iap_responder.py --sim 127.0.0.1:8199 --rounds 1
 """
@@ -31,13 +31,13 @@ from iap_responder import (Pkt, Link, Logger, PT_SYN, PT_SYNACK, PT_ACK, PT_EAK,
                             M_REQUEST_CERT, M_AUTH_CERT, M_CHALLENGE,
                             M_CHALLENGE_RESP, M_AUTH_SUCCEEDED)
 
-FAKE_CERT = b"\x30\x82" + b"A" * 64  # cert MFi dummy (contenido irrelevante)
+FAKE_CERT = b"\x30\x82" + b"A" * 64  # dummy MFi cert (content irrelevant)
 
 
 class FakeHu:
     def __init__(self, conn, log):
         self.conn, self.log = conn, log
-        self.seq = 0x18   # como la HU Jaguar capturada
+        self.seq = 0x18   # like the captured Jaguar HU
         self.ack = 0x00
         self.rxbuf = b""
         self.ctrl_session = 0x01
@@ -65,7 +65,7 @@ class FakeHu:
         return False
 
     def pump(self, timeout):
-        """Lee un paquete iAP2 del socket (con reensamblado)."""
+        """Reads one iAP2 packet from the socket (with reassembly)."""
         end = time.time() + timeout
         while True:
             i = self.rxbuf.find(b"\xff\x5a")
@@ -74,16 +74,16 @@ class FakeHu:
                 try:
                     pkt, used = Pkt.decode(self.rxbuf)
                 except ValueError as e:
-                    if "incompleto" not in str(e):
+                    if "incomplete" not in str(e):
                         self.rxbuf = self.rxbuf[2:]
                         continue
                 else:
                     self.rxbuf = self.rxbuf[used:]
                     self.log.hex("<DEV", pkt.encode(), repr(pkt))
                     return pkt
-            # probe iAP1 suelto
+            # stray iAP1 probe
             if self.rxbuf.startswith(IAP1_PROBE):
-                self.log.hex("<DEV", self.rxbuf[:6], "probe iAP1 -> eco")
+                self.log.hex("<DEV", self.rxbuf[:6], "iAP1 probe -> echo")
                 self.conn.sendall(IAP1_PROBE)
                 self.rxbuf = self.rxbuf[6:]
                 continue
@@ -96,24 +96,24 @@ class FakeHu:
             except socket.timeout:
                 continue
             if not d:
-                raise ConnectionError("dispositivo desconecto")
+                raise ConnectionError("device disconnected")
             self.log.hex("<DEV", d, "raw")
             self.rxbuf += d
 
     def run(self):
-        # link negotiation iniciada por el dispositivo
+        # link negotiation initiated by the device
         while True:
             p = self.pump(5.0)
             if p is None:
-                self.log.log("# timeout esperando inicio del dispositivo")
+                self.log.log("# timeout waiting for device start")
                 return False
             if p.ptype == PT_DETECT:
-                self.log.hex("HU>", DETECT_PKT, "eco DETECT")
+                self.log.hex("HU>", DETECT_PKT, "echo DETECT")
                 self.conn.sendall(DETECT_PKT)
                 continue
             if p.ptype == PT_SYN:
                 self.ack = p.seq
-                # adoptar el session id de Control que propone el dispositivo
+                # adopt the Control session id proposed by the device
                 off = 10
                 pl = p.payload
                 while off + 3 <= len(pl):
@@ -126,19 +126,19 @@ class FakeHu:
                 self.send(sa, "SYN|ACK")
                 continue
             if p.ptype == PT_ACK:
-                self.log.log("# link establecido (ACK del dispositivo recibido)")
+                self.log.log("# link established (device ACK received)")
                 break
-        # sesión Control
+        # Control session
         return self.control_flow()
 
     def control_flow(self):
-        # StartIdentification del dispositivo -> IdentificationInformation
+        # device StartIdentification -> IdentificationInformation
         p = self.pump(5.0)
         if p is None or not p.payload:
             return False
         parsed = parse_control(p.payload)
         if not parsed or parsed[0] != M_START_IDENT:
-            self.log.log(f"# primer mensaje inesperado: {parsed and hex(parsed[0])}")
+            self.log.log(f"# unexpected first message: {parsed and hex(parsed[0])}")
             return False
         self.ack = p.seq
         self.send(Pkt(PT_ACK, seq=self.seq, ack=self.ack), "ACK 1D00")
@@ -154,7 +154,7 @@ class FakeHu:
         ])
         self.send_data(ident, "0x1D01 IdentificationInformation")
         if not self.expect_ack():
-            self.log.log("# dispositivo no ACKeo 1D01")
+            self.log.log("# device did not ACK 1D01")
         # IdentificationAccepted
         p = self.pump(5.0)
         if p is None:
@@ -163,7 +163,7 @@ class FakeHu:
         self.ack = p.seq
         self.send(Pkt(PT_ACK, seq=self.seq, ack=self.ack), "ACK")
         if parsed and parsed[0] == M_IDENT_ACCEPTED:
-            self.log.log("# IdentificationAccepted recibido — sesion Control viva")
+            self.log.log("# IdentificationAccepted received — Control session alive")
         # auth: RequestAuthCertificate -> cert -> challenge -> response
         p = self.pump(5.0)
         parsed = parse_control(p.payload) if (p and p.payload) else None
@@ -177,7 +177,7 @@ class FakeHu:
                 self.ack = p.seq
                 self.send_data(control_msg(M_CHALLENGE_RESP, [(0x0000, os.urandom(32))]), "0xAA03")
                 self.expect_ack()
-        # tras AuthenticationSucceeded: suscripciones tipicas de una HU
+        # after AuthenticationSucceeded: typical HU subscriptions
         end = time.time() + 6.0
         seen_auth_ok = False
         while time.time() < end:
@@ -192,8 +192,8 @@ class FakeHu:
             if mid == M_AUTH_SUCCEEDED:
                 seen_auth_ok = True
                 self.send_data(control_msg(0x5000, [(0x0000, struct.pack(">I", 1))]),
-                               "0x5000 StartNowPlayingUpdates (HU interesada)")
-        self.log.log(f"# FIN — auth_succeeded={seen_auth_ok}")
+                               "0x5000 StartNowPlayingUpdates (interested HU)")
+        self.log.log(f"# END — auth_succeeded={seen_auth_ok}")
         return seen_auth_ok
 
 
@@ -202,13 +202,13 @@ def serve(port, log):
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     srv.bind(("127.0.0.1", port))
     srv.listen(1)
-    log.log(f"# fake_hu escuchando en 127.0.0.1:{port}")
+    log.log(f"# fake_hu listening on 127.0.0.1:{port}")
     conn, _ = srv.accept()
-    log.log("# dispositivo conectado")
+    log.log("# device connected")
     ok = FakeHu(conn, log).run()
     conn.close()
     srv.close()
-    log.log(f"# resultado handshake: {'OK' if ok else 'FALLO'}")
+    log.log(f"# handshake result: {'OK' if ok else 'FAIL'}")
     return ok
 
 
