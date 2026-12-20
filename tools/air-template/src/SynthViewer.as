@@ -1,8 +1,8 @@
-// SynthViewer.as — visor de datos sintéticos (issue #46).
-// Muestra marcha / velocidad / RPM simulados (ticker de 10 Hz) con la MISMA
-// forma de datos que la vista real consume del ANE ServiceContainer
-// (ShiftPos.value, VehicleSpeed.speed, RPM por CAN 0x040 bytes 2-3).
-// Sirve para validar layout y lógica de presentación sin CAN ni hardware.
+// SynthViewer.as — synthetic data viewer (issue #46).
+// Shows simulated gear / speed / RPM (10 Hz ticker) with the SAME
+// data shape that the real view consumes from the ANE ServiceContainer
+// (ShiftPos.value, VehicleSpeed.speed, RPM via CAN 0x040 bytes 2-3).
+// Useful for validating layout and presentation logic without CAN or hardware.
 package {
     import flash.display.Sprite;
     import flash.text.TextField;
@@ -20,7 +20,7 @@ package {
             gearTF  = mkText(40, 140, 120);
             speedTF = mkText(40, 260, 300);
             rpmTF   = mkText(40, 380, 300);
-            var timer:Timer = new Timer(100);       // 10 Hz, como el refresco CAN
+            var timer:Timer = new Timer(100);       // 10 Hz, like the CAN refresh
             timer.addEventListener(TimerEvent.TIMER, tick);
             timer.start();
         }
@@ -32,9 +32,9 @@ package {
         }
         private function tick(e:TimerEvent):void {
             t++;
-            // Curva sintética: aceleración hasta 6ª, ~220 km/h máx, RPM 1000-7200.
+            // Synthetic curve: acceleration up to 6th gear, ~220 km/h max, RPM 1000-7200.
             var speed:int = Math.min(220, (t / 30) * 8);              // km/h
-            var gear:int  = Math.min(8, 3 + int(t / 150));            // índice GEARS
+            var gear:int  = Math.min(8, 3 + int(t / 150));            // GEARS index
             var rpm:int   = 1000 + int((t % 150) * 41);               // 1000-7100
             gearTF.text  = "GEAR:  " + GEARS[gear];
             speedTF.text = "SPEED: " + speed + " km/h";

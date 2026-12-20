@@ -1,43 +1,43 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-build_pkg_v2.py  --  Reconstruye ALLUPD-NAVI.pkg con DOS grupos (NAVIHVOS + NAVILRFS).
+build_pkg_v2.py  --  Rebuilds ALLUPD-NAVI.pkg with TWO groups (NAVIHVOS + NAVILRFS).
 
-Contexto / autorizacion:
-    Procedimiento de interoperabilidad USB para la head unit Denso CP1 del coche
-    personal del propietario, usando el mecanismo oficial de actualizacion USB del
-    fabricante y formatos de fichero observables en material que poseemos. Sin
-    exploits, sin bypass de firma (el contenedor original v14 no lleva firma al final:
-    rsa_key_idx @0x44 == 0; se verifica y se preserva).
+Context / authorization:***
+    USB interoperability procedure for the Denso CP1 head unit of the car
+    (owner's personal vehicle), using the manufacturer's official USB update
+    mechanism and file formats observable in material we possess. No
+    exploits, no signature bypass (the original v14 container carries no trailing
+    signature: rsa_key_idx @0x44 == 0; verified and preserved).
 
-Que hace:
-    - Abre el pkg fuente *por streaming* desde el ZIP del update v14
-      (entrada MSOC/TG1CMM/ALLUPD-NAVI.pkg), SIN re-descargar nada y SIN extraerlo
-      entero a disco (seek por offsets re-parseados de la cabecera).
-    - Copia byte-identicamente las entradas de DOS grupos del original:
-          grupo NAVIHVOS  (las mismas entradas del v0, salvo hmvup.sh)
-          grupo NAVILRFS  (Linux_rfs.img + HASHLISTEX.DAT del grupo)
-      No se hardcodea la lista de entradas: se copia tal cual del original (nombres,
-      tipos, orden, tamanos) para garantizar identidad de bytes.
-    - Sustituye el contenido de hmvup.sh (34 B en el original) por hmvup_v8.sh.
-    - Recalcula HASHLISTEX.DAT de CADA grupo replicando EXACTAMENTE el patron del
-      original de ese grupo (mismo numero de registros, mismo orden, mismos nombres y
-      mismo relleno de cada registro), substituyendo solo el CRC-32 por el recalculado
-      sobre el contenido final. No se auto-referencia salvo que el original lo hiciera.
-    - Re-maqueta los offsets de forma estrictamente contigua y sin huecos:
-          header_size + suma(sizes) == tamano total del fichero  (exacto).
-    - Pone la version de AMBOS grupos a 'TG7CMM132-980' (13 chars, charset [-0-9A-Z]).
-    - Preserva byte a byte la cabecera fija del original [0x00..0x5C) (TAG 'TIFF'@0x54,
+What it does:
+    - Opens the source pkg *by streaming* from the v14 update ZIP
+      (entry MSOC/TG1CMM/ALLUPD-NAVI.pkg), WITHOUT re-downloading anything and WITHOUT extracting
+      it whole to disk (seek by offsets re-parsed from the header).
+    - Copies byte-identically the entries of TWO groups from the original:
+          group NAVIHVOS  (the same entries as v0, except hmvup.sh)
+          group NAVILRFS  (Linux_rfs.img + the group's HASHLISTEX.DAT)
+      The entry list is not hardcoded: it is copied verbatim from the original (names,
+      types, order, sizes) to guarantee byte identity.
+    - Replaces the content of hmvup.sh (34 B in the original) with hmvup_v8.sh.
+    - Recomputes HASHLISTEX.DAT of EACH group replicating EXACTLY the pattern of
+      that group's original (same record count, same order, same names and
+      same padding of each record), substituting only the CRC-32 with the one recomputed
+      over the final content. No self-reference unless the original had one.
+    - Re-maps the offsets so they are strictly contiguous with no gaps:
+          header_size + sum(sizes) == total file size  (exact).
+    - Sets the version of BOTH groups to 'TG7CMM132-980' (13 chars, charset [-0-9A-Z]).
+    - Preserves byte-for-byte the original's fixed header [0x00..0x5C) (TAG 'TIFF'@0x54,
       aes_key_idx@0x40==0, rsa_key_idx@0x44==0, platform 'NAVI', release, etc.),
-      cambiando unicamente group_count@0x58 := 2, los group_offsets@0x5C y header_size@0x00.
-    - Deja el arbol del stick: REPRO_MNG.csv (identico al v0) + MSOC/TG7CMM/ALLUPD-NAVI.pkg.
+      changing only group_count@0x58 := 2, the group_offsets@0x5C and header_size@0x00.
+    - Leaves the stick tree: REPRO_MNG.csv (identical to v0) + MSOC/TG7CMM/ALLUPD-NAVI.pkg.
 
-Reglas de ejecucion: es python local; construir ~3.7 GB esta permitido. No toca red.
-Ejecutar con  python3 -I  (el ZIP es dato no confiable; no importes desde su carpeta).
+Execution rules: it is local python; building ~3.7 GB is allowed. No network access.
+Run with  python3 -I  (the ZIP is untrusted data; do not import from its folder).
 
-NOTA DE ENTORNO: este builder NO se pudo ejecutar en la sesion sandbox donde se escribio
-(se bloqueo el acceso de lectura al ZIP fuente y la ejecucion de python). Ejecutalo tu en
-el equipo real; ver README_v2.md y validate_run.log.
+ENVIRONMENT NOTE: this builder could NOT be run in the sandbox session where it was written
+(read access to the source ZIP and python execution were blocked). Run it on
+the real machine; see README_v2.md and validate_run.log.
 """
 
 import argparse
@@ -50,49 +50,49 @@ import hashlib
 import shutil
 
 # ----------------------------------------------------------------------------
-# Constantes del formato (contenedor TIFF-like, big-endian).
+# Format constants (TIFF-like container, big-endian).
 # ----------------------------------------------------------------------------
 TAG = b"TIFF"
-HDR_SIZE_OFF        = 0x00   # u32BE: tamano total de la region de cabecera (metadatos)
-HDR_AES_KEY_OFF     = 0x40   # u32BE: aes_key_idx  (debe ser 0)
-HDR_RSA_KEY_OFF     = 0x44   # u32BE: rsa_key_idx  (debe ser 0 -> sin firma al final)
+HDR_SIZE_OFF        = 0x00   # u32BE: total size of the header region (metadata)
+HDR_AES_KEY_OFF     = 0x40   # u32BE: aes_key_idx  (must be 0)
+HDR_RSA_KEY_OFF     = 0x44   # u32BE: rsa_key_idx  (must be 0 -> no trailing signature)
 HDR_TAG_OFF         = 0x54   # 'TIFF'
 HDR_GROUPCOUNT_OFF  = 0x58   # u32BE
-HDR_GROUPOFFSETS_OFF= 0x5C   # u32BE[group_count]  (offset absoluto de cada descriptor)
-HDR_FIXED_LEN       = 0x5C   # se copia verbatim [0x00..0x5C); group_offsets empiezan aqui
+HDR_GROUPOFFSETS_OFF= 0x5C   # u32BE[group_count]  (absolute offset of each descriptor)
+HDR_FIXED_LEN       = 0x5C   # copied verbatim [0x00..0x5C); group_offsets start here
 
-# Descriptor de grupo:
+# Group descriptor:
 GD_NAME_LEN   = 0x00   # u32BE
-GD_NAME_BYTES = 0x04   # cap 32  -> termina en 0x24
+GD_NAME_BYTES = 0x04   # cap 32  -> ends at 0x24
 GD_NAME_CAP   = 32
 GD_VER_LEN    = 0x24   # u32BE
-GD_VER_BYTES  = 0x28   # cap 32  -> termina en 0x48
+GD_VER_BYTES  = 0x28   # cap 32  -> ends at 0x48
 GD_VER_CAP    = 32
-GD_ENTRYCOUNT = 0x48   # u32BE   -> termina en 0x4C
-GD_ENTRY_BASE = 0x4C   # primera entrada
+GD_ENTRYCOUNT = 0x48   # u32BE   -> ends at 0x4C
+GD_ENTRY_BASE = 0x4C   # first entry
 GD_HEADER_LEN = 0x4C
 
-# Entrada (152 B):
+# Entry (152 B):
 ENTRY_SIZE   = 152     # 0x98
 E_NAME_LEN   = 0x00    # u32BE
-E_NAME_BYTES = 0x04    # cap 128 -> termina en 0x84
+E_NAME_BYTES = 0x04    # cap 128 -> ends at 0x84
 E_NAME_CAP   = 128
-E_TYPE       = 0x84    # u32BE   -> termina en 0x88
-E_SIZE       = 0x88    # u64BE   -> termina en 0x90
-E_OFFSET     = 0x90    # u64BE   -> termina en 0x98
+E_TYPE       = 0x84    # u32BE   -> ends at 0x88
+E_SIZE       = 0x88    # u64BE   -> ends at 0x90
+E_OFFSET     = 0x90    # u64BE   -> ends at 0x98
 
 # HASHLISTEX.DAT:
-HLX_HDR = struct.Struct(">4H8x")  # 16 B reales: 4H + 8 reservados a cero: el header real ocupa 16 B (8 de >4H + 8 reservados); usar hsz del fichero          # (16, count, 160, 0x8000)
+HLX_HDR = struct.Struct(">4H8x")  # 16 real B: 4H + 8 reserved zeroed: the real header occupies 16 B (8 from >4H + 8 reserved); use the file's hsz          # (16, count, 160, 0x8000)
 HLX_REC = 160
-HLX_CRC_OFF = 128                       # CRC-32 be32 en [128:132]; relleno en [132:160]
+HLX_CRC_OFF = 128                       # CRC-32 be32 at [128:132]; padding at [132:160]
 
-# Version objetivo de AMBOS grupos:
+# Target version of BOTH groups:
 TARGET_VERSION = "TG7CMM132-980"
-VERSION_CHARSET = set("-0123456789ABCDEFGHJKLMNPRSTUVWXYZ")  # [-0-9A-Z] sin I/O/Q
+VERSION_CHARSET = set("-0123456789ABCDEFGHJKLMNPRSTUVWXYZ")  # [-0-9A-Z] without I/O/Q
 
 CHUNK = 1 << 20  # 1 MiB
 
-# Tamanos esperados (chequeos blandos; no abortan si el original difiere, solo avisan).
+# Expected sizes (soft checks; they do not abort if the original differs, they only warn).
 EXPECT = {
     "bzImage": 6485424,
     "hvImage_abl_emmc.img": 33554432,
@@ -107,14 +107,14 @@ def log(msg):
 
 def validate_version(v):
     if len(v) != 13:
-        raise ValueError("version '%s' no tiene 13 chars (%d)" % (v, len(v)))
+        raise ValueError("version '%s' does not have 13 chars (%d)" % (v, len(v)))
     bad = [c for c in v if c not in VERSION_CHARSET]
     if bad:
-        raise ValueError("version '%s' tiene chars fuera de [-0-9A-Z] sin I/O/Q: %r" % (v, bad))
+        raise ValueError("version '%s' has chars outside [-0-9A-Z] without I/O/Q: %r" % (v, bad))
 
 
 # ----------------------------------------------------------------------------
-# Fuente del pkg dentro del ZIP: seek real si esta STORED, forward-only si DEFLATE.
+# Pkg source inside the ZIP: real seek if STORED, forward-only if DEFLATE.
 # ----------------------------------------------------------------------------
 class PkgSource:
     def __init__(self, zip_path, entry_name):
@@ -125,17 +125,17 @@ class PkgSource:
             self.info = self.zf.getinfo(entry_name)
         except KeyError:
             names = [n for n in self.zf.namelist() if n.lower().endswith(".pkg")]
-            raise SystemExit("Entrada %r no encontrada en %s. .pkg disponibles: %r"
+            raise SystemExit("Entry %r not found in %s. Available .pkg: %r"
                              % (entry_name, zip_path, names))
         self.size = self.info.file_size
         self.stored = (self.info.compress_type == zipfile.ZIP_STORED)
         if self.stored:
-            # Acceso aleatorio real sobre el fichero ZIP (rapido, sin descomprimir).
+            # Real random access over the ZIP file (fast, no decompression).
             self.raw = open(zip_path, "rb")
             self.data_start = self._data_offset()
             self.f = None
         else:
-            # Solo forward; reabrimos para "rebobinar".
+            # Forward-only; we reopen to "rewind".
             self.raw = None
             self.f = self.zf.open(self.info, "r")
         self.pos = 0
@@ -144,7 +144,7 @@ class PkgSource:
         self.raw.seek(self.info.header_offset)
         lh = self.raw.read(30)
         if lh[:4] != b"PK\x03\x04":
-            raise SystemExit("Local header ZIP invalido para %r" % self.entry_name)
+            raise SystemExit("Invalid ZIP local header for %r" % self.entry_name)
         n, m = struct.unpack("<HH", lh[26:30])
         return self.info.header_offset + 30 + n + m
 
@@ -156,7 +156,7 @@ class PkgSource:
             self.pos = off
             return
         if off < self.pos:
-            # rebobinado: reabrir stream (lento, pero las pasadas van en orden ascendente)
+            # rewind: reopen stream (slow, but the passes go in ascending order)
             self.f.close()
             self.f = self.zf.open(self.info, "r")
             self.pos = 0
@@ -164,7 +164,7 @@ class PkgSource:
         while skip > 0:
             c = self.f.read(min(skip, CHUNK))
             if not c:
-                raise EOFError("skip mas alla del fin del pkg")
+                raise EOFError("skip beyond the end of the pkg")
             skip -= len(c)
             self.pos += len(c)
 
@@ -182,12 +182,12 @@ class PkgSource:
         while len(out) < n:
             c = self._read(n - len(out))
             if not c:
-                raise EOFError("EOF leyendo %d B @%d" % (n, off))
+                raise EOFError("EOF reading %d B @%d" % (n, off))
             out += c
         return bytes(out)
 
     def stream(self, off, n, sink):
-        """Envia n bytes desde off a sink(chunk)."""
+        """Sends n bytes from off to sink(chunk)."""
         self.seek(off)
         left = n
         while left > 0:
@@ -212,7 +212,7 @@ class PkgSource:
 
 
 # ----------------------------------------------------------------------------
-# Parseo de counted-strings y de la cabecera / grupos / entradas del original.
+# Parsing of counted-strings and of the original's header / groups / entries.
 # ----------------------------------------------------------------------------
 def read_cstr(buf, base, cap):
     ln = struct.unpack_from(">I", buf, base)[0]
@@ -228,7 +228,7 @@ class Entry:
         self.etype = etype
         self.size = size
         self.offset = offset
-        self.raw = raw  # bytes del registro de 152 B original (para preservar campos no usados)
+        self.raw = raw  # bytes of the original 152 B record (to preserve unused fields)
 
 
 class Group:
@@ -236,29 +236,29 @@ class Group:
         self.name = name
         self.version = version
         self.entries = entries
-        # Bytes [goff : goff+0x4C) del descriptor original (nombre/version/entry_count
-        # + cualquier campo no documentado). Se usa como base para no perder nada.
+        # Bytes [goff : goff+0x4C) of the original descriptor (name/version/entry_count
+        # + any undocumented field). Used as the base so nothing is lost.
         self.desc_hdr = desc_hdr
 
 
 def parse_header(src):
-    # header_size primero
+    # header_size first
     first = src.read_exact(0, 0x200 if src.size >= 0x200 else src.size)
     header_size = struct.unpack_from(">I", first, HDR_SIZE_OFF)[0]
     if header_size < HDR_GROUPOFFSETS_OFF + 4 or header_size > 64 * 1024 * 1024:
-        raise SystemExit("header_size sospechoso: %d" % header_size)
+        raise SystemExit("suspicious header_size: %d" % header_size)
     hdr = src.read_exact(0, header_size)
 
     if hdr[HDR_TAG_OFF:HDR_TAG_OFF + 4] != TAG:
-        raise SystemExit("TAG 'TIFF' no encontrado @0x54 (encontrado %r)"
+        raise SystemExit("TAG 'TIFF' not found @0x54 (found %r)"
                          % hdr[HDR_TAG_OFF:HDR_TAG_OFF + 4])
     aes = struct.unpack_from(">I", hdr, HDR_AES_KEY_OFF)[0]
     rsa = struct.unpack_from(">I", hdr, HDR_RSA_KEY_OFF)[0]
     if rsa != 0:
-        raise SystemExit("rsa_key_idx@0x44 != 0 en el original (=%d): el original v14 "
-                         "deberia no llevar firma; abortando por seguridad." % rsa)
+        raise SystemExit("rsa_key_idx@0x44 != 0 in the original (=%d): the v14 original "
+                         "should carry no signature; aborting for safety." % rsa)
     if aes != 0:
-        log("AVISO: aes_key_idx@0x40 = %d (se esperaba 0)" % aes)
+        log("WARNING: aes_key_idx@0x40 = %d (expected 0)" % aes)
 
     gcount = struct.unpack_from(">I", hdr, HDR_GROUPCOUNT_OFF)[0]
     goffs = list(struct.unpack_from(">%dI" % gcount, hdr, HDR_GROUPOFFSETS_OFF))
@@ -281,63 +281,63 @@ def parse_header(src):
             entries.append(Entry(ename, etype, esize, eoff, raw))
         desc_hdr = hdr[goff:goff + GD_HEADER_LEN]
         groups.append(Group(name, version, entries, desc_hdr))
-        log("  grupo[%d] '%s' version='%s' entradas=%d" % (gi, name, version, ecount))
+        log("  group[%d] '%s' version='%s' entries=%d" % (gi, name, version, ecount))
     return hdr, header_size, groups
 
 
 # ----------------------------------------------------------------------------
-# HASHLISTEX: parseo del patron original + reconstruccion con CRCs nuevos.
+# HASHLISTEX: parsing of the original pattern + rebuild with new CRCs.
 # ----------------------------------------------------------------------------
 def parse_hashlistex(blob):
     if len(blob) < HLX_HDR.size:
-        raise ValueError("HASHLISTEX demasiado corto")
+        raise ValueError("HASHLISTEX too short")
     a, count, recsz, flag = HLX_HDR.unpack_from(blob, 0)
     if recsz != HLX_REC:
         raise ValueError("HASHLISTEX record size %d != 160" % recsz)
     recs = []
-    off = a  # hsz del propio fichero (16)
+    off = a  # hsz of the file itself (16)
     for i in range(count):
         rec = blob[off:off + HLX_REC]
         if len(rec) < HLX_REC:
-            raise ValueError("HASHLISTEX registro %d truncado" % i)
+            raise ValueError("HASHLISTEX record %d truncated" % i)
         name = rec[:HLX_CRC_OFF].split(b"\x00", 1)[0].decode("latin-1")
-        recs.append((name, bytearray(rec)))  # guardamos el registro original completo
+        recs.append((name, bytearray(rec)))  # we keep the complete original record
         off += HLX_REC
     return (a, count, recsz, flag), recs
 
 
 def rebuild_hashlistex(blob, crc_by_name, group_name):
-    """Replica el HASHLISTEX original substituyendo solo el CRC de cada registro."""
+    """Replicates the original HASHLISTEX substituting only each record's CRC."""
     (a, count, recsz, flag), recs = parse_hashlistex(blob)
     out = bytearray()
-    out += HLX_HDR.pack(a, count, recsz, flag)   # cabecera identica al original
+    out += HLX_HDR.pack(a, count, recsz, flag)   # header identical to the original
     for name, rec in recs:
         if name not in crc_by_name:
-            raise SystemExit("HASHLISTEX de '%s' referencia '%s' pero no tengo su CRC "
-                             "(auto-referencia o entrada ausente)" % (group_name, name))
+            raise SystemExit("HASHLISTEX of '%s' references '%s' but I do not have its CRC "
+                             "(self-reference or missing entry)" % (group_name, name))
         struct.pack_into(">I", rec, HLX_CRC_OFF, crc_by_name[name] & 0xFFFFFFFF)
         out += rec
-    # tamano identico al original (no cambia el numero ni tamano de registros)
+    # size identical to the original (record count and size do not change)
     if len(out) != len(blob):
-        raise SystemExit("HASHLISTEX reconstruido de '%s' cambio de tamano (%d -> %d)"
+        raise SystemExit("rebuilt HASHLISTEX of '%s' changed size (%d -> %d)"
                          % (group_name, len(blob), len(out)))
     return bytes(out)
 
 
 # ----------------------------------------------------------------------------
-# Construccion de un descriptor de grupo nuevo (version + offsets re-maquetados).
+# Construction of a new group descriptor (version + re-mapped offsets).
 # ----------------------------------------------------------------------------
 def build_group_descriptor(name, version, entries, base_hdr):
     n = len(entries)
     buf = bytearray(GD_HEADER_LEN + n * ENTRY_SIZE)
-    # Partir del descriptor original (preserva campos no documentados del grupo).
+    # Start from the original descriptor (preserves undocumented group fields).
     if base_hdr is not None and len(base_hdr) == GD_HEADER_LEN:
         buf[0:GD_HEADER_LEN] = base_hdr
     nb = name.encode("latin-1")
     vb = version.encode("latin-1")
     if len(nb) > GD_NAME_CAP or len(vb) > GD_VER_CAP:
-        raise ValueError("nombre/version excede cap")
-    # Limpiar las regiones cap de nombre y version antes de reescribir.
+        raise ValueError("name/version exceeds cap")
+    # Clear the name and version cap regions before rewriting.
     buf[GD_NAME_BYTES:GD_NAME_BYTES + GD_NAME_CAP] = b"\x00" * GD_NAME_CAP
     buf[GD_VER_BYTES:GD_VER_BYTES + GD_VER_CAP] = b"\x00" * GD_VER_CAP
     struct.pack_into(">I", buf, GD_NAME_LEN, len(nb))
@@ -347,9 +347,9 @@ def build_group_descriptor(name, version, entries, base_hdr):
     struct.pack_into(">I", buf, GD_ENTRYCOUNT, n)
     for i, e in enumerate(entries):
         base = GD_ENTRY_BASE + i * ENTRY_SIZE
-        # Partimos del registro ORIGINAL de 152 B (preserva cualquier campo no documentado)
+        # We start from the ORIGINAL 152 B record (preserves any undocumented field)
         buf[base:base + ENTRY_SIZE] = e.raw
-        # y re-escribimos nombre/type/size/offset con los valores finales.
+        # and rewrite name/type/size/offset with the final values.
         enb = e.name.encode("latin-1")
         struct.pack_into(">I", buf, base + E_NAME_LEN, len(enb))
         buf[base + E_NAME_BYTES: base + E_NAME_BYTES + E_NAME_CAP] = enb.ljust(E_NAME_CAP, b"\x00")
@@ -364,19 +364,19 @@ def build_group_descriptor(name, version, entries, base_hdr):
 # ----------------------------------------------------------------------------
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
-    ap = argparse.ArgumentParser(description="Reconstruye ALLUPD-NAVI.pkg con 2 grupos.")
+    ap = argparse.ArgumentParser(description="Rebuilds ALLUPD-NAVI.pkg with 2 groups.")
     ap.add_argument("--zip", required=True,
-                    help="ZIP del update v14 (fuente, solo lectura).")
+                    help="v14 update ZIP (source, read-only).")
     ap.add_argument("--entry", default="MSOC/TG1CMM/ALLUPD-NAVI.pkg",
-                    help="Entrada del pkg original dentro del ZIP.")
+                    help="Original pkg entry inside the ZIP.")
     ap.add_argument("--hmvup", default=os.path.join(here, "hmvup_v8.sh"),
-                    help="Script hmvup_v8.sh que sustituye al hmvup.sh original.")
+                    help="hmvup_v8.sh script that replaces the original hmvup.sh.")
     ap.add_argument("--repro", required=True,
-                    help="REPRO_MNG.csv del v0 (se copia identico).")
+                    help="v0 REPRO_MNG.csv (copied identically).")
     ap.add_argument("--out-stick", default=os.path.join(here, "stick"),
-                    help="Directorio raiz del stick de salida.")
+                    help="Root directory of the output stick.")
     ap.add_argument("--groups", default="NAVIHVOS,NAVILRFS",
-                    help="Nombres de los grupos a incluir, en orden.")
+                    help="Names of the groups to include, in order.")
     args = ap.parse_args()
 
     validate_version(TARGET_VERSION)
@@ -395,14 +395,14 @@ def main():
         gmap = {g.name: g for g in groups}
         for name in want:
             if name not in gmap:
-                raise SystemExit("Grupo requerido '%s' no esta en el original (%s)"
+                raise SystemExit("Required group '%s' is not in the original (%s)"
                                  % (name, list(gmap)))
 
         sel = [gmap[name] for name in want]
 
-        # --- Leer los HASHLISTEX originales de cada grupo (en orden ascendente de offset) ---
-        hlx_blob = {}   # name_grupo -> bytes del HASHLISTEX original
-        hlx_entry = {}  # name_grupo -> Entry del HASHLISTEX
+        # --- Read the original HASHLISTEX of each group (in ascending offset order) ---
+        hlx_blob = {}   # group_name -> bytes of the original HASHLISTEX
+        hlx_entry = {}  # group_name -> HASHLISTEX Entry
         to_read = []
         for g in sel:
             for e in g.entries:
@@ -411,18 +411,18 @@ def main():
         for off, gname, e in sorted(to_read):
             hlx_blob[gname] = src.read_exact(e.offset, e.size)
             hlx_entry[gname] = e
-            log("HASHLISTEX de '%s': %d B @0x%x" % (gname, e.size, e.offset))
+            log("HASHLISTEX of '%s': %d B @0x%x" % (gname, e.size, e.offset))
 
-        # --- Determinar contenido final + CRC de cada entrada ---
-        # Entradas "generadas" (no se copian del original): hmvup.sh, HASHLISTEX.DAT.
-        # Para el resto el contenido es byte-identico al original.
-        # Primero CRC de todo lo copiado y de hmvup; luego construimos los HASHLISTEX.
+        # --- Determine final content + CRC of each entry ---
+        # "Generated" entries (not copied from the original): hmvup.sh, HASHLISTEX.DAT.
+        # For the rest the content is byte-identical to the original.
+        # First CRC of everything copied plus hmvup; then we build the HASHLISTEX.
         crc_by_group = {g.name: {} for g in sel}
 
-        # CRC de hmvup (contenido nuevo)
+        # CRC of hmvup (new content)
         hmvup_crc = zlib.crc32(hmvup_bytes) & 0xFFFFFFFF
 
-        # Recorremos entradas copiadas en orden ascendente de offset original (forward-only ok).
+        # We walk the copied entries in ascending original-offset order (forward-only ok).
         copy_targets = []  # (orig_offset, group_name, entry)
         linux_rfs_md5 = None
         for g in sel:
@@ -450,19 +450,19 @@ def main():
                 linux_rfs_md5 = md5.hexdigest()
                 log("Linux_rfs.img md5 = %s (size=%d)" % (linux_rfs_md5, e.size))
             if e.name in EXPECT and e.size != EXPECT[e.name]:
-                log("AVISO: %s size=%d != esperado %d" % (e.name, e.size, EXPECT[e.name]))
+                log("WARNING: %s size=%d != expected %d" % (e.name, e.size, EXPECT[e.name]))
 
-        # --- Construir HASHLISTEX nuevos por grupo ---
+        # --- Build new HASHLISTEX per group ---
         new_hlx = {}
         for g in sel:
             if g.name in hlx_blob:
                 new_hlx[g.name] = rebuild_hashlistex(hlx_blob[g.name],
                                                      crc_by_group[g.name], g.name)
 
-        # --- Preparar nuevas entradas (tamanos finales) y layout contiguo ---
-        # Tamano final por entrada: original salvo hmvup.sh (len nuevo) y HASHLISTEX (igual).
-        # Construir descriptores para saber header_size, luego asignar offsets.
-        # 1) clonar entradas con tamanos finales (offset se asigna despues).
+        # --- Prepare new entries (final sizes) and contiguous layout ---
+        # Final size per entry: original except hmvup.sh (new len) and HASHLISTEX (same).
+        # Build descriptors to know header_size, then assign offsets.
+        # 1) clone entries with final sizes (offset is assigned later).
         final_groups = []
         for g in sel:
             fes = []
@@ -480,7 +480,7 @@ def main():
 
         goffs_region_len = 4 * gcount
         desc_start = HDR_FIXED_LEN + goffs_region_len
-        # construir descriptores con offsets provisionales (0); recalcular tras conocer header_size
+        # build descriptors with provisional offsets (0); recompute once header_size is known
         descs = [build_group_descriptor(g.name, g.version, g.entries, g.desc_hdr)
                  for g in final_groups]
         group_offsets = []
@@ -488,9 +488,9 @@ def main():
         for d in descs:
             group_offsets.append(cur)
             cur += len(d)
-        header_size = cur  # fin del ultimo descriptor = primer offset de datos
+        header_size = cur  # end of the last descriptor = first data offset
 
-        # 3) asignar offsets de datos contiguos en orden de tabla (grupo0 luego grupo1)
+        # 3) assign contiguous data offsets in table order (group0 then group1)
         data_off = header_size
         for g in final_groups:
             for e in g.entries:
@@ -498,11 +498,11 @@ def main():
                 data_off += e.size
         total_size = data_off
 
-        # 4) re-construir descriptores ya con offsets definitivos
+        # 4) rebuild descriptors with the definitive offsets
         descs = [build_group_descriptor(g.name, g.version, g.entries, g.desc_hdr)
                  for g in final_groups]
 
-        # 5) ensamblar cabecera final
+        # 5) assemble the final header
         header = bytearray(header_size)
         header[0:HDR_FIXED_LEN] = fixed
         for i, off in enumerate(group_offsets):
@@ -513,27 +513,27 @@ def main():
             p += len(d)
         struct.pack_into(">I", header, HDR_SIZE_OFF, header_size)
 
-        # chequeos de la regla dura antes de escribir
+        # hard-rule checks before writing
         assert header_size + sum(e.size for g in final_groups for e in g.entries) == total_size
-        # contigüidad estricta
+        # strict contiguity
         expect = header_size
         for g in final_groups:
             for e in g.entries:
                 if e.offset != expect:
-                    raise SystemExit("offset no contiguo en %s/%s" % (g.name, e.name))
+                    raise SystemExit("non-contiguous offset in %s/%s" % (g.name, e.name))
                 expect += e.size
         assert expect == total_size
 
-        log("nuevo: header_size=%d group_count=%d group_offsets=%s total=%d"
+        log("new: header_size=%d group_count=%d group_offsets=%s total=%d"
             % (header_size, gcount, [hex(o) for o in group_offsets], total_size))
 
-        # --- Escribir el pkg ---
+        # --- Write the pkg ---
         with open(out_pkg, "wb") as out:
             out.write(header)
-            # entradas copiadas (stream del original) en orden ascendente de offset ORIGINAL
+            # copied entries (stream from the original) in ascending ORIGINAL-offset order
             copy_list = []
             gen_list = []
-            # mapear entrada final -> entrada original (mismo nombre dentro del grupo/orden)
+            # map final entry -> original entry (same name within group/order)
             for gi, g in enumerate(final_groups):
                 orig = sel[gi]
                 for ei, e in enumerate(g.entries):
@@ -544,13 +544,13 @@ def main():
                         gen_list.append((e.offset, new_hlx[g.name]))
                     else:
                         copy_list.append((oe.offset, e.offset, e.size))
-            # copiadas: leer forward-only por offset original ascendente, escribir por seek
+            # copied: read forward-only by ascending original offset, write by seek
             for oorig, onew, size in sorted(copy_list):
                 out.seek(onew)
                 def sink(c, o=out):
                     o.write(c)
                 src.stream(oorig, size, sink)
-            # generadas
+            # generated
             for onew, data in gen_list:
                 out.seek(onew)
                 out.write(data)
@@ -559,22 +559,22 @@ def main():
 
         actual = os.path.getsize(out_pkg)
         if actual != total_size:
-            raise SystemExit("tamano final %d != esperado %d" % (actual, total_size))
-        log("OK escrito %s (%d B)" % (out_pkg, actual))
+            raise SystemExit("final size %d != expected %d" % (actual, total_size))
+        log("OK wrote %s (%d B)" % (out_pkg, actual))
 
-        # --- Copiar REPRO_MNG.csv identico ---
+        # --- Copy REPRO_MNG.csv identically ---
         repro_dst = os.path.join(args.out_stick, "REPRO_MNG.csv")
         shutil.copyfile(args.repro, repro_dst)
-        log("REPRO_MNG.csv copiado a %s" % repro_dst)
+        log("REPRO_MNG.csv copied to %s" % repro_dst)
 
-        # --- Resumen ---
-        log("\n=== RESUMEN ===")
-        log("grupos: %s" % ", ".join("%s(v=%s,%d entradas)"
+        # --- Summary ---
+        log("\n=== SUMMARY ===")
+        log("groups: %s" % ", ".join("%s(v=%s,%d entries)"
             % (g.name, g.version, len(g.entries)) for g in final_groups))
         log("hmvup.sh crc32 = 0x%08x (%d B)" % (hmvup_crc, len(hmvup_bytes)))
         if linux_rfs_md5:
             log("Linux_rfs.img md5 = %s" % linux_rfs_md5)
-        log("header_size=%d total=%d  (header+sizes exactos)" % (header_size, total_size))
+        log("header_size=%d total=%d  (header+sizes exact)" % (header_size, total_size))
     finally:
         src.close()
 

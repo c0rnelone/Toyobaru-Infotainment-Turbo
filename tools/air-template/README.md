@@ -1,28 +1,28 @@
-# Plantilla AIR offline para la HU GR86/BRZ (issues #42 y #46)
+# Offline AIR template for the GR86/BRZ HU (issues #42 and #46)
 
-Plantilla mínima de vista AIR (AIR SDK 32 compiler, `-swf-version=21` — el mismo
-formato v21/LZMA que los `VIEW_MODE_*.swf` de fábrica) + visor de datos sintéticos.
-**Sin ANE, sin ServiceContainer, sin hardware**: sólo `flash.*`.
+Minimal AIR view template (AIR SDK 32 compiler, `-swf-version=21` — the same
+v21/LZMA format as the factory `VIEW_MODE_*.swf`) + synthetic data viewer.
+**No ANE, no ServiceContainer, no hardware**: only `flash.*`.
 
-## Ficheros
+## Files
 
-| Fichero | Papel |
+| File | Role |
 |---|---|
-| `src/HelloHU.as` | plantilla mínima (texto + ENTER_FRAME): prueba de toolchain. |
-| `src/SynthViewer.as` | visor de datos sintéticos: marcha/velocidad/RPM simulados a 10 Hz con la misma forma de datos que la vista real (ShiftPos / VehicleSpeed / RPM CAN 0x040). |
-| `build.sh` | compila ambos SWF con amxmlc. |
+| `src/HelloHU.as` | minimal template (text + ENTER_FRAME): toolchain test. |
+| `src/SynthViewer.as` | synthetic data viewer: simulated gear/speed/RPM at 10 Hz with the same data shape as the real view (ShiftPos / VehicleSpeed / RPM CAN 0x040). |
+| `build.sh` | compiles both SWFs with amxmlc. |
 
-## Uso
+## Usage
 
 ```sh
-AMXMLC=/ruta/airsdk/bin/amxmlc bash build.sh
+AMXMLC=/path/airsdk/bin/amxmlc bash build.sh
 # -> hello.swf, synthviewer.swf (SWF v21)
 ```
 
-El visor sintético sirve para iterar layout/lógica de presentación sin CAN ni
-unidad; la vista real (`VIEW_MODE_ENGINEDATA`, docs/apps/2026-12-17-engine-app-
-director-surgery.md) consume los mismos datos del ANE en la unidad.
+The synthetic viewer is useful for iterating on layout/presentation logic without
+CAN or unit; the real view (`VIEW_MODE_ENGINEDATA`, docs/apps/2026-12-17-engine-app-
+director-surgery.md) consumes the same ANE data on the unit.
 
-Para previsualizar el SWF sin la HU: Ruffle (soporte Stage3D parcial) o el
-AIRPlayer del guest con el entorno de la skill `gr86-radio-firmware`
-(hmi-emulacion-graficos) [GAP en VM: el HMI completo requiere Stage3D/banco].
+To preview the SWF without the HU: Ruffle (partial Stage3D support) or the
+guest's AIRPlayer with the `gr86-radio-firmware` skill environment
+(hmi-emulacion-graficos) [GAP on VM: the full HMI requires Stage3D/bench].

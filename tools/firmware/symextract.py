@@ -92,7 +92,7 @@ def main():
                 'exports': [{'name': e['name'], 'dem': e.get('dem', e['name']), 'size': e['size']} for e in exports],
                 'imports': [{'name': i['name'], 'dem': i.get('dem', i['name'])} for i in imports],
             }
-        print(f'{fsname}: {sum(1 for r in result.values() if r["fs"]==fsname)} ficheros', flush=True)
+        print(f'{fsname}: {sum(1 for r in result.values() if r["fs"]==fsname)} files', flush=True)
     json.dump(result, open(f'{work}/symbols_map.json', 'w'), indent=1)
     with open(f'{work}/symbols_digest.txt', 'w') as f:
         for name in sorted(result):
