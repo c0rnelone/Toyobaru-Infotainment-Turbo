@@ -66,6 +66,14 @@ vt100` → a **root shell without password** on the UART, plus `tty-console.serv
 bash console, «ADIT Platform normal mode»). `/etc/securetty` is empty (does not affect autologin);
 the RSA secure-boot only covers the update, not the console.
 
+> **Supersedes (GR86 US v14, 2026-12-19):** on the GR86 US build the passwordless serial root console
+> **ships DISABLED** — `serial-getty-ttySC0.service` is not linked into any boot target, the
+> `sc16is7xx` driver loader is not enabled, the guest cmdline has no `console=`, and the emulated 8250
+> COM1 is wired to `>/dev/null` in `linux.config_1`. Serial root is an install-time option (one unit
+> enable), not a factory door left open. The CP1.5 text above stays valid for CP1.5. Source:
+> research `findings.md` §8.1; see also
+> [2026-12-17-us-gr86-access-posture-vs-cp15.md](2026-12-17-us-gr86-access-posture-vs-cp15.md) §1.
+
 The physical UARTs are **PCI 16550 on the QNX side** (`devc-serpci`): `ser1` = `xm_uartbridge`
 (bridges the Linux guest console to a physical UART — where the root shell appears), `ser3` = data,
 DLT over `ttyS0`. ⚠️ Logic level is likely **~1.8 V (Intel LPSS), not 3.3 V** — a level-shifter is
