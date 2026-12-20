@@ -95,3 +95,18 @@ python coverage_report.py /path/to/inventory.tgz --qnx-root /path/to/qnx_fs --ou
 [V] Direct kernel boot uses Q35, three virtual CPUs and 1536 MiB of RAM, approximating the physical Linux guest allocation. Windows uses WHPX with QEMU’s interrupt controller and TCG fallback. Other hosts use TCG. Factory mode places a generic USB hub on root port 1. An image supplied with `--usb-media` attaches read-only to its second downstream port, corresponding to the branch where the car enumerated the export drive. The generic QEMU hub runs at 12 Mb/s and supplies its own device identity. The verification disk carries a distinct serial identifier. The guest checks it before exporting the display captures. Factory mode starts AIRPlayer once the nested IVI socket is accessible and uses a guest-local loopback address for Linux STC. QEMU attaches the private radio network only when `--virtual-radios` is selected.
 
 [V] The Weston 11 X11 backend acknowledges the fullscreen request from Weston 2. The diagnostic desktop configuration uses Pixman. In factory mode, Weston 2 uses Mesa llvmpipe with two rendering threads. AIRPlayer retains its softpipe renderer.
+
+## Host notes (macOS / Linux)
+
+[V] Verified on macOS (Intel x86_64, QEMU 11.2.0/Homebrew, Python 3.9 with a `hashlib.file_digest` shim; Python 3.11+ is the supported path) using the v14 `T41CMM` carved `bzImage` + `Linux_rfs.img` from `dumps/gr86_hu_a/qemu_lab/v14_t41cmm/`.
+
+- macOS display/audio: Homebrew QEMU may not include GTK/SDL; the launcher uses the `cocoa` display and `coreaudio` on Darwin.
+- Acceleration: on Darwin the launcher uses HVF (`-accel hvf -cpu host`). TCG also boots but is slow enough that the window can remain black for a long time before Director paints.
+- Python: use Python 3.11+ (for `hashlib.file_digest`) and install `Pillow`.
+- Linux: the default non-Windows path uses TCG + GTK. On a KVM host, prefer KVM acceleration (equivalent to the HVF/WHpX paths) for usable boot/HMI time.
+
+### Firmware-build mismatch (library digest check)
+
+[V] The guest `gr86-hmi.service` checks `guest/hmi-libraries.sha256` (pinned to the US `TG1CMM160-980` build this bench was tuned for) before starting `firmware-hmi.py`. On a different build (e.g. `T41CMM` v14) the digest check fails and `adobeair.service` does not start (symptom: Weston/framebuffer ready but window stays black; `gr86-hmi.service` exit code 1, `adobeair.service` dependency failure).
+
+The check is now non-fatal (warn and continue) so the HMI can start on other v14 builds. [GAP] T41CMM was observed to boot to `GR86_FACTORY_SURFACE_ROUTED` / Adobe Air started; full HMI behavior parity with TG1CMM160-980 is not verified.
