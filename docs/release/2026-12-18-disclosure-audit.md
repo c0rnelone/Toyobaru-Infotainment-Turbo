@@ -7,16 +7,16 @@ stays with the maintainer — nothing was published by this audit.
 ## Method
 
 Pattern scans over the full `main` tree (`git grep` / `git ls-tree`), covering:
-local host paths, personal LAN addresses, vendor-investigation material
-(RankTec), AI-tool mentions, firmware/binary artifacts, credential-shaped
-strings, and VIN/serial patterns.
+local host paths, personal LAN addresses, commercial-accessory vendor material,
+AI-tool mentions, firmware/binary artifacts, credential-shaped strings, and
+VIN/serial patterns.
 
 ## Findings
 
 | Check | Result |
 |---|---|
 | Binary inventory | Two project-built AIR template SWFs are tracked. No vendor firmware is identified in those two files. |
-| RankTec material | **0 — clean** (removed in PR #23's cleanup commit) |
+| Commercial-accessory vendor material | **0 — clean** (removed in PR #23's cleanup commit) |
 | AI-tool mentions | **0 — clean** |
 | Personal LAN addresses (home subnet range) | **0 — clean** |
 | Local host paths | Earlier audit removed private corpus defaults. The AIR build script and its generator now use compiler discovery or an explicit path. |

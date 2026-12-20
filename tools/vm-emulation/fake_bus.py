@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Fake QNX-side service bus for the GR86 v14 Linux VM.
 
-Raw TCP and UDP listeners for a local VM. Default bind address is loopback.
+Raw framed TCP and UDP listeners for a local VM. The default bind address is
+loopback.
 
-Usage: python3 fake_bus.py [--port 65432] [--udp 54321] [--noecho]
+Usage: python3 fake_bus.py [--bind 127.0.0.1] [--port 65432] [--udp 54321] [--noecho]
 Logs:  vmbus_logs/fake_bus_YYYYmmdd_HHMMSS.log
 """
 import argparse, asyncio, binascii, datetime, logging, os, socket, sys, time

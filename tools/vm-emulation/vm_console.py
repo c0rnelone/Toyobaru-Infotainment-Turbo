@@ -58,7 +58,6 @@ def main():
         if not found:
             complete = False
             out += b"\n[MARKER NOT SEEN - timed out]\n"
-            break
     time.sleep(args.wait)
     try:
         while True:
