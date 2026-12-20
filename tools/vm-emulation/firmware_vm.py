@@ -60,6 +60,13 @@ def boot(vm, kernel, cmdline, extra=(), *, log=None, snapshot=False, timeout=Non
     # The stock 4.9 kernel boots on WHPX with QEMU handling the interrupt controller.
     if os.name == "nt":
         platform = ["-machine", "q35,accel=whpx:tcg,kernel-irqchip=off", "-cpu", "qemu64,-svm"]
+    elif sys.platform == "darwin":
+        # HVF accelerates x86_64 guests on Intel Macs; Apple Silicon cannot
+        # accelerate an x86_64 guest with HVF, so fall back to TCG there.
+        if os.uname().machine == "x86_64":
+            platform = ["-machine", "q35", "-accel", "hvf", "-cpu", "host"]
+        else:
+            platform = ["-machine", "q35", "-accel", "tcg", "-cpu", "max"]
     else:
         platform = ["-machine", "q35", "-accel", "tcg", "-cpu", "max"]
     # The vehicle's Linux guest brought up three CPUs and about 1536 MiB of RAM.
@@ -68,7 +75,12 @@ def boot(vm, kernel, cmdline, extra=(), *, log=None, snapshot=False, timeout=Non
     if not (window and "gr86.factory=1" in cmdline.split()):
         argv.append("-no-reboot")
     if window:
-        display = "sdl,gl=off,show-cursor=on" if os.name == "nt" else "gtk,gl=off,show-menubar=off,show-cursor=on"
+        if os.name == "nt":
+            display = "sdl,gl=off,show-cursor=on"
+        elif sys.platform == "darwin":
+            display = "cocoa,show-cursor=on"
+        else:
+            display = "gtk,gl=off,show-menubar=off,show-cursor=on"
         argv += ["-name", "GR86 Head Unit", "-vga", "none", "-device", "bochs-display,addr=07",
                  "-display", display]
     else:
@@ -266,7 +278,12 @@ def main():
             return
         directory = factory_runtime.prepare(vm, kernel, boot, drive, tool, BOOT, require_marker, args.mesa_cache)
         extra = factory_runtime.devices(directory, drive)
-        audio = "dsound" if os.name == "nt" else "sdl"
+        if os.name == "nt":
+            audio = "dsound"
+        elif sys.platform == "darwin":
+            audio = "coreaudio"
+        else:
+            audio = "sdl"
         audio_config = audio + ",id=hostaudio"
         if args.audio_wav:
             wav = args.audio_wav.resolve()
