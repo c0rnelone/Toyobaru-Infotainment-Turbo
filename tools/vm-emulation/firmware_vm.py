@@ -61,7 +61,12 @@ def boot(vm, kernel, cmdline, extra=(), *, log=None, snapshot=False, timeout=Non
     if os.name == "nt":
         platform = ["-machine", "q35,accel=whpx:tcg,kernel-irqchip=off", "-cpu", "qemu64,-svm"]
     elif sys.platform == "darwin":
-        platform = ["-machine", "q35", "-accel", "hvf", "-cpu", "host"]
+        # HVF accelerates x86_64 guests on Intel Macs; Apple Silicon cannot
+        # accelerate an x86_64 guest with HVF, so fall back to TCG there.
+        if os.uname().machine == "x86_64":
+            platform = ["-machine", "q35", "-accel", "hvf", "-cpu", "host"]
+        else:
+            platform = ["-machine", "q35", "-accel", "tcg", "-cpu", "max"]
     else:
         platform = ["-machine", "q35", "-accel", "tcg", "-cpu", "max"]
     # The vehicle's Linux guest brought up three CPUs and about 1536 MiB of RAM.

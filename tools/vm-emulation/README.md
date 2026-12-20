@@ -101,7 +101,7 @@ python coverage_report.py /path/to/inventory.tgz --qnx-root /path/to/qnx_fs --ou
 [V] Verified on macOS (Intel x86_64, QEMU 11.2.0/Homebrew, Python 3.9 with a `hashlib.file_digest` shim; Python 3.11+ is the supported path) using the v14 `T41CMM` carved `bzImage` + `Linux_rfs.img` from `dumps/gr86_hu_a/qemu_lab/v14_t41cmm/`.
 
 - macOS display/audio: Homebrew QEMU may not include GTK/SDL; the launcher uses the `cocoa` display and `coreaudio` on Darwin.
-- Acceleration: on Darwin the launcher uses HVF (`-accel hvf -cpu host`). TCG also boots but is slow enough that the window can remain black for a long time before Director paints.
+- Acceleration: on Intel (`x86_64`) Darwin the launcher uses HVF (`-accel hvf -cpu host`). On Apple Silicon an x86_64 guest cannot be HVF-accelerated, so the launcher falls back to TCG (it boots, but is much slower and the window can remain black for a long time before Director paints).
 - Python: use Python 3.11+ (for `hashlib.file_digest`) and install `Pillow`.
 - Linux: the default non-Windows path uses TCG + GTK. On a KVM host, prefer KVM acceleration (equivalent to the HVF/WHpX paths) for usable boot/HMI time.
 
