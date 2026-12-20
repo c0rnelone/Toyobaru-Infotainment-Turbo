@@ -1,6 +1,6 @@
 # Service bus protocol (QNX ivs ↔ Linux ive) — RE and fake-bus recipe
 
-**Date:** 2026-12-17 · QEMU VM of the v14 Linux side (kernel `4.9.52-i915-gvt_qnx-gbee1507`, rootfs from the stock `MSOC/TG1CMM` package). Reverse-engineered from the unit's own binaries; verified live in the VM. Companion tool: `fake_bus.py` (private workspace) implements this recipe. Spanish original kept below.
+**Date:** 2026-12-17 · QEMU VM of the v14 Linux side (kernel `4.9.52-i915-gvt_qnx-gbee1507`, rootfs from the stock `MSOC/TG1CMM` package). Reverse-engineered from the unit's own binaries; verified live in the VM. Companion tool: `fake_bus.py` (private workspace) implements this recipe.
 
 ## Result
 - `bus_proxy` (which in the VM used to die with exit 55) **comes up and connects** against the

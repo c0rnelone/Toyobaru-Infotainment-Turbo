@@ -13,7 +13,7 @@ def is_boiler(name):
     return bool(BOILER.match(name)) or name.startswith('typeinfo') or 'thunk to' in name
 
 def classify(exports):
-    """Devuelve (funcionales, boilerplate_count)."""
+    """Return (functional functions, boilerplate_count)."""
     fn, nb = [], 0
     for e in exports:
         if is_boiler(e['dem']):
@@ -30,18 +30,18 @@ RE_PLAIN = re.compile(r'^([A-Z][A-Za-z0-9_]{3,})\s*\(')
 def catalog_component(path, v):
     exps = v['exports']
     fn, nb = classify(exps)
-    comps = collections.defaultdict(set)  # (dominio, clase) -> {componentes}
-    props = collections.Counter()   # (dom, lado, prop) -> n
-    plain = collections.Counter()   # nombres de funciones C planas
+    comps = collections.defaultdict(set)  # (domain, class) -> {components}
+    props = collections.Counter()   # (domain, side, prop) -> n
+    plain = collections.Counter()   # names of flat C functions
     other = []
     for e in fn:
         dem = e['dem']
-        # nativesc::<Dominio>::<ClaseService>::<Componente>::<metodo>
+        # nativesc::<Domain>::<ClassService>::<Component>::<method>
         m = re.match(r'nativesc::([A-Za-z0-9_]+)::([A-Za-z0-9_]+)::([A-Za-z0-9_~]+)::', dem)
         if m:
             comps[(m.group(1), m.group(2))].add(m.group(3).lstrip('_'))
             continue
-        # nativesc::<Dominio>::<Clase>::<metodo> (3 niveles)
+        # nativesc::<Domain>::<Class>::<method> (3 levels)
         m = re.match(r'nativesc::([A-Za-z0-9_]+)::([A-Za-z0-9_]+)::([A-Za-z0-9_~]+)', dem)
         if m:
             comps[(m.group(1), m.group(2))].add('.' + m.group(3))
@@ -70,12 +70,12 @@ def catalog_component(path, v):
     return {
         'path': path, 'fs': v['fs'], 'size': v['size'],
         'n_exports': v['n_exports'], 'n_imports': v['n_imports'],
-        'n_boilerplate': nb, 'n_funcionales': len(fn),
-        'componentes': {f'{d}::{c}': sorted(m) for (d, c), m in sorted(comps.items())},
-        'propiedades': {f'{d}_{l}.{p}': n for (d, l, p), n in sorted(props.items())},
-        'funciones_planas': sorted(plain),
+        'n_boilerplate': nb, 'n_functional': len(fn),
+        'components': {f'{d}::{c}': sorted(m) for (d, c), m in sorted(comps.items())},
+        'properties': {f'{d}_{l}.{p}': n for (d, l, p), n in sorted(props.items())},
+        'flat_functions': sorted(plain),
         'others': sorted(set(other))[:80],
-        'imports_notables': sorted(imp_names),
+        'imports_notable': sorted(imp_names),
         'imports_cpp': sorted(set(notable))[:60],
     }
 
@@ -103,16 +103,16 @@ def main():
         for path, c in cat.items():
             if c.get('kind'):
                 f.write(f'{path}\t[{c["kind"]}]\n'); continue
-            f.write(f'\n== {path} ({c["fs"]}, {c["size"]}B) E={c["n_exports"]} I={c["n_imports"]} fn={c["n_funcionales"]} boiler={c["n_boilerplate"]}\n')
-            if c['componentes']:
-                for k, comps in list(c['componentes'].items())[:12]:
+            f.write(f'\n== {path} ({c["fs"]}, {c["size"]}B) E={c["n_exports"]} I={c["n_imports"]} fn={c["n_functional"]} boiler={c["n_boilerplate"]}\n')
+            if c['components']:
+                for k, comps in list(c['components'].items())[:12]:
                     f.write(f'  comp {k}: ' + ', '.join(comps[:50]) + '\n')
-            if c['propiedades']:
-                f.write('  propiedades: ' + ', '.join(f'{k}({n})' for k, n in list(c['propiedades'].items())[:50]) + '\n')
-            if c['funciones_planas']:
-                f.write('  planas: ' + ', '.join(c['funciones_planas'][:30]) + '\n')
-            if c['imports_notables']:
-                f.write('  imports: ' + ', '.join(c['imports_notables'][:25]) + '\n')
+            if c['properties']:
+                f.write('  properties: ' + ', '.join(f'{k}({n})' for k, n in list(c['properties'].items())[:50]) + '\n')
+            if c['flat_functions']:
+                f.write('  flat: ' + ', '.join(c['flat_functions'][:30]) + '\n')
+            if c['imports_notable']:
+                f.write('  imports: ' + ', '.join(c['imports_notable'][:25]) + '\n')
     print('digest:', f'{work}/cat_digest.txt')
 
 if __name__ == '__main__':
