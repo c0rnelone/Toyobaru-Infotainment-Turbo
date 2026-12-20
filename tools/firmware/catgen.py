@@ -74,7 +74,7 @@ def catalog_component(path, v):
         'componentes': {f'{d}::{c}': sorted(m) for (d, c), m in sorted(comps.items())},
         'propiedades': {f'{d}_{l}.{p}': n for (d, l, p), n in sorted(props.items())},
         'funciones_planas': sorted(plain),
-        'otros': sorted(set(other))[:80],
+        'others': sorted(set(other))[:80],
         'imports_notables': sorted(imp_names),
         'imports_cpp': sorted(set(notable))[:60],
     }

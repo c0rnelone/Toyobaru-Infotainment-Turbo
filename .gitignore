@@ -1,4 +1,4 @@
-# Volcados del firmware: se comparten fuera de git
+# Firmware dumps: shared outside git (never committed)
 dumps/*
 !dumps/.gitkeep
 *.bin
