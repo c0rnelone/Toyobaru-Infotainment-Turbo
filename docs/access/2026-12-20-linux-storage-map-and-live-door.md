@@ -45,13 +45,20 @@ virtio block devices; the rootfs scripts map them:
 ## 2. The door is entirely Linux-side [V]
 
 - `ifup_debug.sh` (DENSO, 2015) brings up `eth_debug`; it calls `judge_kenpro.sh`, which reads
-  the kenpro boot factor from the exfm shared-memory segment `/dev/shm/exfm_shm_001` (15 bytes;
-  byte 8 → `KENPRO_BIT`, retried up to ~30 s). The factor value is written by the QNX side; the
-  consumer is a Linux script [V].
+  the kenpro boot factor from the exfm shared-memory segment `/dev/shm/exfm_shm_001` (exactly
+  15 bytes; the od field chars 8–11 = **byte 0**; `KENPRO_BIT = (byte0/2) % 2` — empirically
+  `byte0 ∈ {2,3,6,7,…}` → gate 1; retried up to ~30 s when missing/invalid). The factor value
+  is written by the QNX side; the consumer is a Linux script [V].
 - `ifup_debug_monitor.service` / `ifup_debug_monitor.sh` supervise the interface [V].
-- Stock `sshd_config`: `PermitRootLogin no`; `AuthorizedKeysFile .ssh/authorized_keys` already
-  configured [V]. Mapped door account: `adit-service` on TCP/5657 (roadmap §K; US access posture
-  doc).
+- Naming/trigger: `60-persistent-net-kp.rules` renames a USB netdev matching `KERNEL=="eth*"`
+  to `eth_debug` and runs `ifup_debug.sh` — CDC-NCM gadgets enumerate as `usb0` and do
+  **not** match (an r8152/asix dongle presents `eth0` and does) [V] — this confirms the
+  roadmap §K car-probe naming failure at the rule level. (The `remove` rule references
+  `/etc/udev/scripts/ifup_debug.sh`, which does not exist in the corpus — stock quirk.)
+- sshd is **socket-activated**: `sshd.socket` carries `ListenStream=0.0.0.0:5657` [V] — the
+  port question is settled (the `#Port 22` comment in `sshd_config` is irrelevant). The
+  `adit-service` account exists in `/etc/passwd` [V]; stock `sshd_config`: `PermitRootLogin no`,
+  `AuthorizedKeysFile .ssh/authorized_keys` already configured [V].
 - Edge case: `ifup_debug.sh` suppresses `eth_debug` while `/tmp/exfm_all_data_clear_retry`
   exists ("All delete retry" boot mode) [V].
 
@@ -71,10 +78,18 @@ virtio block devices; the rootfs scripts map them:
 - [GAP] What would erase the door: an official/custom update rewriting the LRFS → that is
   roadmap §L (update resilience). Update-resistant delivery remains the §J bake route (flash +
   full dump per §7).
-- [GAP] Stock firewall: the libiptc blob does not mention :5657 explicitly; whether `eth_debug`
-  traffic passes by default needs VM/bench confirmation.
-- [GAP] Port mapping: stock `sshd_config` shows `#Port 22` commented while the mapped door is
-  :5657 — check the unit/socket at bench.
+- [V] The firewall is **not a separate barrier**: stock `ifup_debug.sh` itself installs the
+  door rules when the gate passes — ICMP ACCEPT, TCP/5657 `--syn` limit 1/m burst 8, DLT 3490,
+  SPM 7681/7682, ESTABLISHED,RELATED on `eth_debug`, plus DNATs to the hosted hypervisor
+  (172.16.22.2: 5656→SSH, 3491→DLT, 10000–10005 gdb, 8000 Momentics) and configures
+  `eth_debug` 192.168.3.55/24 + `eth_exter` 172.16.22.3/24. The gate is the only barrier.
+  - [GAP] libiptc blob ordering at boot: if `tcf_network_manager` reloads after `ifup_debug`
+    ran, the rules could be flushed — test in VM (runbook phase 3); if confirmed, the ~15 s
+    re-insert unit pattern (external source) applies.
+  - [GAP] **Hypervisor-side exposure:** the DNAT map means an open door potentially exposes
+    QNX/hypervisor services (ssh via 5656→22, DLT, gdb, Momentics). Whether the hosted
+    hypervisor runs an accepting sshd is a bench/RE question; if it works, QNX-side RE — and
+    possibly a full-eMMC dump path — would not need a separate QNX-side route.
 - [GAP] **EU applicability:** all observed door/exploit data is USDM `TG1CMM`; our unit is EU
   `TG7CMM130-680`. Verify the same scripts, gates and stack in the EU corpus before any bench
   work.
@@ -93,3 +108,5 @@ virtio block devices; the rootfs scripts map them:
   items.
 - Access living doc (`docs/access/README.md`, PR #96): integrate this note into the evidence log
   once that section lands on main.
+- Prototype kit: `tools/vm-door-kit/` (live-door patch, exfm injector, phased VM runbook,
+  dump/restore rehearsal) — desk status, pending first VM run.
