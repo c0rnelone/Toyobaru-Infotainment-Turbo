@@ -159,7 +159,7 @@ package view {
             _rpmTxt = addC("----", 400, 78, 30, DIM);
             // "RPM · cutoff 7400" / "[CAN 0x040 helper pending — no ANE source]"
             addC("RPM · corte 7400", 400, 116, 10, GRAY);
-            addC("[helper CAN 0x040 pendiente — sin fuente en ANE]", 400, 130, 8, DIM);
+            addC("[helper CAN 0x040 pending — no source in ANE]", 400, 130, 8, DIM);
         }
 
         // ---------- center: gear + speed + odo ----------

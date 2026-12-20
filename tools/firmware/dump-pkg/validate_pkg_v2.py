@@ -1,27 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-validate_pkg_v2.py  --  validador del pkg de 2 grupos producido por build_pkg_v2.py.
+validate_pkg_v2.py  --  validator of the 2-group pkg produced by build_pkg_v2.py.
 
-Comprueba, sobre el pkg CONSTRUIDO y contra el ORIGINAL (streaming desde el ZIP v14):
-  1. Cabecera: TAG 'TIFF'@0x54; aes_key_idx@0x40 == 0; rsa_key_idx@0x44 == 0.
-  2. group_count == 2, nombres esperados (NAVIHVOS, NAVILRFS) en orden.
-  3. Version de AMBOS grupos == 'TG7CMM132-980' (13 chars, charset [-0-9A-Z] sin I/O/Q).
-  4. Regla de tamano EXACTA: header_size + suma(sizes) == tamano del fichero,
-     y offsets ESTRICTAMENTE contiguos desde header_size (sin huecos).
-  5. HASHLISTEX por grupo verificado al 100%: cabecera (16,count,160,0x8000) y,
-     por cada registro, CRC-32 recomputado sobre el contenido final == CRC almacenado.
-     Ademas: ausencia de auto-referencia si el original del grupo no la tenia.
-  6. Entradas byte-identicas al original salvo hmvup.sh (md5 por entrada). hmvup.sh
-     debe DIFERIR del original y COINCIDIR con hmvup_v8.sh.
-  7. Linux_rfs.img: md5 comparado contra el md5 conocido del index (v14_meta.json);
-     si no se encuentra en el index, se compara contra el md5 del original re-stremeado.
+Checks, on the BUILT pkg and against the ORIGINAL (streaming from the v14 ZIP):
+  1. Header: TAG 'TIFF'@0x54; aes_key_idx@0x40 == 0; rsa_key_idx@0x44 == 0.
+  2. group_count == 2, expected names (NAVIHVOS, NAVILRFS) in order.
+  3. Version of BOTH groups == 'TG7CMM132-980' (13 chars, charset [-0-9A-Z] without I/O/Q).
+  4. EXACT size rule: header_size + sum(sizes) == file size,
+     and offsets STRICTLY contiguous from header_size (no gaps).
+  5. HASHLISTEX per group verified 100%: header (16,count,160,0x8000) and,
+     for each record, CRC-32 recomputed over the final content == stored CRC.
+     Also: absence of self-reference if the group's original did not have one.
+  6. Entries byte-identical to the original except hmvup.sh (md5 per entry). hmvup.sh
+     must DIFFER from the original and MATCH hmvup_v8.sh.
+  7. Linux_rfs.img: md5 compared against the known index md5 (v14_meta.json);
+     if not found in the index, it is compared against the md5 of the re-streamed original.
 
-Ejecutar con  python3 -I  (lee el ZIP, dato no confiable).
+Run with  python3 -I  (reads the ZIP, untrusted data).
 
-NOTA DE ENTORNO: no se pudo ejecutar en la sesion sandbox donde se escribio
-(bloqueo de lectura del ZIP y de ejecucion de python). Ejecutalo en el equipo real;
-su salida se guarda en validate_run.log.
+ENVIRONMENT NOTE: it could not be run in the sandbox session where it was written
+(ZIP read and python execution were blocked). Run it on the real machine;
+its output is saved in validate_run.log.
 """
 
 import argparse
@@ -55,7 +55,7 @@ NAME_CAP_GROUP = 32
 NAME_CAP_ENTRY = 128
 VER_CAP = 32
 
-HLX_HDR = struct.Struct(">4H")  # OJO: el header real ocupa 16 B (8 de >4H + 8 reservados); usar hsz del fichero
+HLX_HDR = struct.Struct(">4H")  # NOTE: the real header occupies 16 B (8 from >4H + 8 reserved); use the file's hsz
 HLX_REC = 160
 HLX_CRC_OFF = 128
 
@@ -87,14 +87,14 @@ class Reporter:
         return cond
 
 
-# -------- fuente del pkg dentro del ZIP (seek si STORED, forward si DEFLATE) ----
+# -------- pkg source inside the ZIP (seek if STORED, forward if DEFLATE) ----
 class ZipPkgSource:
     def __init__(self, zip_path, entry_name):
         self.zf = zipfile.ZipFile(zip_path, "r")
         try:
             self.info = self.zf.getinfo(entry_name)
         except KeyError:
-            raise SystemExit("Entrada %r no esta en %s" % (entry_name, zip_path))
+            raise SystemExit("Entry %r is not in %s" % (entry_name, zip_path))
         self.size = self.info.file_size
         self.stored = (self.info.compress_type == zipfile.ZIP_STORED)
         if self.stored:
@@ -167,7 +167,7 @@ class ZipPkgSource:
             self.zf.close()
 
 
-# -------- parseo comun --------
+# -------- common parsing --------
 def read_cstr(buf, base, cap):
     ln = struct.unpack_from(">I", buf, base)[0]
     if ln > cap:
@@ -192,7 +192,7 @@ class Group:
 
 def parse_header_bytes(hdr):
     if hdr[HDR_TAG_OFF:HDR_TAG_OFF + 4] != TAG:
-        raise SystemExit("TAG 'TIFF' ausente @0x54")
+        raise SystemExit("TAG 'TIFF' missing @0x54")
     gcount = struct.unpack_from(">I", hdr, HDR_GROUPCOUNT_OFF)[0]
     goffs = list(struct.unpack_from(">%dI" % gcount, hdr, HDR_GROUPOFFSETS_OFF))
     groups = []
@@ -237,7 +237,7 @@ def md5_crc_file_range(path, off, size):
 
 
 def find_known_md5(meta_path, filename):
-    """Busca el md5 de `filename` en v14_meta.json (estructura desconocida -> heuristica)."""
+    """Looks up the md5 of `filename` in v14_meta.json (unknown structure -> heuristic)."""
     if not meta_path or not os.path.exists(meta_path):
         return None
     try:
@@ -250,7 +250,7 @@ def find_known_md5(meta_path, filename):
 
     def walk(node, ctx):
         if isinstance(node, dict):
-            # caso tipico: {"name": "...", "md5": "..."} o {"Linux_rfs.img": {"md5": ...}}
+            # typical case: {"name": "...", "md5": "..."} or {"Linux_rfs.img": {"md5": ...}}
             name = node.get("name") or node.get("file") or node.get("path")
             md5v = node.get("md5") or node.get("MD5") or node.get("md5sum")
             if md5v and ((name and filename in str(name)) or (filename in ctx)) and ("TG1CMM" in ctx or "TG1CMM" in str(name)):
@@ -283,34 +283,34 @@ def main():
     print("validate_pkg_v2: pkg=%s" % args.pkg)
 
     if not os.path.exists(args.pkg):
-        r.fail("el pkg construido no existe: %s" % args.pkg)
-        print("\nRESULTADO: FAIL (%d/%d checks)" % (r.checks - r.failures, r.checks))
+        r.fail("the built pkg does not exist: %s" % args.pkg)
+        print("\nRESULT: FAIL (%d/%d checks)" % (r.checks - r.failures, r.checks))
         sys.exit(2)
 
     filesize = os.path.getsize(args.pkg)
     header_size, hdr = read_new_header(args.pkg)
     gcount, goffs, groups = parse_header_bytes(hdr)
 
-    # 1. cabecera
+    # 1. header
     r.expect(hdr[HDR_TAG_OFF:HDR_TAG_OFF + 4] == TAG, "TAG 'TIFF' @0x54")
     aes = struct.unpack_from(">I", hdr, HDR_AES_KEY_OFF)[0]
     rsa = struct.unpack_from(">I", hdr, HDR_RSA_KEY_OFF)[0]
     r.expect(aes == 0, "aes_key_idx@0x40 == 0 (=%d)" % aes)
-    r.expect(rsa == 0, "rsa_key_idx@0x44 == 0 (=%d) [sin firma al final]" % rsa)
+    r.expect(rsa == 0, "rsa_key_idx@0x44 == 0 (=%d) [no trailing signature]" % rsa)
 
-    # 2. group_count y nombres
+    # 2. group_count and names
     r.expect(gcount == 2, "group_count == 2 (=%d)" % gcount)
     names = [g.name for g in groups]
-    r.expect(names == EXPECT_GROUPS, "grupos == %s (=%s)" % (EXPECT_GROUPS, names))
+    r.expect(names == EXPECT_GROUPS, "groups == %s (=%s)" % (EXPECT_GROUPS, names))
 
-    # 3. versiones
+    # 3. versions
     for g in groups:
         okv = (g.version == TARGET_VERSION and len(g.version) == 13
                and all(c in VERSION_CHARSET for c in g.version))
-        r.expect(okv, "version de '%s' == '%s' valida (='%s')"
+        r.expect(okv, "version of '%s' == valid '%s' (='%s')"
                  % (g.name, TARGET_VERSION, g.version))
 
-    # 4. regla de tamano exacta + contiguidad
+    # 4. exact size rule + contiguity
     total = header_size + sum(e.size for g in groups for e in g.entries)
     r.expect(total == filesize, "header_size+sizes == filesize (%d == %d)" % (total, filesize))
     expect_off = header_size
@@ -319,13 +319,13 @@ def main():
         for e in g.entries:
             if e.offset != expect_off:
                 contig = False
-                print("        hueco/desorden en %s/%s: offset=%d esperado=%d"
+                print("        gap/out-of-order in %s/%s: offset=%d expected=%d"
                       % (g.name, e.name, e.offset, expect_off))
             expect_off += e.size
-    r.expect(contig, "offsets estrictamente contiguos desde header_size")
-    r.expect(expect_off == filesize, "ultimo offset+size == filesize (%d==%d)" % (expect_off, filesize))
+    r.expect(contig, "offsets strictly contiguous from header_size")
+    r.expect(expect_off == filesize, "last offset+size == filesize (%d==%d)" % (expect_off, filesize))
 
-    # abrir original
+    # open original
     src = ZipPkgSource(args.zip, args.entry)
     try:
         ohs = struct.unpack(">I", src.read_exact(0, 4))[0]
@@ -333,54 +333,54 @@ def main():
         _, _, ogroups = parse_header_bytes(ohdr)
         omap = {g.name: {e.name: e for e in g.entries} for g in ogroups}
 
-        # hmvup_v8.sh md5 de referencia
+        # hmvup_v8.sh reference md5
         with open(args.hmvup, "rb") as fh:
             hmvup_ref = fh.read()
         hmvup_md5 = hashlib.md5(hmvup_ref).hexdigest()
 
-        # 6. byte-identidad por entrada (+ hmvup especial) ; recogemos crc/md5 nuevos
-        new_crc = {}   # (gname, ename) -> crc32 del contenido nuevo
+        # 6. byte-identity per entry (+ hmvup special) ; we collect the new crc/md5
+        new_crc = {}   # (gname, ename) -> crc32 of the new content
         for g in groups:
             for e in g.entries:
                 nmd5, ncrc = md5_crc_file_range(args.pkg, e.offset, e.size)
                 new_crc[(g.name, e.name)] = ncrc
                 if e.name == "HASHLISTEX.DAT":
-                    continue  # se valida en el bloque 5
+                    continue  # validated in block 5
                 oe = omap.get(g.name, {}).get(e.name)
                 if e.name == "hmvup.sh":
                     r.expect(nmd5 == hmvup_md5,
                              "hmvup.sh == hmvup_v8.sh (md5 %s)" % nmd5[:12])
                     if oe is not None:
                         omd5, _ = src.md5_crc(oe.offset, oe.size)
-                        r.expect(nmd5 != omd5, "hmvup.sh DIFIERE del original (34 B)")
+                        r.expect(nmd5 != omd5, "hmvup.sh DIFFERS from the original (34 B)")
                     continue
                 if oe is None:
-                    r.fail("entrada '%s/%s' no existe en el original" % (g.name, e.name))
+                    r.fail("entry '%s/%s' does not exist in the original" % (g.name, e.name))
                     continue
                 r.expect(e.size == oe.size,
                          "%s/%s size == original (%d)" % (g.name, e.name, e.size))
                 omd5, _ = src.md5_crc(oe.offset, oe.size)
                 r.expect(nmd5 == omd5,
-                         "%s/%s byte-identica al original" % (g.name, e.name))
+                         "%s/%s byte-identical to the original" % (g.name, e.name))
 
-        # 5. HASHLISTEX por grupo
+        # 5. HASHLISTEX per group
         for g in groups:
             hlx_e = next((e for e in g.entries if e.name == "HASHLISTEX.DAT"), None)
             if hlx_e is None:
-                print("        grupo '%s' sin HASHLISTEX.DAT (ok si el original tampoco)" % g.name)
+                print("        group '%s' without HASHLISTEX.DAT (ok if the original also lacks it)" % g.name)
                 oe = omap.get(g.name, {}).get("HASHLISTEX.DAT")
-                r.expect(oe is None, "grupo '%s' sin HASHLISTEX (igual que original)" % g.name)
+                r.expect(oe is None, "group '%s' without HASHLISTEX (same as original)" % g.name)
                 continue
-            blob = md5_crc_file_range  # placeholder; leemos los bytes directamente
+            blob = md5_crc_file_range  # placeholder; we read the bytes directly
             with open(args.pkg, "rb") as f:
                 f.seek(hlx_e.offset)
                 blob = f.read(hlx_e.size)
             a, count, recsz, flag = HLX_HDR.unpack_from(blob, 0)
             r.expect((a, recsz, flag) == (16, 160, 0x8000),
-                     "HASHLISTEX '%s' cabecera (16,%d,160,0x8000)" % (g.name, count))
+                     "HASHLISTEX '%s' header (16,%d,160,0x8000)" % (g.name, count))
             r.expect(len(blob) == a + count * HLX_REC,
-                     "HASHLISTEX '%s' tamano coherente con count=%d" % (g.name, count))
-            # referencia: nombres del HASHLISTEX ORIGINAL del grupo (para auto-ref)
+                     "HASHLISTEX '%s' size consistent with count=%d" % (g.name, count))
+            # reference: names of the group's ORIGINAL HASHLISTEX (for self-ref)
             oe = omap.get(g.name, {}).get("HASHLISTEX.DAT")
             orig_names = []
             if oe is not None:
@@ -392,7 +392,7 @@ def main():
             orig_selfref = "HASHLISTEX.DAT" in orig_names
             new_selfref = False
             allok = True
-            off = a  # hsz del propio fichero (16)
+            off = a  # hsz of the file itself (16)
             for i in range(count):
                 rec = blob[off: off + HLX_REC]
                 off += HLX_REC
@@ -402,7 +402,7 @@ def main():
                     new_selfref = True
                 key = (g.name, rname)
                 if key not in new_crc:
-                    print("        HASHLISTEX '%s' referencia '%s' ausente del grupo"
+                    print("        HASHLISTEX '%s' references '%s' missing from the group"
                           % (g.name, rname))
                     allok = False
                     continue
@@ -410,13 +410,13 @@ def main():
                     print("        CRC mismatch %s/%s: hashlistex=0x%08x real=0x%08x"
                           % (g.name, rname, rcrc, new_crc[key]))
                     allok = False
-            r.expect(allok, "HASHLISTEX '%s': todos los CRC-32 correctos (%d regs)"
+            r.expect(allok, "HASHLISTEX '%s': all CRC-32 correct (%d regs)"
                      % (g.name, count))
             r.expect(new_selfref == orig_selfref,
-                     "HASHLISTEX '%s': auto-referencia == original (%s)"
+                     "HASHLISTEX '%s': self-reference == original (%s)"
                      % (g.name, orig_selfref))
 
-        # 7. Linux_rfs.img md5 contra index
+        # 7. Linux_rfs.img md5 against index
         lg = next((g for g in groups if g.name == "NAVILRFS"), None)
         le = next((e for e in lg.entries if e.name == "Linux_rfs.img"), None) if lg else None
         if le is not None:
@@ -430,16 +430,16 @@ def main():
                 if oe is not None:
                     omd5, _ = src.md5_crc(oe.offset, oe.size)
                     r.expect(new_md5 == omd5,
-                             "Linux_rfs.img md5 == original re-stremeado (%s) "
-                             "[meta no disponible]" % omd5[:12])
+                             "Linux_rfs.img md5 == re-streamed original (%s) "
+                             "[meta unavailable]" % omd5[:12])
                 else:
-                    r.fail("no hay referencia de md5 para Linux_rfs.img")
+                    r.fail("no md5 reference for Linux_rfs.img")
         else:
-            r.fail("NAVILRFS/Linux_rfs.img no encontrado")
+            r.fail("NAVILRFS/Linux_rfs.img not found")
     finally:
         src.close()
 
-    print("\nRESULTADO: %s (%d/%d checks OK)"
+    print("\nRESULT: %s (%d/%d checks OK)"
           % ("PASS" if r.failures == 0 else "FAIL", r.checks - r.failures, r.checks))
     sys.exit(0 if r.failures == 0 else 1)
 

@@ -56,14 +56,14 @@ package presenter {
             var client:String = "EngineData" + (++nextInstance);
             _vi = VehicleInformationService.createInstance(client);
             if (_vi == null) {
-                trace("EngineData: VehicleInformationService no disponible — modo simulación");
+                trace("EngineData: VehicleInformationService unavailable — simulation mode");
                 startSim("VI no disponible");
                 return;
             }
             _viInitialized = _vi.initialize() == 0;
             if (!_viInitialized) {
                 releaseServices();
-                trace("EngineData: VI initialize() fallo — modo simulación");
+                trace("EngineData: VI initialize() failed — simulation mode");
                 startSim("VI initialize fallo");
                 return;
             }
@@ -87,18 +87,18 @@ package presenter {
             // --- DiagCoreService (one-shot CAN parameter read) ---
             _core = DiagCoreService.createInstance(client);
             if (_core == null) {
-                trace("EngineData: DiagCoreService no disponible (CAN strip sin datos)");
+                trace("EngineData: DiagCoreService unavailable (CAN strip without data)");
                 return;
             }
             _coreInitialized = _core.initialize() == 0;
             if (!_coreInitialized) {
-                trace("EngineData: diag initialize() fallo");
+                trace("EngineData: diag initialize() failed");
                 return;
             }
             _core.addEventListener(ServiceStatusEvent.SERVICE_STATUS, onCoreServiceStatus);
             _coreStarted = _core.start() == 0;
             if (!_coreStarted) {
-                trace("EngineData: diag start() fallo");
+                trace("EngineData: diag start() failed");
                 return;
             }
         }
@@ -206,7 +206,7 @@ package presenter {
         private function onCanParamsReply(e:ServiceContainerEvent):void {
             var cp:* = _core.DU_VehicleParamInfoReq.reply.can_param;
             if (cp == null) {
-                trace("EngineData: reply sin can_param");
+                trace("EngineData: reply without can_param");
                 return;
             }
             _view.setCan(cp.tire_pressure, cp.transmission, cp.avh, cp.hba);

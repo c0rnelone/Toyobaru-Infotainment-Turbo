@@ -100,7 +100,7 @@ def main():
             failed += 1
         print("  [%s] %s (expected %r, got %r)" % (mark, name, expected, actual))
     total = len(CASES)
-    print("=== %d ok, %d fallos ===" % (total - failed, failed))
+    print("=== %d ok, %d failures ===" % (total - failed, failed))
     sys.exit(1 if failed else 0)
 
 

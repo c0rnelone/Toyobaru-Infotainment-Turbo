@@ -1,20 +1,20 @@
 #!/bin/sh
 # QNX partition-copy hook. Offline recovery verification is required.
-EMMC=/dev/hda                     # asumido; confirmar con el inventario de la 1a sesion
+EMMC=/dev/hda                     # assumed; confirm against the first session's inventory
 EMMC_MAXPART=31
-DD_BS=1048576                     # 1 MiB en BYTES (QNX dd no entiende 'M')
-CAP_BLOCKS=3900                   # trozo por dd: 3900 MiB
-CAP_STR="4089446400"              # 3900*1048576, calculado a mano (NO en shell, desborda 32 bits)
-PARTTABLE_STR="1048576"           # tamano exacto esperado de hda_parttable.img
-MAX_CHUNKS=64                     # tope de trozos por particion (64*3900 MiB = 243.75 GiB)
+DD_BS=1048576                     # 1 MiB in BYTES (QNX dd does not understand 'M')
+CAP_BLOCKS=3900                   # chunk per dd: 3900 MiB
+CAP_STR="4089446400"              # 3900*1048576, computed by hand (NOT in shell, overflows 32 bits)
+PARTTABLE_STR="1048576"           # exact expected size of hda_parttable.img
+MAX_CHUNKS=64                     # chunk cap per partition (64*3900 MiB = 243.75 GiB)
 PROBE_WAIT=1
 DUMP_BUDGET_SECONDS=36000
-BUDGET_MARGIN_SECONDS=2400        # no empezar un dd si quedan < 2400 s (troce max ~2045 s a 2 MB/s)
-SENTINEL_MEDIA=REPRO_MNG.csv      # marca del MEDIO de update (nunca destino)
-SENTINEL_DEST=DUMP_TARGET.txt     # marca del DESTINO de volcado
+BUDGET_MARGIN_SECONDS=2400        # do not start a dd if < 2400 s remain (max chunk ~2045 s at 2 MB/s)
+SENTINEL_MEDIA=REPRO_MNG.csv      # marker of the update MEDIA (never the destination)
+SENTINEL_DEST=DUMP_TARGET.txt     # marker of the dump DESTINATION
 MNTBASE=/tmp/hmvup_mnt_$$
 
-# ---- Utilidades (defensivas) ----------------------------------------------
+# ---- Utilities (defensive) ----------------------------------------------
 now() {
     _t="$(date +%s 2>/dev/null)"
     case "$_t" in
@@ -22,8 +22,8 @@ now() {
     esac
 }
 
-# Tamano en bytes de un fichero (ls -l campo 5), copiando $1 (v7). Sin
-# fallback wc (leeria GiB enteros por USB ~32 min). Falla cerrado: "" .
+# Size in bytes of a file (ls -l field 5), copying $1 (v7). No
+# wc fallback (would read whole GiB over USB ~32 min). Fails closed: "" .
 fsize() {
     _f="$1"
     _s=""
@@ -50,7 +50,7 @@ dir_writable() {
     mkdir "$_t" 2>/dev/null && rmdir "$_t" 2>/dev/null
 }
 
-# ---- Log en memoria + contadores -------------------------------------------
+# ---- In-memory log + counters -------------------------------------------
 LOGBUF=""
 logln() { LOGBUF="$LOGBUF$1
 "; }
@@ -67,7 +67,7 @@ DEST_EXISTING=0
 DEST_DEV=""
 
 # ============================================================================
-# FASE 1: PROBE (solo lectura)
+# PHASE 1: PROBE (read-only)
 # ============================================================================
 for d in /dev/hd1 /dev/hd2 /dev/sd1 /dev/sd2 /dev/umass0 /dev/umass1; do
     waitfor "$d" "$PROBE_WAIT" >/dev/null 2>&1 || true
@@ -122,19 +122,19 @@ done
 
 if [ -n "$DEST_MNT" ] && [ "$DEST_MNT" = "$MEDIA_MNT" ]; then
     DEST_MNT=""; DEST_EXISTING=0
-    logln "dest == media: dest descartado"
+    logln "dest == media: dest discarded"
 fi
 logln "probe done media='$MEDIA_MNT' dest='$DEST_MNT'"
 
 # ============================================================================
-# FASE 2: DUMP (destino RW; nunca el medio; centinelas vivos; por trozos)
+# PHASE 2: DUMP (destination RW; never the medium; sentinels alive; chunked)
 # ============================================================================
 WRITE_DIR=""
 BIGDUMP=0
 if [ -n "$DEST_MNT" ]; then
     if [ "$DEST_EXISTING" = "1" ]; then
         if ! { [ -f "$DEST_MNT/$SENTINEL_DEST" ] && [ ! -f "$DEST_MNT/$SENTINEL_MEDIA" ]; }; then
-            logln "ABORT: centinelas invalidos en destino del sistema"
+            logln "ABORT: invalid sentinels at the system destination"
             DEST_MNT=""
         elif dir_writable "$DEST_MNT"; then
             WRITE_DIR="$DEST_MNT"; BIGDUMP=1
@@ -173,15 +173,15 @@ COPY_OK=0
 PARTTABLE_OK=0
 OUT=""
 if [ -n "$WRITE_DIR" ]; then
-    # V8-2: directorio por sesion; nunca se toca una sesion previa
+    # V8-2: per-session directory; a previous session is never touched
     OUT="$WRITE_DIR/HMVUP_DUMP/run_$$"
     if ! mkdir -p "$WRITE_DIR/HMVUP_DUMP" || ! mkdir "$OUT" 2>/dev/null; then
-        logln "ABORT: no puedo crear $OUT (mkdir fallo); sin volcado"
+        logln "ABORT: cannot create $OUT (mkdir failed); no dump"
         WRITE_DIR=""; OUT=""; BIGDUMP=0
     fi
 fi
 if [ -n "$WRITE_DIR" ]; then
-    # inventario de la sesion (nombres reales del objetivo)
+    # session inventory (real names of the target)
     ls /dev > "$OUT/dev_list.txt" 2>/dev/null || true
     ls -l /dev/hd* /dev/sd* /dev/umass* > "$OUT/dev_nodes.txt" 2>/dev/null || true
     mount > "$OUT/mount.txt" 2>/dev/null || true
@@ -193,12 +193,12 @@ if [ -n "$WRITE_DIR" ]; then
 
     START=$(now)
     if [ "$START" = "0" ]; then
-        resln "TIME=UNKNOWN (date +%s no soportado: no copy)"
-        logln "now() roto: copy unavailable"
+        resln "TIME=UNKNOWN (date +%s unsupported: no copy)"
+        logln "now() broken: copy unavailable"
     fi
 
     if [ "$BIGDUMP" -eq 1 ]; then
-        # ---- tabla de particiones: primer 1 MiB, tamano verificado ----
+        # ---- partition table: first 1 MiB, size verified ----
         if dd if="$EMMC" of="$OUT/hda_parttable.img" bs="$DD_BS" count=1 >"$OUT/dd_parttable.log" 2>&1; then
             _sz="$(fsize "$OUT/hda_parttable.img")"
             if [ "$_sz" = "$PARTTABLE_STR" ]; then
@@ -211,7 +211,7 @@ if [ -n "$WRITE_DIR" ]; then
             resln "parttable ERROR (dd rc!=0)"
         fi
 
-        # ---- particiones hda1..hdaN, por trozos (V8-1) ----
+        # ---- partitions hda1..hdaN, chunked (V8-1) ----
         p=1
         while [ "$p" -le "$EMMC_MAXPART" ]; do
             dev="$EMMC$p"
@@ -250,7 +250,7 @@ if [ -n "$WRITE_DIR" ]; then
                         fi
                         if [ "$c" -eq "$MAX_CHUNKS" ]; then
                             rm -f "$img" 2>/dev/null || true
-                            pstate="ERROR (MAX_CHUNKS alcanzado)"
+                            pstate="ERROR (MAX_CHUNKS reached)"
                             ERR_COUNT=$(( ERR_COUNT + 1 ))
                             break
                         fi
@@ -258,7 +258,7 @@ if [ -n "$WRITE_DIR" ]; then
                             c=$(( c + 1 ))
                             continue
                         fi
-                        # trozo parcial >0 = final de la particion
+                        # partial chunk >0 = end of the partition
                         pstate="OK (chunks=$(( c + 1 )) last_size=$sz)"
                         OK_COUNT=$(( OK_COUNT + 1 ))
                         break
@@ -275,25 +275,25 @@ if [ -n "$WRITE_DIR" ]; then
         done
     fi
 
-    # ---- decision COPY_OK antes de desmontar ----
+    # ---- COPY_OK decision before unmounting ----
     if [ "$PARTTABLE_OK" = "1" ] && [ "$OK_COUNT" -gt 0 ] && [ "$ERR_COUNT" -eq 0 ] && [ "$SKIPTIME_COUNT" -eq 0 ] && [ "$DEST_LOST" = "0" ]; then
         COPY_OK=1
     fi
 
     resln "COPY_OK=$COPY_OK parttable_ok=$PARTTABLE_OK ok=$OK_COUNT err=$ERR_COUNT skiptime=$SKIPTIME_COUNT destlost=$DEST_LOST"
     resln "DUMP_OK=0 recovery=unverified armed=0"
-    # ---- RESULT rc-critico ----
+    # ---- RESULT rc-critical ----
     if [ "$DEST_LOST" = "1" ]; then
         COPY_OK=0
-        logln "DEST_LOST: no se escribe RESULT/hmvup.log en destino"
+        logln "DEST_LOST: RESULT/hmvup.log not written at destination"
     else
         rm -f "$OUT/RESULT.tmp" 2>/dev/null || true
         if echo "$RESULT" > "$OUT/RESULT.tmp" 2>/dev/null && [ -s "$OUT/RESULT.tmp" ] && sync 2>/dev/null && mv "$OUT/RESULT.tmp" "$OUT/RESULT.txt" 2>/dev/null && [ -f "$OUT/RESULT.txt" ]; then
-            logln "RESULT.txt escrito y verificado (COPY_OK=$COPY_OK)"
+            logln "RESULT.txt written and verified (COPY_OK=$COPY_OK)"
         else
             rm -f "$OUT/RESULT.tmp" 2>/dev/null || true
             COPY_OK=0
-            logln "FALLO escribiendo RESULT: COPY_OK forzado a 0"
+            logln "FAILURE writing RESULT: COPY_OK forced to 0"
         fi
     fi
 
@@ -303,13 +303,13 @@ if [ -n "$WRITE_DIR" ]; then
     fi
 fi
 
-# ---- desmontar lo nuestro, rc comprobado; fallo del destino => no flash ----
+# ---- unmount ours, rc checked; destination failure => no flash ----
 for mp in $MOUNTED; do
     if ! umount "$mp" >/dev/null 2>&1; then
-        logln "AVISO: umount $mp fallo (cache sucia)"
+        logln "WARNING: umount $mp failed (dirty cache)"
         if [ "$mp" = "$DEST_MNT" ]; then
             COPY_OK=0
-            logln "umount del destino fallo -> COPY_OK=0, no flash"
+            logln "umount of destination failed -> COPY_OK=0, no flash"
             if [ -n "$OUT" ] && [ "$DEST_LOST" = "0" ] && [ -f "$DEST_MNT/$SENTINEL_DEST" ]; then
                 if [ -f "$OUT/RESULT.txt" ]; then
                     sed 's/^COPY_OK=.*/COPY_OK=0 reason=destination_unmount_failed/' "$OUT/RESULT.txt" > "$OUT/RESULT.tmp" &&

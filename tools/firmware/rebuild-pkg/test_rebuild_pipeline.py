@@ -245,7 +245,7 @@ def main():
         shutil.rmtree(tmp, ignore_errors=True)
 
     failed = sum(1 for _n, ok, _d in RESULTS if not ok)
-    print("=== %d ok, %d fallos ===" % (len(RESULTS) - failed, failed))
+    print("=== %d ok, %d failures ===" % (len(RESULTS) - failed, failed))
     sys.exit(1 if failed else 0)
 
 

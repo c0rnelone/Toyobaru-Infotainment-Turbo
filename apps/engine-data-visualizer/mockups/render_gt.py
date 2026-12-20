@@ -40,7 +40,7 @@ def para(x,y,w,h,skew,color,a=255,outline=None,ow=1):
     d.polygon(pts,fill=hexc(color,a))
     if outline is not None: d.polygon(pts,outline=hexc(outline),width=max(1,int(ow*S)))
 
-# --- arco RPM: centro (400,430) radio 390, x de LED 110..690 ---
+# --- RPM arc: center (400,430) radius 390, LED x 110..690 ---
 ACX, ACY, AR = 400, 430, 390
 def phi_for_x(x): return math.degrees(math.asin((x-ACX)/AR))
 def arc_pt(phi_deg, r):
@@ -82,10 +82,10 @@ def led_arc(lit_frac, demo):
     n=28
     def col(i): return GREEN if i<7 else (AMBER if i<14 else (RED if i<21 else (BLUE if i<25 else PURPLE)))
     lit=int(lit_frac*n) if demo else 0
-    # banda rojo de corte 7.4-8
+    # red redline band 7.4-8
     pa=phi_for_x(110+(7.4/8)*580); pb=phi_for_x(690)
     arc_band(pa,pb,AR,7,0xFF1744,235,glow=4)
-    # banda cian de RPM actual
+    # cyan band for current RPM
     if demo and lit_frac>0:
         arc_band(phi_for_x(110), phi_for_x(110+lit_frac*580), AR-12, 4, CYAN, 200, glow=2)
     for i in range(n):
@@ -116,17 +116,17 @@ def render(demo, path):
 
     led_arc(3250/8000, demo)
 
-    # RPM digital dentro del arco
+    # digital RPM inside the arc
     if demo:
         text("3250",400,98,32,WHITE,"o",glow=6)
         text("RPM · corte 7400",400,124,10,GRAY,"b")
-        text("[helper CAN 0x040 pendiente — sin fuente en ANE]",400,138,8,DIM,"r")
+        text("[helper CAN 0x040 pending — no source in ANE]",400,138,8,DIM,"r")
     else:
         text("----",400,98,32,DIM,"o")
         text("RPM · corte 7400",400,124,10,GRAY,"b")
-        text("[helper CAN 0x040 pendiente — sin fuente en ANE]",400,138,8,DIM,"r")
+        text("[helper CAN 0x040 pending — no source in ANE]",400,138,8,DIM,"r")
 
-    # columna central: marcha + velocidad + odo
+    # center column: gear + speed + odo
     gx,gy,gw,gh=348,196,104,64
     if demo:
         para(gx,gy,gw,gh,14,0x1A0D10,outline=0xFF1744,ow=2)
@@ -147,7 +147,7 @@ def render(demo, path):
         text("RAW",400,338,12,GRAY,"b")
         text("ODO  ----- km",400,360,12,0xC9D3DE,"b")
 
-    # columna izquierda
+    # left column
     panel(24,196,164,52,"TIRE  [can_param]","36","PSI",bar=36/50,barcolor=GREEN) if demo else panel(24,196,164,52,"TIRE  [can_param]","--","RAW")
     # IG/ACC caja roja partida
     ix,iy,iw,ih=24,256,164,42
@@ -167,9 +167,9 @@ def render(demo, path):
         rect(24,306,164,34,fill=0x1A1C22,outline=0x3A3F4A,ow=1.4)
         text("LOW FUEL",106,323,12,DIM,"b")
     panel(24,348,164,52,"OUTSIDE  [climate]","12","°C",bar=0.3) if demo else panel(24,348,164,52,"OUTSIDE  [climate]","--","")
-    panel(24,408,164,0,"","",0) if False else None  # (reservado)
+    panel(24,408,164,0,"","",0) if False else None  # (reserved)
 
-    # columna derecha
+    # right column
     panel(612,196,164,44,"TRANS  [can_param]","2") if demo else panel(612,196,164,44,"TRANS  [can_param]","--")
     # AVH · HBA
     rect(612,248,164,44,fill=PANEL,a=235,outline=CYAN,ow=1.4)
@@ -186,7 +186,7 @@ def render(demo, path):
         text("DU_VehicleParamInfoReq · bus VI",694,340,8,GRAY,"r")
     panel(612,366,164,42,"BATT 12V  [sysinfo SINF]","13.8","V",bar=0.7) if demo else panel(612,366,164,42,"BATT 12V  [sysinfo SINF]","--","")
 
-    # fila inferior de chips
+    # bottom chip row
     chips=[("OIL TEMP","92","°C",True),("WATER TEMP","88","°C",True),("OIL PRESS","3.8","BAR",True),
            ("FUEL","42","%",True),("STR ANG","0","°",False),("CLOCK","--:--","",False)]
     cw,ch=122,38
