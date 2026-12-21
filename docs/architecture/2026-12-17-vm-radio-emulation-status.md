@@ -3,7 +3,7 @@
 **Goal:** a virtual test bench for the v14 firmware stack (update gates, service bus,
 eventually the UI) so that risky operations are rehearsed on the VM before touching real hardware.
 
-**Status: boots and runs headless. Update-service RPC under active RE (round 3). HMI not emulated.**
+**Status: boots and runs headless. Update-service RPC under active RE (round 3). The factory HMI now renders and is controllable in the VM via the built-in dev-mode patch ([hmi-lab findings](2026-12-18-hmi-lab-visualization-findings.md) §24); the full vehicle-data stack is still not exercised.**
 
 > Reproduction guide (QEMU launch, stack startup, PRCM activation, RPC test,
 > stick layout, pitfalls): `2026-12-17-vm-setup-guide.md` (same folder).
@@ -66,7 +66,7 @@ Chain: `OnReceiveMessage` decodes `req_chk{funckind, mediakind, slot_num}` → s
 2. **Partition sizes / eMMC geometry** are not extractable from DLT logs; they only appear
    live (`fdisk.txt` written by the dump hook before dumping, or `Rpmuf_get_partition_size`
    during a real update flow — absent from all captured logs).
-3. **HMI / UI — not emulated.** The visible UI is not the Linux side:
+3. **HMI / UI — QNX-side visible UI not emulated; the Linux-side AIR HMI now renders in the VM ([hmi-lab §24](2026-12-18-hmi-lab-visualization-findings.md)).** The visible UI is not the Linux side:
    - `MIDDraw`-style UI runs on the **QNX** side (HMI frameworks on `NAVIQRFS`, launched from the
      QNX IFS via `hvImage`); the Linux guest only exposes the service bus the QNX side talks to.
    - No GPU: the kernel is an `i915-gvt` build; without pass-through of the real iGPU device

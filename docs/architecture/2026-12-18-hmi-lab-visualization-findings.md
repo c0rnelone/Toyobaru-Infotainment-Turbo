@@ -895,4 +895,72 @@ The TCP bridge carries bytes across two kernels. Unix-domain SCM_RIGHTS is local
 - `bus_proxy.service` exit 55 (waiting for the QNX/serial side? does not block service_manager).
 - Final render on the host DISPLAY :0 unverified (blocked by the fds GAP).
 - The dev mode (§22, `Capabilities.os` patch) remains as an alternative render shortcut if the
-  fds bridge does not work out; owner decision pending.
+  fds bridge does not work out — **resolved in §24 (2026-12-21): the SWF-constant variant is verified
+  and the HMI renders and is controllable in the VM.**
+
+## §24 — VM HMI control: dev-mode patch verified, CAUTION renders, injected touch drives CAUTION→HOME (2026-12-21)
+
+Resolves the §22/§23 open question ("dev mode remains an alternative render shortcut; owner decision
+pending"): the shortcut is **verified**, the factory HMI **renders in the VM**, and an **injected touch
+drives a real mode switch**. Lab bench: the QEMU full-system VM of the v14 Linux guest (§23) plus the
+emulator display adapter; the stock QNX peer is absent, so bus-dependent paths stay dark.
+
+### [V] The §22 shortcut, verified — and a cleaner variant
+
+§22 established `isDevelopmentEnvironment = Capabilities.os.substring(0,3) ∈ {"Win","Mac"}` and proposed
+patching the OS string the AIR runtime reports (today "Linux"). The verified approach instead edits the
+**comparison constants inside the SWF**, leaving the `AIRPlayer` binary untouched:
+
+- `Director20FHI.swf` → FFDec `-swf2xml` → constant pool: `<item>Win</item>` → `<item>Lin</item>`,
+  `<item>Mac</item>` → `<item>lin</item>` → `-xml2swf`. The unedited round-trip is **byte-identical**
+  (md5 verified), so the edit is surgical and reversible; the original is kept as a backup.
+- Effect: the runtime still reports `Capabilities.os == "Linux"` (`substring(0,3) == "Lin"`), which now
+  **matches the patched constant** → `isDevelopmentEnvironment` true → `GradeDest` self-initializes with
+  defaults (`grade=3, dest=1, carType=4`), `SystemLanguage`/`ThemeSelector` fall back to English, exactly
+  as §22 predicted. No `AIRPlayer` surgery, no service bus.
+
+### [V] The factory HMI renders in the VM
+
+With the patched SWF staged into the guest rootfs, the AIR app reaches a full init the stock VM never did:
+
+- The `Director20FHI` state machine runs `InitialState → ReadyState → ActiveState`; DLT shows
+  `ActiveContens[2] = VIEW_MODE_STATUS_BAR`, `ActiveContens[3] = VIEW_MODE_HOME`, the area containers
+  `AreaStatus` / `AreaHomeMenu` / `AreaHvacLauncher` get created, and `VIEW_MODE_STATUS_BAR` reaches
+  `StateActive`. **The CAUTION disclaimer dialog paints** (yellow triangle, safety text, green "I Agree"
+  button) and holds stable across hundreds of screendump frames.
+- Render path [V]: `AIRPlayer` presents one IVI surface (1600×480) → nested weston (ivi-shell) → the
+  emulator compositor → Bochs VGA (BAR0) → QEMU → an 800×480 screendump. The surface only reaches the
+  scanout when its layer visibility is forced (`LayerManagerControl set surface <id> visibility 1`); the
+  stock `ViewManager` does not keep it visible in the VM (race below).
+
+### [V] Injected touch controls the HMI (CAUTION → HOME demonstrated)
+
+The emulator-side display adapter exposes a touch-injection interface (mechanism described at prose
+level only; it is lab tooling, not stock HU firmware — [E], corroborated on our VM):
+
+- A control socket on the compositor accepts a `T <x> <y>` command that synthesises a Wayland touch
+  down/up on the presented surface; one-shot "agree"/"carplay" tap helpers and a USB-tablet backend
+  (the guest kernel ships no `usbhid`, so the tablet HID report is read over usbfs) are also available.
+- **Verified**: a touch at the "I Agree" button position drives the real Director flow — the CAUTION
+  dialog closes and the app requests `VIEW_MODE_HOME`, creating `AreaHomeMenu` (DLT). This is the first
+  end-to-end UI interaction demonstrated in the VM bench.
+- Coordinates live in the 1600×480 surface space; the dialog/home occupy the left half (1:1 with the
+  cropped 800×480 scanout), so the button sits at the same (x, y) in both spaces.
+
+### [V] Obstacles to a stable, visible HOME (open)
+
+- **`ViewManager` race**: the stock IVI scene manager NULL-derefs (`setTouchSurfaceOnChanged`) ~2 s after
+  a mode switch, and again on every restart while the AIR surface is alive → a SEGV loop. Masking it
+  keeps layer visibility but then CAUTION never enters `ActiveContens`.
+- **HVAC `#2035`**: with `ViewManager` masked, `DirectorError … VIEW_MODE_HVAC_LAUNCHER Error #2035`
+  triggers a recovery `ModeOff HOME_CONTENTS` that blanks the panel. HVAC needs climate data from the
+  QNX bus, which is absent in the VM.
+- Net: the CAUTION→HOME *logic* is proven, but a stable, fully-painted HOME frame is not yet captured.
+
+### [GAP] Open items
+
+- A stable visible HOME capture (needs the `ViewManager` race and/or the HVAC recovery resolved, or a
+  render path that does not depend on them).
+- Scene routing without `ViewManager` (why CAUTION does not become an active content when it is masked).
+- Navigation beyond CAUTION→HOME (home tiles / other modes) via the injected touch.
+- EU applicability: the observed chain is from the USDM unit; our unit is `TG7CMM130-680` EU [GAP].
