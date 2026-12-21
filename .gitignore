@@ -1,0 +1,21 @@
+# Firmware dumps: shared outside git (never committed)
+dumps/*
+!dumps/.gitkeep
+*.bin
+*.img
+*.iso
+*.zip
+*.7z
+
+# Python / entornos
+__pycache__/
+.venv/
+*.pyc
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# logs / artefactos de test
+*.log
+test-logs/
