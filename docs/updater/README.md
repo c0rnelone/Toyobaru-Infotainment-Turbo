@@ -52,3 +52,4 @@ Current state of the firmware update path: how the HU accepts (or rejects) packa
 - 2026-12-16 [official zips analysis](2026-12-16-gr86-official-zips-analysis.md) · [updater gates + dump-pkg design](2026-12-16-updater-gates-and-dump-pkg.md) · [BRZ v14 repack forensics](2026-12-16-v14-brz-repack-forensics.md)
 - 2026-12-17 [cross-flash pre-flight](2026-12-17-crossflash-us-eu-preflight.md) · [dump budget sizing](2026-12-17-dump-budget-sizing.md) · [firmware diff report](2026-12-17-firmware-diff-report.md) · [QNX boot verification](2026-12-17-qnx-boot-verification.md) · [US gate parity](2026-12-17-us-tg1cmm-v14-updater-gate-parity.md)
 - 2026-12-18 [Full-image acquisition evidence](2026-12-18-us-v14-full-image-search.md)
+- 2026-12-19 [SSH-enabling package path](2026-12-19-ssh-enabling-package-path.md) — see also the external source mapping in [docs/access/2026-12-20-root-ssh-access-routes.md](../access/2026-12-20-root-ssh-access-routes.md)

@@ -20,5 +20,6 @@ This repository documents the GR86/BRZ head unit (Denso CP1 platform) **per sect
 | Cluster (MET) | [cluster/](cluster/README.md) | MET data_id vocabulary, dispatch mechanics, HU→cluster chain |
 | Apps | [apps/](apps/README.md) | AIR toolchain, install routes, appdoor design + installer HMI, engine-data app |
 | Firmware catalog | [catalog/](catalog/README.md) | A11–A14 official ZIP forensics |
+| Access routes | [access/](access/README.md) | Root SSH access routes: external source mapping, bench gating, what access unlocks |
 
 Rules for updating these docs are in [CONTRIBUTING.md](../CONTRIBUTING.md) §4.
