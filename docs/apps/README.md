@@ -11,6 +11,12 @@ Current state of app development and installation on the HU: what an "app" is he
 - **9 unsigned ANEs** give native access (one with `CommandExecution → system()`).
 - Implication: adding an HMI app = putting a new SWF/XML into the **LRFS** image (+ optionally touching the compiled menu). There is no "install this loose swf" channel.
 
+### Home menu tiles and icons
+- App tiles on the home screen are `HomeMenuButton`s backed by native button entries (`func_id`, `name[32]`, `type`, `icon`, flags); the native icon field is `icon`. [V]
+- Tile icons resolve from a fixed factory atlas via `iconKind` (`Home_SwIcon_<Name>_nml/_exe/_dis`): stock 1–33, shortcuts 100–146. **No custom per-app bitmaps** — the entry carries only an integer icon index. [V]
+- Tile labels come from `type`: types 103/115/116/120 and default (200+) use the entry's custom `name`; 100–146 use fixed factory strings. A `type=200` tile with a custom name rendered on the home. [V]
+- Tiles are published via the shortcut service `NotifyButtonList`; capacity `BUTTON_MAX_ON_MENU` (18→24), 8 tiles/page. Detail: [home menu tiles & icons](2026-12-22-home-menu-tiles-and-icons.md).
+
 ### Install routes
 - **iAP2/EAP does not install anything** — strict per-build protocol whitelist + broker without write access + updater without an iAP2 hook (verdict in `docs/hardware/README.md` §iAP2; detail in the 2026-12-13 note §4).
 - Granular flash today: `Mvup_regist_verup_tsk` registers 13 verup_kinds; the 9 with version report on the real unit include NAVIHVOS/NAVIQRFS/NAVILRFS (NAVI), VCPU core (kind 4, `LOADING_VCP.KWI`) and CLARION audio (kind 8, AUDIO domain → `LOADING_ADP.KWI`). Detection of a rebuilt AUDIO-domain stick reached «update detected» live (OK never pressed).
@@ -41,3 +47,4 @@ Current state of app development and installation on the HU: what an "app" is he
 - 2026-12-18 [appdoor: persistent-install design v2](2026-12-18-appdoor-persistent-install-design.md)
 - 2026-12-18 [appdoor: installer app — HMI design (VIEW_MODE_APPDOOR)](2026-12-18-appdoor-installer-app-design.md)
 - 2026-12-18 [appdoor: bake recipe — door-baked custom package (offline package checks)](2026-12-18-appdoor-bake-recipe.md)
+- 2026-12-22 [home menu tiles & icons — tile model, factory icon atlas, label resolution](2026-12-22-home-menu-tiles-and-icons.md)
