@@ -81,3 +81,11 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md). Summary:
 2. Push your changes and open a Pull Request (the template guides the description).
 3. Note in `docs/` the model, firmware version and region of your radio.
 4. The maintainer reviews and merges (squash); issues are open to everyone.
+
+## Support
+
+I build and share projects for free. If something I made was useful to you, or you
+just want to support what I do, consider buying me a coffee. No pressure, every cup
+is appreciated.
+
+[![Buy Me a Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://buymeacoffee.com/c0rnel)
