@@ -32,6 +32,10 @@ copyrighted firmware is redistributed here (see CONTRIBUTING.md §3).
 and its [package catalogue](https://github.com/tom-pryor/nbtapps-packages)
 inform the [wireless projection and distribution study](docs/wireless-aa/2026-12-16-supra-idrive6.md).
 
+[Toyobaru-Wide-Open](https://github.com/rmroller/Toyobaru-Wide-Open) (`rmroller`, MIT) — `headunit-emu`, an open-source
+emulation of the A14 head unit (paired QNX instrument-cluster and Linux HMI guests under QEMU-KVM). A reference project
+for head-unit emulation.
+
 ## Community knowledge (public forums)
 
 12. gr86.org, ft86club.com, subaruoutback.org, gen6firmware.com, r/CarHacking, XDA, mhhauto,
