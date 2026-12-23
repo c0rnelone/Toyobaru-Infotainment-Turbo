@@ -23,17 +23,21 @@ Current state of app development and installation on the HU: what an "app" is he
 - First install almost surely rides the updater path [V experiment]; the post-install mechanism was open [GAP] → **designed 2026-12-18** (appdoor v2, see install routes + design note).
 - The four US archives omit the EU-family payload directory. The static CSV and version comparisons provide no hardware installation or restore evidence for the reference EU unit.
 - Commercial accessory-key precedent: composite iPod/iAP2 activation + MSC re-based, installed through the updater (see `docs/hardware/README.md`).
-- **Persistent installer:** design and offline studies are in the dated notes. The reported 26 host checks and VM sessions used a daemon, test suite and runbook outside this checkout. Independent reproduction remains open.
+- **Persistent installer:** design and offline studies are in the dated notes. **The full install pipeline (stage → consent → commit → manifest) ran end-to-end through the installer view against a running daemon in the VM** — see the 2026-12-23 worked example. OPEN (launching an already-installed app) is not yet implemented; four UI/state issues (upgrade-success reported early, SAFE_MODE banner not gating installs, "connected" meaning store-present rather than daemon-live, a rejected consent leaving the dialog stuck) are documented there. [V]
 
 ### Toolchain (verified end-to-end)
 - `amxmlc -swf-version=21` with the free Adobe AIR SDK 32 (`AIRSDK_Compiler.zip` + JDK ≥11) produces SWFs **format-identical to the HU's in <1 s**; no certificates needed. Menu editing via FFDec reusing hidden buttons. Hello-world compiled and run in the VM emulation.
 - Offline AIR template + synthetic data viewer (build a view without hardware): `tools/air-template/` (PR #64).
 - Engine-data app: **Director surgery (Plan U) verified** — 4-class overwrite, ABC byte-compatible, launch anchor located; deployment phase 3 not executed, bench checklist documented ([engine-app-director-surgery](2026-12-17-engine-app-director-surgery.md), PR #58 merged).
+- **A registered custom view still needs `-compiler.keep-as3-metadata+=Inject,PostConstruct,PreDestroy` at build time**, or robotlegs injection fails at startup (uncaught `TypeError #1009` inside `BaseApplication.startLauncher`, silently recovered to Home — no on-screen error). With the flag, a custom view renders end-to-end in the VM. [V — see the 2026-12-23 worked example]
+- **Localization (AllWords):** a view's config exposes `allWordsClass`; `AllWordsManager` loads one per-locale XLIFF file (`trans-unit resname="KEY" > source`, `<header/>` required) named by the app's current system locale. A language change reloads every open app, so a view needs no locale-change listener. Verified rendering in English and Spanish from a 30-file catalog. [V — see the 2026-12-23 worked example]
 
 ## Open questions [GAP]
 - The four inspected US archives omit the EU reference-unit payload. Cross-market operation and recovery remain unverified.
 - Reproduction of the reported installer VM results from this checkout [GAP].
 - APP isolation/lifecycle on this platform (issue #43).
+- OPEN (loading an installed app's bytecode from the installer view) is not implemented, independent of whether the load path is reachable from a Director-loaded view at all.
+- Right-to-left (Arabic, Hebrew) and CJK/Thai AllWords catalogs are shipped but unverified for shaping, glyph fallback and layout width.
 
 ## Tools
 - `tools/air-template/` — offline AIR template + synthetic data viewer (PR #64).
@@ -48,3 +52,4 @@ Current state of app development and installation on the HU: what an "app" is he
 - 2026-12-18 [appdoor: installer app — HMI design (VIEW_MODE_APPDOOR)](2026-12-18-appdoor-installer-app-design.md)
 - 2026-12-18 [appdoor: bake recipe — door-baked custom package (offline package checks)](2026-12-18-appdoor-bake-recipe.md)
 - 2026-12-22 [home menu tiles & icons — tile model, factory icon atlas, label resolution](2026-12-22-home-menu-tiles-and-icons.md)
+- 2026-12-23 [appdoor worked example — render root cause (AS3 metadata), AllWords localization mechanism, install-flow E2E in the VM](2026-12-23-appdoor-worked-example.md)
