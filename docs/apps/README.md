@@ -31,6 +31,7 @@ Current state of app development and installation on the HU: what an "app" is he
 - Engine-data app: **Director surgery (Plan U) verified** — 4-class overwrite, ABC byte-compatible, launch anchor located; deployment phase 3 not executed, bench checklist documented ([engine-app-director-surgery](2026-12-17-engine-app-director-surgery.md), PR #58 merged).
 - **A registered custom view still needs `-compiler.keep-as3-metadata+=Inject,PostConstruct,PreDestroy` at build time**, or robotlegs injection fails at startup (uncaught `TypeError #1009` inside `BaseApplication.startLauncher`, silently recovered to Home — no on-screen error). With the flag, a custom view renders end-to-end in the VM. [V — see the 2026-12-23 worked example]
 - **Localization (AllWords):** a view's config exposes `allWordsClass`; `AllWordsManager` loads one per-locale XLIFF file (`trans-unit resname="KEY" > source`, `<header/>` required) named by the app's current system locale. A language change reloads every open app, so a view needs no locale-change listener. Verified rendering in English and Spanish from a 30-file catalog. [V — see the 2026-12-23 worked example]
+- End-to-end **custom-view render runbook** — build → place → register (Plan U) → anchor → launch for a `VIEW_MODE_*` view, with the VM workflow and failure modes; a loose SWF/descriptor pair stays inert until it is registered in `Director20FHI.swf` ([custom-view render runbook](2026-12-23-custom-view-render-runbook.md)).
 
 ## Open questions [GAP]
 - The four inspected US archives omit the EU reference-unit payload. Cross-market operation and recovery remain unverified.
@@ -52,4 +53,6 @@ Current state of app development and installation on the HU: what an "app" is he
 - 2026-12-18 [appdoor: installer app — HMI design (VIEW_MODE_APPDOOR)](2026-12-18-appdoor-installer-app-design.md)
 - 2026-12-18 [appdoor: bake recipe — door-baked custom package (offline package checks)](2026-12-18-appdoor-bake-recipe.md)
 - 2026-12-22 [home menu tiles & icons — tile model, factory icon atlas, label resolution](2026-12-22-home-menu-tiles-and-icons.md)
+- 2026-12-21 [app placement & launch anchors — Director view LRFS vs appdoor `/data`, Home-tile + apps-menu anchors](2026-12-21-app-placement-and-launch-anchors.md)
 - 2026-12-23 [appdoor worked example — render root cause (AS3 metadata), AllWords localization mechanism, install-flow E2E in the VM](2026-12-23-appdoor-worked-example.md)
+- 2026-12-23 [custom-view render runbook — build → place → register (Plan U) → anchor → launch](2026-12-23-custom-view-render-runbook.md)
