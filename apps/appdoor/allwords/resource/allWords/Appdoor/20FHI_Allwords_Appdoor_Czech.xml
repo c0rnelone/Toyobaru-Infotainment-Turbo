@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>INSTALÁTOR APLIKACÍ</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>APLIKACE</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>STAV</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>AKCE</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>OTEVŘÍT</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>INSTALOVAT</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>ZRUŠIT</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>POTVRDIT</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>ZPĚT</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>AKTIVNÍ</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>ČEKÁ</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon: (nepřipojen)</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon: nepřipojen (chybí {0})</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon: připojen · aktivní: {0} · čekající: {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>SOUHLAS</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>Verze v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>Zdroj: USB (disk appdoor)</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>Otisk SHA-256 (install.json):</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>Potvrzením schválíte TUTO verzi (vázanou na sha).</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>INSTALACE…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>čekání…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>souhlas zapsán — čeká se na daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>HOTOVO — aplikace nainstalována</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>ZAMÍTNUTO — balíček už nečeká</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — instalace zakázána</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>INSTALACE: {0} nenalezen mezi čekajícími</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>chyba zápisu souhlasu ({0})</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>OTEVŘÍT {0}: spuštění (Q2 loadBytes) neověřeno</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>ODINSTALOVAT</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>ODINSTALOVAT APLIKACI</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>Aplikace bude z jednotky trvale smazána.</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>ODINSTALACE…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>požadavek odeslán — čekání na démona…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>ODSTRANĚNO — aplikace odinstalována</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>ZAMÍTNUTO — aplikace nebyla odinstalována</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>RAM: {0} MB využito · {1} MB volných</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>CPU: {0} %</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: {0} MB využito · {1} MB volných</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>systémové prostředky: nedostupné</source></trans-unit>
+</body>
+</file>
+</xliff>

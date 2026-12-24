@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!-- Descriptor AIR de la vista instaladora (app door). Namespace runtime de la HU: air/application/3.8.
+     Compilar con: amxmlc -swf-version=21. La HU consume swf+app.xml sueltos (no .air empaquetado);
+     sin extensionID (no usa el ANE del bus de servicios). -->
+<application xmlns="http://ns.adobe.com/air/application/3.8">
+
+	<id>VIEW.MODE.APPDOOR</id>
+
+	<filename>VIEW_MODE_APPDOOR</filename>
+
+	<name>VIEW_MODE_APPDOOR</name>
+
+	<versionNumber>0.0.1</versionNumber>
+
+	<initialWindow>
+		<content>VIEW_MODE_APPDOOR.swf</content>
+		<systemChrome>none</systemChrome>
+		<transparent>false</transparent>
+		<visible>true</visible>
+		<fullScreen>true</fullScreen>
+		<aspectRatio>landscape</aspectRatio>
+		<renderMode>direct</renderMode>
+		<maximizable>false</maximizable>
+		<resizable>false</resizable>
+	</initialWindow>
+
+	<supportedProfiles>extendedDesktop</supportedProfiles>
+
+</application>

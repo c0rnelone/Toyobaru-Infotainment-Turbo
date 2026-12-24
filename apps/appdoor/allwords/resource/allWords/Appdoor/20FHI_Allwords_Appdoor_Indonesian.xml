@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>PEMASANG APLIKASI</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>APLIKASI</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>STATUS</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>TINDAKAN</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>BUKA</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>PASANG</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>BATAL</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>KONFIRMASI</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>KEMBALI</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>AKTIF</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>MENUNGGU</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon: (tidak terhubung)</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon: tidak terhubung ({0} tidak ada)</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon: terhubung · aktif: {0} · menunggu: {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>PERSETUJUAN</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>Versi v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>Sumber: USB (flashdisk appdoor)</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>Sidik jari SHA-256 (install.json):</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>Konfirmasi menyetujui versi INI (terikat pada sha).</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>MEMASANG…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>menunggu…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>persetujuan ditulis — menunggu daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>SELESAI — aplikasi terpasang</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>DITOLAK — paket tidak lagi menunggu</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — pemasangan dinonaktifkan</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>PASANG: {0} tidak ditemukan</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>galat menulis persetujuan ({0})</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>BUKA {0}: peluncuran (Q2 loadBytes) belum diverifikasi</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>HAPUS</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>HAPUS APLIKASI</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>Aplikasi akan dihapus permanen dari unit.</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>MENGHAPUS…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>permintaan terkirim — menunggu daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>DIHAPUS — aplikasi telah dicopot</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>DITOLAK — aplikasi tidak dihapus</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>RAM: {0} MB terpakai · {1} MB kosong</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>CPU: {0}%</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: {0} MB terpakai · {1} MB kosong</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>sumber daya sistem: tidak tersedia</source></trans-unit>
+</body>
+</file>
+</xliff>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>ВСТАНОВЛЕННЯ ЗАСТОСУНКІВ</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>ЗАСТОСУНОК</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>СТАН</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>ДІЯ</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>ВІДКРИТИ</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>СТАВИТИ</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>СКАСУВАТИ</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>ПІДТВЕРДИТИ</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>НАЗАД</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>АКТИВНИЙ</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>ОЧІКУЄ</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon: (немає зв'язку)</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon: немає зв'язку (відсутній {0})</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon: на зв'язку · активні: {0} · очікують: {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>ЗГОДА</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>Версія v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>Джерело: USB (флешка appdoor)</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>Відбиток SHA-256 (install.json):</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>Підтвердження схвалює САМЕ ЦЮ версію (за sha).</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>ВСТАНОВЛЕННЯ…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>очікування…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>згоду записано — чекаємо на daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>ГОТОВО — застосунок встановлено</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>ВІДХИЛЕНО — пакет більше не очікує</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — встановлення вимкнено</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>ВСТАНОВЛЕННЯ: {0} не знайдено</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>помилка запису згоди ({0})</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>ВІДКРИТИ {0}: запуск (Q2 loadBytes) не перевірено</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>ВИДАЛИТИ</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>ВИДАЛИТИ ЗАСТОСУНОК</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>Застосунок буде остаточно видалено з пристрою.</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>ВИДАЛЕННЯ…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>запит надіслано — очікування демона…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>ВИДАЛЕНО — застосунок деінстальовано</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>ВІДХИЛЕНО — застосунок не видалено</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>ОЗП: {0} МБ зайнято · {1} МБ вільно</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>ЦП: {0}%</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: {0} МБ зайнято · {1} МБ вільно</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>ресурси системи: недоступні</source></trans-unit>
+</body>
+</file>
+</xliff>

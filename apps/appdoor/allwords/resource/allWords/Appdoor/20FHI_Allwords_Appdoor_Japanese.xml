@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>アプリインストーラー</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>アプリ</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>状態</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>操作</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>開く</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>導入</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>キャンセル</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>確認</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>戻る</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>有効</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>保留中</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon：（未接続）</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon：未接続（{0} がありません）</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon：接続済み · 有効 {0} · 保留 {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>同意の確認</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>バージョン v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>提供元：USB（appdoor メモリー）</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>SHA-256 フィンガープリント（install.json）：</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>確認すると、このバージョンのみ承認します（sha 連携）。</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>インストール中…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>お待ちください…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>同意を書き込みました — daemon の反映待ち…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>完了 — アプリをインストールしました</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>拒否 — パッケージは保留にありません</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — インストールは無効です</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>インストール：{0} が保留にありません</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>同意の書き込みエラー（{0}）</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>{0} を開く：起動（Q2 loadBytes）は未検証です</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>削除</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>アプリの削除</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>このアプリは本機から完全に削除されます。</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>削除中…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>リクエスト送信済み — デーモンを待機中…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>削除完了 — アンインストールしました</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>拒否 — アプリは削除されませんでした</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>RAM: 使用 {0} MB · 空き {1} MB</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>CPU: {0}%</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: 使用 {0} MB · 空き {1} MB</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>システムリソース: 利用できません</source></trans-unit>
+</body>
+</file>
+</xliff>

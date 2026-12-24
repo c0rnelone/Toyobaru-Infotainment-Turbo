@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>APPINSTALLATION</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>APP</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>STATUS</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>HANDLING</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>ÅBN</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>INSTALLER</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>ANNULLER</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>BEKRÆFT</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>TILBAGE</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>AKTIV</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>VENTER</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon: (ikke forbundet)</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon: ikke forbundet ({0} mangler)</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon: forbundet · aktive: {0} · ventende: {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>SAMTYKKE</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>Version v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>Kilde: USB (appdoor-nøgle)</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>SHA-256-fingeraftryk (install.json):</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>Bekræft godkender DENNE version (knyttet til sha).</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>INSTALLERER…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>venter…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>samtykke gemt — venter på daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>FULDFØRT — appen er installeret</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>AFVIST — pakken venter ikke længere</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — installation deaktiveret</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>INSTALLER: {0} blev ikke fundet</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>fejl ved lagring af samtykke ({0})</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>ÅBN {0}: start (Q2 loadBytes) ikke testet</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>AFINSTALLER</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>AFINSTALLER APP</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>Appen slettes permanent fra enheden.</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>AFINSTALLERER…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>anmodning sendt — venter på daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>FJERNET — appen er afinstalleret</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>AFVIST — appen blev ikke afinstalleret</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>RAM: {0} MB brugt · {1} MB ledig</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>CPU: {0} %</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: {0} MB brugt · {1} MB ledig</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>systemressourcer: ikke tilgængelige</source></trans-unit>
+</body>
+</file>
+</xliff>

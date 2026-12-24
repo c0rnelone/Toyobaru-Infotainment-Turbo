@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>УСТАНОВКА ПРИЛОЖЕНИЙ</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>ПРИЛОЖЕНИЕ</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>СТАТУС</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>ДЕЙСТВИЕ</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>ОТКРЫТЬ</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>СТАВИТЬ</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>ОТМЕНА</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>ПОДТВЕРДИТЬ</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>НАЗАД</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>АКТИВНО</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>ОЖИДАЕТ</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon: (нет связи)</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon: нет связи (отсутствует {0})</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon: на связи · активных: {0} · ожидает: {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>СОГЛАСИЕ</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>Версия v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>Источник: USB (флешка appdoor)</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>Отпечаток SHA-256 (install.json):</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>Подтверждение одобряет ЭТУ версию (по sha).</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>УСТАНОВКА…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>ожидание…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>согласие записано — ждём daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>ГОТОВО — приложение установлено</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>ОТКЛОНЕНО — пакет больше не ожидает</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — установка отключена</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>УСТАНОВКА: {0} не найден среди ожидающих</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>ошибка записи согласия ({0})</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>ОТКРЫТЬ {0}: запуск (Q2 loadBytes) не проверен</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>УДАЛИТЬ</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>УДАЛИТЬ ПРИЛОЖЕНИЕ</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>Приложение будет безвозвратно удалено из устройства.</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>УДАЛЕНИЕ…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>запрос отправлен — ожидание демона…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>УДАЛЕНО — приложение деинсталлировано</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>ОТКЛОНЕНО — приложение не удалено</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>ОЗУ: {0} МБ занято · {1} МБ свободно</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>ЦП: {0}%</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: {0} МБ занято · {1} МБ свободно</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>ресурсы системы: недоступны</source></trans-unit>
+</body>
+</file>
+</xliff>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>מתקין אפליקציות</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>אפליקציה</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>מצב</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>פעולה</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>פתח</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>התקן</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>ביטול</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>אישור</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>חזרה</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>פעילה</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>ממתינה</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon: (לא מחובר)</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon: לא מחובר ({0} חסר)</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon: מחובר · פעילות: {0} · ממתינות: {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>הסכמה</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>גרסה v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>מקור: USB (התקן appdoor)</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>טביעת אצבע SHA-256 (install.json):</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>אישור מאשר את הגרסה הזו בלבד (לפי sha).</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>מתקין…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>ממתין…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>ההסכמה נרשמה — ממתין ל-daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>הושלם — האפליקציה הותקנה</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>נדחה — החבילה כבר לא ממתינה</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — ההתקנה מושבתת</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>התקנה: {0} לא נמצא ברשימת ההמתנה</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>שגיאה בכתיבת ההסכמה ({0})</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>פתיחת {0}: ההפעלה (Q2 loadBytes) טרם אומתה</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>הסרה</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>הסרת אפליקציה</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>האפליקציה תימחק מהיחידה לצמיתות.</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>מסיר…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>הבקשה נשלחה — ממתין לשירות…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>הוסר — האפליקציה הוסרה</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>נדחה — האפליקציה לא הוסרה</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>RAM: ‏{0} MB בשימוש · {1} MB פנויים</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>CPU: ‏{0}%</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: ‏{0} MB בשימוש · {1} MB פנויים</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>משאבי מערכת: לא זמינים</source></trans-unit>
+</body>
+</file>
+</xliff>

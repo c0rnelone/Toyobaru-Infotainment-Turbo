@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>應用程式安裝器</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>應用程式</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>狀態</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>操作</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>開啟</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>安裝</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>取消</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>確認</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>返回</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>已啟用</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>待安裝</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon：（未連線）</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon：未連線（缺少 {0}）</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon：已連線 · 已啟用 {0} · 待安裝 {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>授權確認</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>版本 v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>來源：USB（appdoor 隨身碟）</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>SHA-256 指紋（install.json）：</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>確認即核准此版本（與 sha 綁定）。</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>正在安裝…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>請稍候…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>授權已寫入 — 等待 daemon 提交…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>已提交 — 應用程式已安裝</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>已拒絕 — 套件已不在待安裝區</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — 安裝已停用</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>安裝：待安裝區中找不到 {0}</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>寫入授權時發生錯誤（{0}）</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>開啟 {0}：啟動功能（Q2 loadBytes）尚未驗證</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>解除安裝</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>解除安裝應用程式</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>此應用程式將從本機永久刪除。</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>正在解除安裝…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>要求已傳送 — 等待背景程式…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>已移除 — 應用程式已解除安裝</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>已拒絕 — 應用程式未解除安裝</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>記憶體：已用 {0} MB · 可用 {1} MB</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>CPU：{0}%</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data：已用 {0} MB · 可用 {1} MB</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>系統資源：無法取得</source></trans-unit>
+</body>
+</file>
+</xliff>

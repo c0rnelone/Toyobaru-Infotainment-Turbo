@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>مثبّت التطبيقات</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>التطبيق</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>الحالة</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>الإجراء</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>فتح</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>تثبيت</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>إلغاء</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>تأكيد</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>رجوع</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>نشط</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>قيد الانتظار</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon: (غير متصل)</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon: غير متصل ({0} غير موجود)</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon: متصل · نشطة: {0} · معلّقة: {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>الموافقة</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>الإصدار v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>المصدر: USB (ذاكرة appdoor)</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>بصمة SHA-256 (install.json):</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>التأكيد يعتمد هذا الإصدار تحديدًا (مرتبط بـ sha).</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>جارٍ التثبيت…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>بانتظار…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>تم تسجيل الموافقة — بانتظار daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>تم — التطبيق مثبّت</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>مرفوض — لم تعد الحزمة قيد الانتظار</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — التثبيت معطّل</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>تثبيت: {0} غير موجود في قائمة الانتظار</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>خطأ في كتابة الموافقة ({0})</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>فتح {0}: التشغيل (Q2 loadBytes) لم يُتحقق منه</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>إزالة</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>إزالة التطبيق</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>سيتم حذف التطبيق من الوحدة نهائيًا.</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>جارٍ الإزالة…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>تم إرسال الطلب — بانتظار الخدمة…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>تمت الإزالة — أُلغي تثبيت التطبيق</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>مرفوض — لم تتم إزالة التطبيق</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>RAM: ‏{0} MB مستخدمة · {1} MB متاحة</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>CPU: ‏{0}%</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: ‏{0} MB مستخدمة · {1} MB متاحة</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>موارد النظام: غير متاحة</source></trans-unit>
+</body>
+</file>
+</xliff>

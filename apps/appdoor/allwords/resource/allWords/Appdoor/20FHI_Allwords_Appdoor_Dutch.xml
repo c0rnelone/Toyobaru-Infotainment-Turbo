@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>APP-INSTALLATIE</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>APP</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>STATUS</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>ACTIE</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>OPENEN</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>LADEN</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>ANNULEREN</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>BEVESTIGEN</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>TERUG</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>ACTIEF</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>WACHTEND</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon: (niet verbonden)</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon: niet verbonden ({0} ontbreekt)</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon: verbonden · actief: {0} · wachtend: {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>TOESTEMMING</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>Versie v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>Bron: USB (appdoor-stick)</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>SHA-256-vingerafdruk (install.json):</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>Bevestigen keurt DEZE versie goed (gekoppeld aan sha).</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>INSTALLEREN…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>wachten…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>toestemming opgeslagen — wachten op daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>VOLTOOID — app geïnstalleerd</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>GEWEIGERD — pakket staat niet meer klaar</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — installatie uitgeschakeld</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>INSTALLEREN: {0} niet gevonden</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>fout bij opslaan van toestemming ({0})</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>OPENEN {0}: start (Q2 loadBytes) nog niet getest</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>VERWIJDEREN</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>APP VERWIJDEREN</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>De app wordt definitief van het apparaat gewist.</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>VERWIJDEREN…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>verzoek verzonden — wachten op daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>VERWIJDERD — app gedeïnstalleerd</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>AFGEWEZEN — app is niet verwijderd</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>RAM: {0} MB in gebruik · {1} MB vrij</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>CPU: {0}%</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: {0} MB gebruikt · {1} MB vrij</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>systeembronnen: niet beschikbaar</source></trans-unit>
+</body>
+</file>
+</xliff>

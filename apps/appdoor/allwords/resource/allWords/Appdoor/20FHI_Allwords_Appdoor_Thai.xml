@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>ตัวติดตั้งแอป</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>แอป</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>สถานะ</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>การทำงาน</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>เปิด</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>ติดตั้ง</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>ยกเลิก</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>ยืนยัน</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>กลับ</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>ใช้งานอยู่</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>รอติดตั้ง</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon: (ไม่ได้เชื่อมต่อ)</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon: ไม่ได้เชื่อมต่อ (ไม่พบ {0})</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon: เชื่อมต่อแล้ว · ใช้งาน {0} · รอ {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>การยินยอม</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>เวอร์ชัน v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>แหล่งที่มา: USB (แฟลชไดรฟ์ appdoor)</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>ลายนิ้วมือ SHA-256 (install.json):</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>การยืนยันจะอนุมัติเวอร์ชันนี้เท่านั้น (ผูกกับ sha)</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>กำลังติดตั้ง…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>กำลังรอ…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>บันทึกการยินยอมแล้ว — รอ daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>เสร็จสิ้น — ติดตั้งแอปแล้ว</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>ถูกปฏิเสธ — แพ็กเกจไม่อยู่ในรายการรอแล้ว</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — ปิดการติดตั้ง</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>ติดตั้ง: ไม่พบ {0} ในรายการรอ</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>เขียนการยินยอมไม่สำเร็จ ({0})</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>เปิด {0}: การเรียกใช้ (Q2 loadBytes) ยังไม่ได้ตรวจสอบ</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>ถอนการติดตั้ง</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>ถอนการติดตั้งแอป</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>แอปจะถูกลบออกจากเครื่องอย่างถาวร</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>กำลังถอนการติดตั้ง…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>ส่งคำขอแล้ว — กำลังรอ daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>ลบแล้ว — ถอนการติดตั้งแอปแล้ว</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>ถูกปฏิเสธ — ไม่ได้ถอนการติดตั้งแอป</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>RAM: ใช้ {0} MB · ว่าง {1} MB</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>CPU: {0}%</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: ใช้ {0} MB · ว่าง {1} MB</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>ทรัพยากรระบบ: ไม่พร้อมใช้งาน</source></trans-unit>
+</body>
+</file>
+</xliff>

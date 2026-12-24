@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>INSTALADOR DE APPS</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>APP</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>ESTADO</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>AÇÃO</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>ABRIR</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>INSTALAR</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>CANCELAR</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>CONFIRMAR</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>VOLTAR</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>ATIVA</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>PENDENTE</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon: (sem ligação)</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon: sem ligação (falta {0})</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon: ligado · ativas: {0} · pendentes: {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>CONSENTIMENTO</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>Versão v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>Origem: USB (pen appdoor)</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>Impressão SHA-256 (install.json):</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>Confirmar aprova ESTA versão (associada ao sha).</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>A INSTALAR…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>a aguardar…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>consentimento gravado — a aguardar o daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>CONCLUÍDO — app instalada</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>REJEITADO — o pacote já não está pendente</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — instalação desativada</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>INSTALAR: {0} não está nos pendentes</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>erro ao gravar o consentimento ({0})</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>ABRIR {0}: arranque (Q2 loadBytes) por verificar</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>DESINSTALAR</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>DESINSTALAR APP</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>A app será eliminada permanentemente da unidade.</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>A DESINSTALAR…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>pedido enviado — a aguardar o daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>REMOVIDA — app desinstalada</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>REJEITADO — a app não foi desinstalada</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>RAM: {0} MB usados · {1} MB livres</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>CPU: {0}%</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: {0} MB usados · {1} MB livres</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>recursos do sistema: indisponíveis</source></trans-unit>
+</body>
+</file>
+</xliff>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>INSTALARE APLICAȚII</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>APLICAȚIE</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>STARE</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>ACȚIUNE</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>DESCHIDE</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>INSTALEAZĂ</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>ANULEAZĂ</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>CONFIRMĂ</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>ÎNAPOI</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>ACTIVĂ</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>ÎN AȘTEPTARE</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon: (neconectat)</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon: neconectat (lipsește {0})</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon: conectat · active: {0} · în așteptare: {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>CONSIMȚĂMÂNT</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>Versiunea v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>Sursă: USB (stick appdoor)</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>Amprentă SHA-256 (install.json):</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>Confirmarea aprobă ACEASTĂ versiune (legată de sha).</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>SE INSTALEAZĂ…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>se așteaptă…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>consimțământ scris — se așteaptă daemonul…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>FINALIZAT — aplicație instalată</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>RESPINS — pachetul nu mai este în așteptare</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — instalare dezactivată</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>INSTALARE: {0} nu a fost găsit</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>eroare la scrierea consimțământului ({0})</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>DESCHIDE {0}: lansare (Q2 loadBytes) neverificată</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>DEZINSTALARE</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>DEZINSTALARE APLICAȚIE</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>Aplicația va fi ștearsă definitiv din unitate.</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>SE DEZINSTALEAZĂ…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>cerere trimisă — se așteaptă daemonul…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>ELIMINATĂ — aplicație dezinstalată</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>RESPINS — aplicația nu a fost dezinstalată</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>RAM: {0} MB ocupați · {1} MB liberi</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>CPU: {0}%</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: {0} MB ocupați · {1} MB liberi</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>resurse de sistem: indisponibile</source></trans-unit>
+</body>
+</file>
+</xliff>
