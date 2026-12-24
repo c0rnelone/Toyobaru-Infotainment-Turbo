@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>UYGULAMA YÜKLEYİCİ</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>UYGULAMA</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>DURUM</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>İŞLEM</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>AÇ</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>YÜKLE</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>İPTAL</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>ONAYLA</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>GERİ</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>ETKİN</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>BEKLİYOR</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon: (bağlı değil)</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon: bağlı değil ({0} yok)</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon: bağlı · etkin: {0} · bekleyen: {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>ONAY</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>Sürüm v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>Kaynak: USB (appdoor belleği)</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>SHA-256 parmak izi (install.json):</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>Onaylamak BU sürümü kabul eder (sha'ya bağlı).</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>YÜKLENİYOR…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>bekleniyor…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>onay yazıldı — daemon bekleniyor…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>TAMAMLANDI — uygulama yüklendi</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>REDDEDİLDİ — paket artık beklemede değil</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — yükleme devre dışı</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>YÜKLE: {0} bekleyenlerde bulunamadı</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>onay yazılırken hata ({0})</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>AÇ {0}: başlatma (Q2 loadBytes) henüz doğrulanmadı</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>KALDIR</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>UYGULAMAYI KALDIR</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>Uygulama cihazdan kalıcı olarak silinir.</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>KALDIRILIYOR…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>istek gönderildi — daemon bekleniyor…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>KALDIRILDI — uygulama silindi</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>REDDEDİLDİ — uygulama kaldırılmadı</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>RAM: {0} MB dolu · {1} MB boş</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>CPU: %{0}</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: {0} MB dolu · {1} MB boş</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>sistem kaynakları: kullanılamıyor</source></trans-unit>
+</body>
+</file>
+</xliff>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>SOVELLUSASENNIN</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>SOVELLUS</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>TILA</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>TOIMINTO</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>AVAA</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>ASENNA</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>PERUUTA</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>VAHVISTA</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>TAKAISIN</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>AKTIIVINEN</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>ODOTTAA</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon: (ei yhteyttä)</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon: ei yhteyttä ({0} puuttuu)</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon: yhdistetty · aktiivisia: {0} · odottaa: {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>SUOSTUMUS</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>Versio v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>Lähde: USB (appdoor-tikku)</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>SHA-256-sormenjälki (install.json):</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>Vahvistus hyväksyy TÄMÄN version (sidottu sha:han).</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>ASENNETAAN…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>odotetaan…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>suostumus tallennettu — odotetaan daemonia…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>VALMIS — sovellus asennettu</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>HYLÄTTY — paketti ei enää odota</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — asennus estetty</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>ASENNA: kohdetta {0} ei löytynyt</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>virhe suostumuksen tallennuksessa ({0})</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>AVAA {0}: käynnistys (Q2 loadBytes) testaamatta</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>POISTA</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>POISTA SOVELLUS</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>Sovellus poistetaan laitteesta pysyvästi.</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>POISTETAAN…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>pyyntö lähetetty — odotetaan daemonia…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>POISTETTU — sovelluksen asennus purettu</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>HYLÄTTY — sovellusta ei poistettu</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>RAM: {0} Mt käytössä · {1} Mt vapaana</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>CPU: {0} %</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: {0} Mt käytössä · {1} Mt vapaana</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>järjestelmän resurssit: ei saatavilla</source></trans-unit>
+</body>
+</file>
+</xliff>

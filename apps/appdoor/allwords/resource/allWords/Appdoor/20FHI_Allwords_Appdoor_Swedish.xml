@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>APPINSTALLATION</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>APP</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>STATUS</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>ÅTGÄRD</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>ÖPPNA</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>INSTALLERA</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>AVBRYT</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>BEKRÄFTA</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>TILLBAKA</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>AKTIV</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>VÄNTAR</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon: (ej ansluten)</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon: ej ansluten ({0} saknas)</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon: ansluten · aktiva: {0} · väntande: {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>SAMTYCKE</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>Version v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>Källa: USB (appdoor-minne)</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>SHA-256-fingeravtryck (install.json):</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>Bekräfta godkänner DENNA version (kopplad till sha).</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>INSTALLERAR…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>väntar…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>samtycke sparat — väntar på daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>KLART — appen är installerad</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>AVVISAT — paketet väntar inte längre</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — installation avstängd</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>INSTALLERA: {0} hittades inte</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>fel när samtycket skulle sparas ({0})</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>ÖPPNA {0}: start (Q2 loadBytes) ej testad</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>AVINSTALLERA</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>AVINSTALLERA APP</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>Appen raderas permanent från enheten.</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>AVINSTALLERAR…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>begäran skickad — väntar på daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>BORTTAGEN — appen avinstallerad</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>AVVISAD — appen avinstallerades inte</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>RAM: {0} MB använt · {1} MB ledigt</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>CPU: {0} %</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: {0} MB använt · {1} MB ledigt</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>systemresurser: inte tillgängliga</source></trans-unit>
+</body>
+</file>
+</xliff>

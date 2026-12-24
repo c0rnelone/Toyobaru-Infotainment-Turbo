@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>ALKALMAZÁSTELEPÍTŐ</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>ALKALMAZÁS</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>ÁLLAPOT</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>MŰVELET</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>NYITÁS</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>TELEPÍT</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>MÉGSE</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>MEGERŐSÍT</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>VISSZA</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>AKTÍV</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>FÜGGŐBEN</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon: (nincs kapcsolat)</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon: nincs kapcsolat ({0} hiányzik)</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon: kapcsolódva · aktív: {0} · függő: {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>HOZZÁJÁRULÁS</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>Verzió v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>Forrás: USB (appdoor pendrive)</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>SHA-256 ujjlenyomat (install.json):</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>A megerősítés EZT a verziót hagyja jóvá (sha).</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>TELEPÍTÉS…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>várakozás…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>hozzájárulás mentve — várakozás a daemonra…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>KÉSZ — alkalmazás telepítve</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>ELUTASÍTVA — a csomag már nem függő</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — telepítés letiltva</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>TELEPÍTÉS: {0} nem található</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>hiba a hozzájárulás írásakor ({0})</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>NYITÁS {0}: indítás (Q2 loadBytes) nem tesztelt</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>ELTÁVOLÍTÁS</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>APP ELTÁVOLÍTÁSA</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>Az alkalmazás véglegesen törlődik az egységről.</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>ELTÁVOLÍTÁS…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>kérés elküldve — várakozás a démonra…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>ELTÁVOLÍTVA — az alkalmazás törölve</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>ELUTASÍTVA — az alkalmazás nem lett törölve</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>RAM: {0} MB foglalt · {1} MB szabad</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>CPU: {0}%</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: {0} MB foglalt · {1} MB szabad</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>rendszererőforrások: nem elérhetők</source></trans-unit>
+</body>
+</file>
+</xliff>

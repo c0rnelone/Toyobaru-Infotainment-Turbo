@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>TRÌNH CÀI ĐẶT ỨNG DỤNG</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>ỨNG DỤNG</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>TRẠNG THÁI</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>THAO TÁC</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>MỞ</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>CÀI ĐẶT</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>HỦY</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>XÁC NHẬN</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>QUAY LẠI</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>ĐANG DÙNG</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>CHỜ CÀI</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon: (chưa kết nối)</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon: chưa kết nối (thiếu {0})</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon: đã kết nối · đang dùng: {0} · chờ: {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>ĐỒNG Ý</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>Phiên bản v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>Nguồn: USB (thẻ appdoor)</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>Dấu vân tay SHA-256 (install.json):</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>Xác nhận sẽ chấp thuận phiên bản NÀY (gắn với sha).</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>ĐANG CÀI ĐẶT…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>đang chờ…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>đã ghi sự đồng ý — chờ daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>HOÀN TẤT — đã cài ứng dụng</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>TỪ CHỐI — gói không còn trong hàng chờ</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — đã tắt cài đặt</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>CÀI ĐẶT: không thấy {0} trong hàng chờ</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>lỗi ghi sự đồng ý ({0})</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>MỞ {0}: khởi chạy (Q2 loadBytes) chưa kiểm chứng</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>GỠ CÀI ĐẶT</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>GỠ CÀI ĐẶT ỨNG DỤNG</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>Ứng dụng sẽ bị xóa vĩnh viễn khỏi thiết bị.</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>ĐANG GỠ…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>đã gửi yêu cầu — đang chờ daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>ĐÃ XÓA — ứng dụng đã được gỡ</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>TỪ CHỐI — ứng dụng chưa được gỡ</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>RAM: dùng {0} MB · trống {1} MB</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>CPU: {0}%</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: dùng {0} MB · trống {1} MB</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>tài nguyên hệ thống: không có</source></trans-unit>
+</body>
+</file>
+</xliff>

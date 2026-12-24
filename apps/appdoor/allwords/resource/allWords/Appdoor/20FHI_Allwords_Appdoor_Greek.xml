@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0">
+<file datatype="plaintext" original="Appdoor">
+<header/>
+<body>
+<trans-unit resname="APD_TITLE"><source>INFOTAINMENT TURBO</source></trans-unit>
+<trans-unit resname="APD_SUBTITLE"><source>ΕΓΚΑΤΑΣΤΑΣΗ ΕΦΑΡΜΟΓΩΝ</source></trans-unit>
+<trans-unit resname="APD_COL_APP"><source>ΕΦΑΡΜΟΓΗ</source></trans-unit>
+<trans-unit resname="APD_COL_STATUS"><source>ΚΑΤΑΣΤΑΣΗ</source></trans-unit>
+<trans-unit resname="APD_COL_ACTION"><source>ΕΝΕΡΓΕΙΑ</source></trans-unit>
+<trans-unit resname="APD_BTN_OPEN"><source>ΑΝΟΙΓΜΑ</source></trans-unit>
+<trans-unit resname="APD_BTN_INSTALL"><source>ΠΡΟΣΘΗΚΗ</source></trans-unit>
+<trans-unit resname="APD_BTN_CANCEL"><source>ΑΚΥΡΩΣΗ</source></trans-unit>
+<trans-unit resname="APD_BTN_CONFIRM"><source>ΕΠΙΒΕΒΑΙΩΣΗ</source></trans-unit>
+<trans-unit resname="APD_BTN_BACK"><source>ΠΙΣΩ</source></trans-unit>
+<trans-unit resname="APD_ST_ACTIVE"><source>ΕΝΕΡΓΗ</source></trans-unit>
+<trans-unit resname="APD_ST_STAGED"><source>ΣΕ ΑΝΑΜΟΝΗ</source></trans-unit>
+<trans-unit resname="APD_FOOT_INIT"><source>daemon: (χωρίς σύνδεση)</source></trans-unit>
+<trans-unit resname="APD_FOOT_MISSING"><source>daemon: χωρίς σύνδεση (λείπει {0})</source></trans-unit>
+<trans-unit resname="APD_FOOT_CONNECTED"><source>daemon: συνδεδεμένο · ενεργές: {0} · σε αναμονή: {1}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_TITLE"><source>ΣΥΓΚΑΤΑΘΕΣΗ</source></trans-unit>
+<trans-unit resname="APD_CONSENT_VERSION"><source>Έκδοση v{0}</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SOURCE"><source>Πηγή: USB (στικ appdoor)</source></trans-unit>
+<trans-unit resname="APD_CONSENT_SHA"><source>Αποτύπωμα SHA-256 (install.json):</source></trans-unit>
+<trans-unit resname="APD_CONSENT_WARN"><source>Η επιβεβαίωση εγκρίνει ΑΥΤΗ την έκδοση (sha).</source></trans-unit>
+<trans-unit resname="APD_PROG_TITLE"><source>ΕΓΚΑΤΑΣΤΑΣΗ…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAITING"><source>αναμονή…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_COMMIT"><source>η συγκατάθεση γράφτηκε — αναμονή daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_COMMITTED"><source>ΟΛΟΚΛΗΡΩΘΗΚΕ — η εφαρμογή εγκαταστάθηκε</source></trans-unit>
+<trans-unit resname="APD_PROG_REJECT"><source>ΑΠΟΡΡΙΦΘΗΚΕ — το πακέτο δεν εκκρεμεί πλέον</source></trans-unit>
+<trans-unit resname="APD_SAFE_MODE"><source>SAFE_MODE — η εγκατάσταση απενεργοποιήθηκε</source></trans-unit>
+<trans-unit resname="APD_ERR_NOT_STAGED"><source>ΕΓΚΑΤΑΣΤΑΣΗ: το {0} δεν βρέθηκε</source></trans-unit>
+<trans-unit resname="APD_ERR_WRITE"><source>σφάλμα εγγραφής συγκατάθεσης ({0})</source></trans-unit>
+<trans-unit resname="APD_OPEN_PENDING"><source>ΑΝΟΙΓΜΑ {0}: εκκίνηση (Q2 loadBytes) προς έλεγχο</source></trans-unit>
+<trans-unit resname="APD_BTN_UNINSTALL"><source>ΑΦΑΙΡΕΣΗ</source></trans-unit>
+<trans-unit resname="APD_UNINST_TITLE"><source>ΑΦΑΙΡΕΣΗ ΕΦΑΡΜΟΓΗΣ</source></trans-unit>
+<trans-unit resname="APD_UNINST_WARN"><source>Η εφαρμογή θα διαγραφεί οριστικά από τη μονάδα.</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_TITLE"><source>ΑΦΑΙΡΕΣΗ…</source></trans-unit>
+<trans-unit resname="APD_PROG_WAIT_UNINST"><source>το αίτημα στάλθηκε — αναμονή daemon…</source></trans-unit>
+<trans-unit resname="APD_PROG_REMOVED"><source>ΑΦΑΙΡΕΘΗΚΕ — η εφαρμογή απεγκαταστάθηκε</source></trans-unit>
+<trans-unit resname="APD_PROG_UNINST_FAIL"><source>ΑΠΟΡΡΙΨΗ — η εφαρμογή δεν αφαιρέθηκε</source></trans-unit>
+<trans-unit resname="APD_RES_RAM"><source>RAM: {0} MB σε χρήση · {1} MB ελεύθ.</source></trans-unit>
+<trans-unit resname="APD_RES_CPU"><source>CPU: {0}%</source></trans-unit>
+<trans-unit resname="APD_RES_DISK"><source>/data: {0} MB σε χρήση · {1} MB ελεύθ.</source></trans-unit>
+<trans-unit resname="APD_RES_NA"><source>πόροι συστήματος: μη διαθέσιμοι</source></trans-unit>
+</body>
+</file>
+</xliff>
