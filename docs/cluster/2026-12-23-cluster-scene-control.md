@@ -18,11 +18,20 @@ verified recipe for the AUDIO (now-playing) scene.
 
 ## PPS does NOT drive: scene/mode selection (the wall) [V observation, I mechanism]
 
-Choosing which scene shows (`base_type`, `map_mode`, `simple_mode`) is **not** a raw-PPS mechanism.
-The writer of `map_mode`/`simple_mode` is unattributed [GAP — drawing-surfaces]; `MeterCore` only
-handles `powermode_type`; candidates are `MeterService` / viewmanager LayoutControl. Injecting
+Choosing which scene shows (`base_type`, `map_mode`, `simple_mode`) is **not** a reliable raw-PPS
+mechanism, even though `MeterCore` — the sole writer of `/pps/pps_meter` — does include `base_type`
+in its 517-field table (corrected 2026-12-24: `MeterCore` is not limited to `powermode_type`; see
+[MeterCore PPS writer + handler ids](2026-12-24-metercore-pps-writer-and-handler-ids.md)). Injecting
 `base_type` raw into `/pps/pps_meter` did **not** switch the scene across repeated tests (the cluster
-stayed on the OPENING splash). [V — 2026-12-23]
+stayed on the OPENING splash) [V — 2026-12-23]: the value MeterCore actually uses for `base_type` is
+set from the `MeterService`→`MeterCore` service-bus hand-off, so a raw PPS write races against (and
+loses to) that path, rather than there being a missing PPS field.
+
+The writer of `map_mode`/`simple_mode` is **confirmed absent from the entire carved firmware
+corpus** [V negative, 2026-12-24] — not merely unattributed. `MeterService` cannot write PPS at all
+(no `libpps` dependency); there is no `viewmanager` binary anywhere in the firmware. See the
+2026-12-24 note for the corpus-wide sweep and the leading hypotheses (runtime-constructed field
+name in an un-carved agent, or a currently-undriven/vestigial field).
 
 Consequence: verifying individual cluster scenes (TBT / shift indicator / temps / nav) in the emulator
 needs the service layer to select the scene — realistic vehicle data (bench/unit) or service-layer RE
@@ -54,3 +63,4 @@ demand" as [GAP].
 - [cluster drawing surfaces](2026-12-18-cluster-drawing-surfaces.md) — field vocabulary, 13 scenes, writer chain
 - [met-data-id-vocabulary](2026-12-18-met-data-id-vocabulary.md) — MET data-id → `SEND_*` table
 - [nav-guidance-to-cluster](2026-12-18-nav-guidance-to-cluster.md) — AA/CP/stock nav → cluster chains
+- [MeterCore PPS writer + handler ids](2026-12-24-metercore-pps-writer-and-handler-ids.md) — corrected writer chain, `base_type` in MeterCore's PPS table, `map_mode`/`simple_mode` absence proof

@@ -32,11 +32,19 @@ what an HMI app can do with the feed (relevant for "camera always-on" and "overl
 ## Reverse trigger [V]
 - `cam` is the provider of **CameraService** on the service bus (`Csvc_ModeCameraHide_ReqHandler`,
   `Csvc_sndModeCameraHide_Req` → `Camhmi_video_hide_camera_image`,
-  `Camhmi_exec_retry_screen_set_window_visible`).
-- It also talks to **ModeMediator** and **Director** (`Csvc_initModeMediatorService`,
-  `Csvc_sndStartDirectorServiceNti`) and opens `/dev/can` directly. So the reverse/gear signal
-  reaches the camera view through the service bus (ModeMediator/Director → CameraService show/hide),
-  with a possible direct CAN path. [I] the exact CAN id/message is not traced.
+  `Camhmi_exec_retry_screen_set_window_visible`). **`ModeCameraHide` is a no-op in this build**: the
+  caminf-side handler for the message it sends only logs and returns — the service-bus path does not
+  hide the feed by itself.
+- The reverse/gear signal does **not** reach `cam` over `/dev/can`: it arrives through **VSI**
+  (`libvsi.so get_vehicle_signal_vsi`, signal 12, debounced), end to end through a verified chain
+  (caminf → NTI 0x101 → cam_ctrl's display-gating predicate → `CAMERA_STATE_NTI` → camhmi state
+  machine → `svgStart/StopVideoCapture`). `/dev/can` inside `cam` instead carries ignition/power
+  state and parking-sonar (RAB/RCTA) data, consumed by a separate module (`cs`).
+- The hide/show decision is not purely reverse-gated: it is `reverse AND power-state==6 AND
+  speed≤79 AND valid shift AND parking not in {1,0xFF}` (instruction-verified predicate).
+- Full gating predicate, OSD design system (design_kind/set_lang/caution_param → PNG → GLES) and
+  window z-order detail: [rear camera — display-gating predicate, VSI gear path and OSD design
+  system](2026-12-24-rear-camera-display-gating-and-osd.md).
 
 ## Linux guest side [V]
 - Linux exposes only a **control** surface: the `CameraService` vcontainer (hide/show request,
@@ -61,7 +69,6 @@ what an HMI app can do with the feed (relevant for "camera always-on" and "overl
   verification](../updater/2026-12-17-qnx-boot-verification.md) notes for the integrity/reflash mechanics.
 
 ## Open questions [GAP]
-- Exact reverse-gear CAN id/message and the precise ModeMediator → CameraService sequence.
 - Whether the shipping EU unit uses the NTSC or the GMSL/LVDS camera input.
 - The runtime asset load path for the OSD PNGs (loaded via `fopen`, path resolved at runtime).
 - Whether the camera IFS region is independently signed vs covered only by the host hash list.

@@ -22,17 +22,26 @@ Current state of the meter/cluster channel: the MET `data_id` vocabulary, dispat
 - Writer chain: Linux services → bus → `MeterService` (QNX hub) → **`MeterCore`** (universal PPS encoder + 107 `SEND_*` MeterCom messages + `SOCKET_SEND_NAVI_IMAGE_UPDATE`) → `MIDDraw`. Door-app surfaces per content class (layout MAP, orientation, TPMS unit/mode/colors, oil/water temp config, units, vehicle reads, AA media metadata) tabulated in [cluster drawing surfaces](2026-12-18-cluster-drawing-surfaces.md).
 - Stock HMI catalogs contain metersvc properties and operations [V]. Access and effects from a custom view remain unverified. See the [navigation study](2026-12-18-nav-guidance-to-cluster.md).
 
-### Scene control via PPS — what works and what does not [V 2026-12-23]
-- PPS (`/pps/pps_meter`) drives directly the **screen power** (`powermode_type`, via `MeterCore`) and the **data fields inside the active scene** (audio metadata, speed, temps, TPMS — MIDDraw paints ~200 fields); strings use `::`, not `:s:`. **Scene/mode selection is NOT raw PPS**: injecting `base_type` does not reliably switch the scene (the service layer — `MeterService`/viewmanager — mediates it; the `map_mode`/`simple_mode` writer stays [GAP]). Verified AUDIO-scene recipe + the wall detail: [cluster scene control](2026-12-23-cluster-scene-control.md).
+### Scene control via PPS — what works and what does not [V 2026-12-23, corrected 2026-12-24]
+- PPS (`/pps/pps_meter`) drives directly the **screen power** (`powermode_type`) and the **data fields inside the active scene** (audio metadata, speed, temps, TPMS — MIDDraw paints ~200 fields); strings use `::`, not `:s:`. **`MeterCore` is the sole writer of `/pps/pps_meter`, and its 517-field table includes the whole scene/mode block — `base_type` (the scene selector) included, not just `powermode_type`.** Injecting `base_type` still did not reliably switch the scene on the VM bench; the mediating step is the MeterService→MeterCore service-bus hand-off that sets the value MeterCore holds for `base_type`, not a missing PPS path. `MeterService` itself has no `libpps` dependency and cannot write PPS directly; there is no `viewmanager` binary in the firmware. The `map_mode`/`simple_mode` writer is confirmed **absent from the entire carved corpus** (narrowed from [GAP] candidate-list to a negative result). Verified AUDIO-scene recipe, the corrected writer chain and the PPS-surface-name fix (`/pps/pps_meter`, not `/pps/ppsH`): [cluster scene control](2026-12-23-cluster-scene-control.md) and [MeterCore PPS writer + handler ids](2026-12-24-metercore-pps-writer-and-handler-ids.md).
+
+### MeterCore PPS writer and handler-id identification [V 2026-12-24]
+- 8 of the 10 "anonymous" MET handler ids (41–45, 76, 99, 100) are **named** in MeterCore's
+  receive-log chain once matched against `REPLY_*`/`SOCKET_*`/`SEND_CONNECTION_SERVICE_INFO`/
+  `SEND_LAYER_CONFIGURATION` prefixes, not just `SEND_*`. Only ids **115/116** remain genuinely
+  anonymous (no name anywhere in MeterCore; semantic identity still [GAP]). Full table + nav-struct
+  layout confirmation: [MeterCore PPS writer + handler ids](2026-12-24-metercore-pps-writer-and-handler-ids.md).
 
 ## Open questions [GAP]
-- 10 anonymous handlers (ids 41–45, 76, 99–100, 115–116) — no name in the logging chain; identify via individual decompile.
+- Semantic identity of MET ids 115/116 (uint32 state words with no log name) — needs the MeterCom sender side or a DLT trace.
 - Handler stack reservations are compiler observations. Wire lengths require independent evidence.
 - Cross-market MET link (US HU ↔ EU cluster) — part of the post-install checklist in `docs/updater/README.md`.
-- Nav-pipeline struct layouts (`TBT_INTERRUPT_DISP_INFO_FUNC`, `MET_MAP_DISP_STATE_INFO`, `_NextTurnInformation_t`), PPS writers and `SocketTask ImagePathData` semantics — see the nav-guidance note §4.
+- `map_mode`/`simple_mode` writer — confirmed absent from the static corpus; needs a dynamic PPS trace (bench/emulator) to find the writer pid, or sender-side grep of the service bus.
+- Nav-pipeline struct layouts (`TBT_INTERRUPT_DISP_INFO_FUNC`, `MET_MAP_DISP_STATE_INFO`, `_NextTurnInformation_t`) are now confirmed via mangled C++ symbols; byte-offset re-derivation of the QNX `encode_*_t`/`decode_*_t` bus payloads and `SocketTask ImagePathData` semantics remain [GAP] — see the nav-guidance note §4 and the 2026-12-24 note §3.
 
 ## Evidence log
 - 2026-12-18 [Cluster MET channel: complete data_id vocabulary (110 dispatch entries)](2026-12-18-met-data-id-vocabulary.md) — Ghidra headless 11.3.2 RE of `MeterCore_g86.bin` (PR #66, merged).
 - 2026-12-18 [Nav guidance to cluster (MID) — stock pipeline and exploitation routes](2026-12-18-nav-guidance-to-cluster.md) — strings/symbols from the AA/CP services, `MeterService` and the metersvc ANE catalog; owner observation: guidance arrows alive on the EU unit.
 - 2026-12-18 [Cluster drawing surfaces — complete field vocabulary and per-content paths](2026-12-18-cluster-drawing-surfaces.md) — RE round 3: MIDDraw/MeterCore tables, ANE AS3 export (5,075 classes), exfm bridge; covers map/full-map, oil & water temp, TPMS, song metadata + door-app surface table.
 - 2026-12-23 [Cluster scene control — PPS reach + AUDIO scene recipe](2026-12-23-cluster-scene-control.md) — VM bench session: PPS drives `powermode_type` + in-scene data fields (strings via `::`); scene/mode selection is service-layer mediated (raw `base_type` injection does not switch); AUDIO-scene recipe verified (`base_type:8`, `audiosource` 16419/16420/16405).
+- 2026-12-24 [MeterCore PPS writer, scene/mode block and the remaining anonymous handler ids](2026-12-24-metercore-pps-writer-and-handler-ids.md) — corrects the "MeterCore only touches powermode_type" / "MeterService or viewmanager writes map_mode" premises; identifies 8 of the 10 anonymous MET handler ids; confirms the PPS surface is `/pps/pps_meter` (not `/pps/ppsH`).
