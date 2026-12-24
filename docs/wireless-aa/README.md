@@ -47,4 +47,5 @@ Note: the door's own WiFi delivery channel (phase 4, companion-gadget softAP + H
 - 2026-12-17 [port verification & corrections](2026-12-17-wireless-aa-port-verification.md) · [CSR WiFi AP reality](2026-12-17-csr-wifi-ap-reality-gr86.md)
 - 2026-12-18 [kenpro/CSR WiFi path RE](2026-12-18-kenpro-csr-wifi-re.md) — BT and test-WiFi mutually exclusive by design; CSR userspace tooling absent from the consumer rootfs (PR #63, merged).
 - 2026-12-18 observation: delivery channel for this stack = custom FW package, not the appdoor (SWF-only, `ivilinux`); telwifi pre-wiring re-verified on the v14 image — see the observation section above.
+- 2026-12-24 [CSR SoftAP reality + port delta](2026-12-24-csr-softap-and-port-delta.md) — correction: `csr_wifi_application` + `hydra-synergy-reload-modules` DO ship in `/usr/bin`; CP1.5's AP chip is mwifiex/qcacld (its hostapd units are dead on the GR86 CSR radio); AP path = the shipped `csr_wifi_application`; delta updated (6th lib `libaauto-audio-codec.so`, unit retargets, `aauto-bluetooth` skipped).
 - Port verification landed via PR #57.
