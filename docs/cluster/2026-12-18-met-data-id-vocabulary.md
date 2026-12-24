@@ -71,11 +71,11 @@ extracted from `MeterCore_g86.bin` (ELF x86-64 QNX, 189,736 B) with Ghidra headl
 | 38 | `SEND_IPOD_ERROR_STATE` | - | yes |
 | 39 | `SEND_IPOD_DEVICE_INFO` | - | yes |
 | 40 | `SEND_IPOD_PLAY_STATE` | - | yes |
-| 41 | `(no name in lookup)` | - | yes |
-| 42 | `(no name in lookup)` | - | yes |
-| 43 | `(no name in lookup)` | 304 | yes |
-| 44 | `(no name in lookup)` | 304 | yes |
-| 45 | `(no name in lookup)` | 304 | yes |
+| 41 | `REPLY_ROUTE_GUIDANCE_STATE` | - | yes |
+| 42 | `REPLY_GET_CURRENT_ROAD_INFO` | - | yes |
+| 43 | `REPLY_GET_NEXT_GUIDANCE_INFO` | 304 | yes |
+| 44 | `REPLY_GET_AA_NEXT_GUIDANCE_INFO` | 304 | yes |
+| 45 | `REPLY_GET_CP_NEXT_GUIDANCE_INFO` | 304 | yes |
 | 46 | `SEND_AM_FREQUENCY` | - | yes |
 | 47 | `SEND_USRADIO_SONG_TITLE` | - | yes |
 | 48 | `SEND_AM_INFO` | - | yes |
@@ -106,7 +106,7 @@ extracted from `MeterCore_g86.bin` (ELF x86-64 QNX, 189,736 B) with Ghidra headl
 | 73 | `SEND_CARPLAY_AUDIO_META_INFO` | 416 | yes |
 | 74 | `SEND_CARPLAY_CALL_STATE` | - | yes |
 | 75 | `SEND_CARPLAY_CALL_INFO` | 432 | yes |
-| 76 | `(no name in lookup)` | - | yes |
+| 76 | `SOCKET_SEND_NAVI_IMAGE_UPDATE` | - | yes |
 | 77 | `SEND_VR_DISPLAY` | - | yes |
 | 78 | `SEND_VR_CHANGE_ICON` | - | yes |
 | 79 | `SEND_DECK_TRACK_INFO` | 416 | yes |
@@ -128,8 +128,8 @@ extracted from `MeterCore_g86.bin` (ELF x86-64 QNX, 189,736 B) with Ghidra headl
 | 96 | `SEND_GOODBYE_FNC_STATUS` | - | yes |
 | 97 | `SEND_AUX_CONNECT_INFO` | - | yes |
 | 98 | `SEND_NOTIFY_APL_START_INIT` | - | yes |
-| 99 | `(no name in lookup)` | - | yes |
-| 100 | `(no name in lookup)` | - | yes |
+| 99 | `SEND_CONNECTION_SERVICE_INFO` | - | yes |
+| 100 | `SEND_LAYER_CONFIGURATION` | - | yes |
 | 101 | `SEND_DAB_DABFREQUENCY` | - | yes |
 | 102 | `SEND_DAB_SERVICENAME` | - | yes |
 | 103 | `SEND_DAB_SERVICECOMPONENTNAME` | - | yes |
@@ -152,8 +152,12 @@ extracted from `MeterCore_g86.bin` (ELF x86-64 QNX, 189,736 B) with Ghidra headl
 - Ids **5–10** (ECO gauge area, TBT interrupt, status area, MET layout state,
   MET map disp state, set lang) are the engine-app ones already known
   (`SetMetLayoutState`, `ECO_GAUGE_AREA_DISP_INFO`) — here they get their exact indices.
-- Ids **41–45, 76, 99–100, 115–116** exist in the table but have no name in the logging
-  chain (10 anonymous handlers) [GAP: identify via individual decompile].
+- Ids **41–45, 76, 99–100, 115–116** were initially flagged as 10 anonymous handlers because the
+  original name search only matched `SEND_*`-prefixed strings. A 2026-12-24 re-pass against the
+  full log chain (`REPLY_*`/`SOCKET_*`/`SEND_CONNECTION_SERVICE_INFO`/`SEND_LAYER_CONFIGURATION`
+  prefixes) named 8 of the 10 (table updated above). Only **115–116** remain genuinely anonymous —
+  no name anywhere in MeterCore; their semantic identity stays [GAP]. Full handler decompile +
+  the renaming evidence: [MeterCore PPS writer + handler ids](2026-12-24-metercore-pps-writer-and-handler-ids.md).
 - Matches with the real DLT trace: `SEND_SPEED_LIMIT` (×131) = id 12 ✓,
   `SEND_MET_LAYOUT_STATE` ✓, `SEND_ECO_GAUGE_AREA_DISP_INFO` ✓.
 - Implication for custom features (F): any new cluster element is fed through these ids

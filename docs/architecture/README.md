@@ -128,4 +128,4 @@ Current state of the platform knowledge: how the unit is built, how it boots, an
 - 2026-12-16 [HU architecture map](2026-12-16-hu-architecture-map.md)
 - 2026-12-17 [service bus](2026-12-17-service-bus-protocol.md) · [hv UDP control plane](2026-12-17-hv-udp-control-plane.md) · [qnx6 raw patch](2026-12-17-qnx6-raw-patch-and-superblock-checksum.md) · [fhi-sd image](2026-12-17-fhi-sd-engineering-image.md) · [VM status](2026-12-17-vm-radio-emulation-status.md) · [VM setup guide](2026-12-17-vm-setup-guide.md)
 - 2026-12-18 [VM PRCM activation findings](2026-12-18-vm-prcm-activation-findings.md) · [HMI lab visualization findings](2026-12-18-hmi-lab-visualization-findings.md)
-- 2026-12-24 [rear camera — QNX-side architecture](2026-12-24-rear-camera-qnx-architecture.md)
+- 2026-12-24 [rear camera — QNX-side architecture](2026-12-24-rear-camera-qnx-architecture.md) · [rear camera — display-gating predicate, VSI gear path and OSD design system](2026-12-24-rear-camera-display-gating-and-osd.md)

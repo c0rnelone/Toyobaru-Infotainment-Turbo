@@ -35,6 +35,13 @@ The custom-package and dump paths documented here are **theoretical / not proven
 - GR86 HU A v11→v14 ladder (ZIP sizes, SHA-256, pkg sizes, CSV growth) in [firmware diff report](2026-12-17-firmware-diff-report.md); forensic catalog in `docs/catalog/`. Audio domain frozen v11→v14; v14 adds `MSOC/TJ1CMM` (MY2025).
 - None of the four cataloged US releases includes the EU reference-unit family payload. Other markets are outside the sample.
 
+### QMVUP (QNX-side update notification layer)
+- **[V]** `qnx_soft_vup` (QMVUP) is a notification/coordinator layer over boost::signals2 NTI
+  handlers (`versionget`, `updstart`, `softupd`, `softverify`, `updfinish`, `mirupdate`,
+  `emmc_refresh`) — it does **not** hash or sign incoming QNX update content. The hard integrity
+  gate for QNX content stays host-side (`hv_soft_vup` + `HASHLISTEX.DAT`), already covered above.
+  Detail: [QMVUP — QNX-side update notification layer](2026-12-24-qmvup-qnx-notification-layer.md).
+
 ### Cross-flash US→EU
 - Pre-flight in [crossflash-us-eu-preflight](2026-12-17-crossflash-us-eu-preflight.md) (corrected by PR #55): the US v14 CSV **does** cover EU assys; what is missing is the `MSOC/TG7CMM/` payload folder — cross-flash means adding that folder (or editing the MSOC field of an existing row), **never** a synthetic CSV row. Version gate passes. Post-install risks (STC confirm, MET link, tuner; CAN table — **US leg answered [V]**: US v14 `libcanrcv.so` carries the same static 21-ID table at the same offset, byte-identical set and order; **EU leg open**) close only with a real dump.
 
@@ -55,3 +62,4 @@ The custom-package and dump paths documented here are **theoretical / not proven
 - 2026-12-17 [cross-flash pre-flight](2026-12-17-crossflash-us-eu-preflight.md) · [dump budget sizing](2026-12-17-dump-budget-sizing.md) · [firmware diff report](2026-12-17-firmware-diff-report.md) · [QNX boot verification](2026-12-17-qnx-boot-verification.md) · [US gate parity](2026-12-17-us-tg1cmm-v14-updater-gate-parity.md)
 - 2026-12-18 [Full-image acquisition evidence](2026-12-18-us-v14-full-image-search.md)
 - 2026-12-19 [SSH-enabling package path](2026-12-19-ssh-enabling-package-path.md)
+- 2026-12-24 [QMVUP — QNX-side update notification layer](2026-12-24-qmvup-qnx-notification-layer.md) — closes the "does QMVUP accept modified QNX files" open item from the service-bus RE: it is a notification relay, not the integrity gate.
