@@ -24,6 +24,7 @@ Current state of app development and installation on the HU: what an "app" is he
 - The four US archives omit the EU-family payload directory. The static CSV and version comparisons provide no hardware installation or restore evidence for the reference EU unit.
 - Commercial accessory-key precedent: composite iPod/iAP2 activation + MSC re-based, installed through the updater (see `docs/hardware/README.md`).
 - **Persistent installer:** design and offline studies are in the dated notes. **The full install pipeline (stage → consent → commit → manifest) ran end-to-end through the installer view against a running daemon in the VM** — see the 2026-12-23 worked example. OPEN (launching an already-installed app) is not yet implemented; four UI/state issues (upgrade-success reported early, SAFE_MODE banner not gating installs, "connected" meaning store-present rather than daemon-live, a rejected consent leaving the dialog stuck) are documented there. [V]
+- **No-reflash live install verified in the VM:** an appdoor install into the live rootfs (daemon + service + view + 30 AllWords) persists across a power cycle and the daemon autostarts — no reflash needed. [V — see the 2026-12-24 no-reflash note](2026-12-24-noreflash-live-install.md)
 
 ### Toolchain (verified end-to-end)
 - `amxmlc -swf-version=21` with the free Adobe AIR SDK 32 (`AIRSDK_Compiler.zip` + JDK ≥11) produces SWFs **format-identical to the HU's in <1 s**; no certificates needed. Menu editing via FFDec reusing hidden buttons. Hello-world compiled and run in the VM emulation.
@@ -56,3 +57,4 @@ Current state of app development and installation on the HU: what an "app" is he
 - 2026-12-21 [app placement & launch anchors — Director view LRFS vs appdoor `/data`, Home-tile + apps-menu anchors](2026-12-21-app-placement-and-launch-anchors.md)
 - 2026-12-23 [appdoor worked example — render root cause (AS3 metadata), AllWords localization mechanism, install-flow E2E in the VM](2026-12-23-appdoor-worked-example.md)
 - 2026-12-23 [custom-view render runbook — build → place → register (Plan U) → anchor → launch](2026-12-23-custom-view-render-runbook.md)
+- 2026-12-24 [appdoor — no-reflash live install (VM verification)](2026-12-24-noreflash-live-install.md)
