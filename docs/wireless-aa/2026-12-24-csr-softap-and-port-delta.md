@@ -70,7 +70,7 @@ All on the CP1.5 rootfs [V]:
 
 **Conclusion [V]: CP1.5 runs its AP on a cfg80211/nl80211-capable radio (Marvell mwifiex + proprietary qcacld `wlan.ko`), a completely different chip than GR86's CSR unifi.** Therefore `aautowifi-hostapd.service` + `aauto-hostapd.conf` and the whole `usr/etc/telwifi/hostapd-*.conf` family are **dead-on-arrival on GR86 hardware** — they call `driver=nl80211` on a driver that has no cfg80211. The GR86 AP must be CSR-native (§1) or external hardware. The CP1.5 *userspace layer* (`proc_wifi`, TelWifi services, DHCP units) still ports; its *AP backend calls* do not.
 
-**Exact CP1.5 paths of the portable payload [V]** (all under `/mnt/cp15/`):
+**Exact CP1.5 paths of the portable payload [V]** (all under the CP1.5 rootfs):
 
 - `usr/lib64/libTelWifiServicesvcontainer.so` (2,137,544), `usr/lib64/libaauto-tcp-transport.so` (20,048), `usr/lib64/libaauto-btrfcomm-msghandler.so` (45,440), `usr/lib64/libValetModesvcontainer.so` (683,824), `usr/lib64/libwpa_ctrl.so` (44,264), **plus `usr/lib64/libaauto-audio-codec.so` (44,112 — 6th lib, in CP1.5's `androidauto_ps` NEEDED set, absent from v14; not in the README's list)**.
 - `lib/systemd/system/`: `telwifi.service`, `aauto-bluetooth.service`, `aautowifi-hostapd.service`, `aautowifi-dhcpd.service`, `dhcpd-telwifi.service`, and also `iap2-wireless.service`, `iap2-wrapper.service`, `iap2_bluetooth.service`, `iap2_service.service` (iAP2 wireless core units — separate workstream).
