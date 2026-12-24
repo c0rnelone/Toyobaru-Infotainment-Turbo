@@ -22,6 +22,9 @@ Current state of the meter/cluster channel: the MET `data_id` vocabulary, dispat
 - Writer chain: Linux services → bus → `MeterService` (QNX hub) → **`MeterCore`** (universal PPS encoder + 107 `SEND_*` MeterCom messages + `SOCKET_SEND_NAVI_IMAGE_UPDATE`) → `MIDDraw`. Door-app surfaces per content class (layout MAP, orientation, TPMS unit/mode/colors, oil/water temp config, units, vehicle reads, AA media metadata) tabulated in [cluster drawing surfaces](2026-12-18-cluster-drawing-surfaces.md).
 - Stock HMI catalogs contain metersvc properties and operations [V]. Access and effects from a custom view remain unverified. See the [navigation study](2026-12-18-nav-guidance-to-cluster.md).
 
+### Scene control via PPS — what works and what does not [V 2026-12-23]
+- PPS (`/pps/pps_meter`) drives directly the **screen power** (`powermode_type`, via `MeterCore`) and the **data fields inside the active scene** (audio metadata, speed, temps, TPMS — MIDDraw paints ~200 fields); strings use `::`, not `:s:`. **Scene/mode selection is NOT raw PPS**: injecting `base_type` does not reliably switch the scene (the service layer — `MeterService`/viewmanager — mediates it; the `map_mode`/`simple_mode` writer stays [GAP]). Verified AUDIO-scene recipe + the wall detail: [cluster scene control](2026-12-23-cluster-scene-control.md).
+
 ## Open questions [GAP]
 - 10 anonymous handlers (ids 41–45, 76, 99–100, 115–116) — no name in the logging chain; identify via individual decompile.
 - Handler stack reservations are compiler observations. Wire lengths require independent evidence.
@@ -32,3 +35,4 @@ Current state of the meter/cluster channel: the MET `data_id` vocabulary, dispat
 - 2026-12-18 [Cluster MET channel: complete data_id vocabulary (110 dispatch entries)](2026-12-18-met-data-id-vocabulary.md) — Ghidra headless 11.3.2 RE of `MeterCore_g86.bin` (PR #66, merged).
 - 2026-12-18 [Nav guidance to cluster (MID) — stock pipeline and exploitation routes](2026-12-18-nav-guidance-to-cluster.md) — strings/symbols from the AA/CP services, `MeterService` and the metersvc ANE catalog; owner observation: guidance arrows alive on the EU unit.
 - 2026-12-18 [Cluster drawing surfaces — complete field vocabulary and per-content paths](2026-12-18-cluster-drawing-surfaces.md) — RE round 3: MIDDraw/MeterCore tables, ANE AS3 export (5,075 classes), exfm bridge; covers map/full-map, oil & water temp, TPMS, song metadata + door-app surface table.
+- 2026-12-23 [Cluster scene control — PPS reach + AUDIO scene recipe](2026-12-23-cluster-scene-control.md) — VM bench session: PPS drives `powermode_type` + in-scene data fields (strings via `::`); scene/mode selection is service-layer mediated (raw `base_type` injection does not switch); AUDIO-scene recipe verified (`base_type:8`, `audiosource` 16419/16420/16405).
