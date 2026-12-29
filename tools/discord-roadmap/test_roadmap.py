@@ -1,9 +1,6 @@
-import io
 import json
 import unittest
 from unittest.mock import patch
-
-from PIL import Image
 
 import roadmap
 
@@ -21,18 +18,13 @@ class RoadmapTests(unittest.TestCase):
         self.config = json.loads(roadmap.CONFIG.read_text(encoding="utf-8"))
 
     @patch("roadmap.fetch", return_value=("OPEN", [issue("Planned")]))
-    def test_png(self, fetch):
+    def test_only_reviewed_milestone_labels_in_order(self, fetch):
         data = roadmap.rows(self.config)
         self.assertEqual(fetch.call_count, 11)
         self.assertEqual([row[0] for row in data], list(self.config))
         self.assertNotIn("PRIVATE", str(data))
-        stream = io.BytesIO()
-        roadmap.render(data, "2026-01-01").save(stream, "PNG")
-        stream.seek(0)
-        with Image.open(stream) as image:
-            self.assertEqual(image.format, "PNG")
-            self.assertEqual(image.width, 1120)
-            image.verify()
+        self.assertEqual([row[1] for row in data],
+                         [spec["label"] for spec in self.config.values()])
 
     def test_priority(self):
         for statuses, expected in [

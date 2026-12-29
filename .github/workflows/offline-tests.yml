@@ -78,6 +78,16 @@ jobs:
       - name: framing / link layer / EAP / MSC / SUSPEND-RESUME
         run: python3 tools/iap-responder/test_framing.py
 
+  discord-roadmap:
+    name: Roadmap and Discord (mocked APIs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -S -m unittest discover -s tools/discord-roadmap -v
+
   python-smoke:
     name: syntax smoke (py_compile every tool script)
     runs-on: ubuntu-latest

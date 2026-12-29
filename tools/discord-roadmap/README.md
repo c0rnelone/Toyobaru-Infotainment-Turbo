@@ -1,15 +1,16 @@
-# Project roadmap
+# Discord Roadmap
 
-## Discord Roadmap (production)
+The [production workflow](../../.github/workflows/discord-roadmap.yml) reads
+[Project #1](https://github.com/users/c0rnelone/projects/1) and maintains a
+single native embed in Discord. Run **update** for routine maintenance.
+The workflow verifies the message ID, webhook and roadmap marker before
+editing. Mentions are disabled. The timestamp changes only with the content.
 
-The [production workflow](../../.github/workflows/discord-roadmap.yml) and the
-manual test workflow share the renderer, Project query and message editor.
-They use separate webhooks, message IDs and concurrency groups. Production
-runs only on the upstream repository's main branch. Manual and scheduled
-production runs are serialized. The repository token only reads contents.
-The Project token and webhook are passed to separate steps.
+Only upstream main can run this workflow. Manual and scheduled runs are
+serialized. Checkout has read-only access to contents. The Project token and
+webhook are passed to separate steps.
 
-### Initial deployment after maintainer review and merge
+## Configuration and first creation
 
 1. In the upstream repository, open Settings → Secrets and variables → Actions.
    Keep the existing `ROADMAP_PROJECT_READ_TOKEN` secret. Set the repository
@@ -29,7 +30,7 @@ The Project token and webhook are passed to separate steps.
    With identical content the timestamp stays unchanged and the log says
    "Unchanged. No edit sent." After a visible change expect "Updated in place."
 
-### Daily checks and recovery
+## Daily checks and recovery
 
 At 08:17 UTC daily (`17 8 * * *`), a scheduled run can only update. Without
 the production ID the entire job is skipped before checkout or network calls.
@@ -43,71 +44,26 @@ If creation was interrupted, check Discord for an existing message and recover
 its ID before considering another explicit creation. To pause daily edits,
 disable this production workflow in Actions. Keep the message and saved ID.
 
-## Discord Roadmap Test
+## Project token maintenance
 
-The [manual test workflow](../../.github/workflows/discord-roadmap-test.yml)
-uses the same project query, approved titles and calculation as PNG validation.
-It sends one native embed with a link for each milestone. Overall progress is
-the percentage of milestones completed. The timestamp records the last change
-and Discord displays it in the reader's time zone.
+The token owner should track the expiration date outside the repository.
+Before expiry, create a replacement classic PAT with only
+[`read:project`](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-api-to-manage-projects)
+and access to the public board. Replace the value of the Actions secret
+`ROADMAP_PROJECT_READ_TOKEN` in the upstream repository. Run a manual
+**update**, check both workflow steps and the original message link, then
+revoke the old token. If compromised, revoke immediately before replacement.
+Never print tokens, webhook URLs or raw API responses.
 
-Preview the JSON locally with `python tools/discord-roadmap/discord_embed.py`.
-This command only reads GitHub. It needs the authenticated GitHub CLI and
-Python 3.10+ without Pillow. Run the full offline suite as described below.
+## Troubleshooting
 
-### First test after approval and merge
-
-1. Verify that `DISCORD_TEST_WEBHOOK_URL` is a standard discord.com webhook
-   for the test channel. Check that no existing roadmap needs to be reused.
-   The workflow reads `ROADMAP_PROJECT_READ_TOKEN` only during rendering.
-2. Leave the Actions repository variable `DISCORD_TEST_ROADMAP_MESSAGE_ID`
-   unset. In the upstream repository select Actions → Discord Roadmap Test →
-   Run workflow → main. Choose **create** and enter this workflow's next run
-   number in `create_run` (1 on its first dispatch). This confirmation prevents
-   a second queued dispatch using the same number. Re-runs cannot create.
-3. Check that exactly one message appears. Copy its link. In Discord Developer
-   Mode use Copy Message ID and save the digits as the repository variable
-   `DISCORD_TEST_ROADMAP_MESSAGE_ID`. Keep using the same webhook.
-4. Choose **update** and leave `create_run` blank. If the data is unchanged,
-   expect "Unchanged. No edit sent." Verify that the link, ID and timestamp
-   are unchanged.
-5. After a normal Project change affects a displayed value, run **update**
-   again. Expect "Updated in place." Open the original link and verify the
-   new data, the same message ID and no extra message. No test edits to
-   GitHub data are necessary.
-
-Updates read the saved message, verify its ID, webhook and roadmap marker,
-then PATCH only changed content. Missing, deleted or unrelated targets stop
-the run. No update can POST. Mentions are disabled on both write paths.
-Execution is serialized and there is no schedule.
-
-If creation times out or returns an unexpected response, inspect the test
-channel before requesting another creation. Recover the ID from Discord if
-the message exists. Discord webhooks cannot discover an earlier message by
-searching channel history. A new explicit creation without a saved ID could
-otherwise duplicate it.
-
-## Roadmap PNG validation
-
-The [manual workflow](../../.github/workflows/roadmap-validation.yml) reads the
-public repository and [Project #1](https://github.com/users/c0rnelone/projects/1).
-It uploads one PNG. It has no publishing step or GitHub mutations.
-
-### Local checks
-
-Run from the repository root with Python 3.10+, Pillow 10+ and Liberation Sans
-or Arial. The live command requires GitHub CLI with access to the public
-repository and read access to Projects. It targets the upstream data even
-when run from a fork.
-
-```sh
-python -m unittest discover -s tools/discord-roadmap
-python tools/discord-roadmap/roadmap.py
-```
-
-Tests use synthetic records and mocked API calls. The live command writes
-`test-logs/roadmap.png` on success. A failed local run may leave an older
-image in place. Check the exit status before using the file.
+| Symptom | Recovery |
+| --- | --- |
+| Scheduled job skipped | Check that the upstream repository variable contains the message ID and the workflow is enabled on main. |
+| Embed generation failed | Check token expiry and access, repository and Project visibility, milestone numbers and Status values. Correct missing memberships or unknown options before retrying. |
+| Discord rejected the request or the message did not match | Check the original message link, saved ID and originating webhook. A different webhook cannot edit the old message. Keep the ID until the target is verified. |
+| Timeout, rate limit or service error during update | Inspect the original message, wait for the service to recover and retry **update**. Unchanged content is skipped. |
+| Confirmed message deletion | After verifying that no reusable message remains, clear the stale ID and follow the explicit first creation procedure. |
 
 ## Data rules
 
@@ -122,20 +78,23 @@ image in place. Check the exit status before using the file.
   The remaining cases, including empty milestones, are Planned.
 * Bars show the percentage of eligible items marked Completed, rounded to the
   nearest integer and capped at 99 until complete. Empty milestones show N/A.
-  The header counts completed milestones and shows the UTC generation date.
+  Overall progress is the percentage of completed milestones. Discord shows
+  the last change in the reader's time zone.
 * Missing or unknown statuses, missing or ambiguous project membership,
   over 20 memberships on an eligible issue, private sources and incomplete
   responses stop generation. A disagreement with the milestone's open/closed
   state produces a warning. Maintainers control milestone closure.
 
-## First Actions PNG validation
+## Verification
 
-After review, merge and approval to run, select **Actions → Roadmap PNG
-Validation → Run workflow → main** in the upstream repository. The default
-token only reads contents for checkout. The renderer receives the existing
-`ROADMAP_PROJECT_READ_TOKEN` as `GH_TOKEN` for GraphQL. Raw responses and
-CLI diagnostics stay out of logs. Only approved public data belongs in the PNG.
+Run the same offline checks as [CI](../../.github/workflows/offline-tests.yml)
+from the repository root with Python 3.10+ and the standard library.
 
-Download **roadmap-validation** from the successful run within seven days.
-Compare its date, header and eleven rows against the board. If access fails,
-check secret availability and Project read access without printing credentials.
+```sh
+python3 -S -m unittest discover -s tools/discord-roadmap -v
+```
+
+The tests use synthetic issues and mocked GitHub and Discord requests.
+For an optional live preview with an authorized GitHub CLI session, run
+`python3 tools/discord-roadmap/discord_embed.py`. It reads GitHub and prints
+only the embed JSON to stdout without contacting Discord.

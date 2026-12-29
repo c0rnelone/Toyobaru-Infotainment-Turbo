@@ -1,16 +1,11 @@
 """Build the public roadmap from reviewed labels and GitHub Projects."""
-from datetime import datetime, timezone
 import json
 from pathlib import Path
 import subprocess
 import sys
 
 CONFIG = Path(__file__).with_name("milestones.json")
-OUTPUT = Path("test-logs/roadmap.png")
-COLORS = {"Completed": "#51e4b2", "In Progress": "#64c4ff",
-          "Blocked": "#ff887e", "Planned": "#b6bbd1"}
-WHITE = "#f4f7ff"
-MUTED = "#a9bad1"
+PROJECT_STATUSES = {"Completed", "In Progress", "In Review", "Blocked", "Planned"}
 
 
 # Project #1. Pin the node ID so an unrelated board cannot supply statuses.
@@ -88,7 +83,7 @@ def summarize(issues):
         if len(matches) != 1:
             raise ValueError("Missing or ambiguous project membership.")
         status = (matches[0]["fieldValueByName"] or {}).get("name")
-        if status not in COLORS and status != "In Review":
+        if status not in PROJECT_STATUSES:
             raise ValueError("Unknown project status.")
         statuses.append(status)
 
@@ -122,68 +117,3 @@ def rows(config):
             print(f"::warning::{code} is {state} on GitHub but {status} in Projects.", file=sys.stderr)
         result.append((code, spec["label"], status, percent))
     return result
-
-
-def font(size, bold=False):
-    from PIL import ImageFont
-
-    for name in ("LiberationSans-Bold.ttf" if bold else "LiberationSans-Regular.ttf",
-                 "arialbd.ttf" if bold else "arial.ttf"):
-        try:
-            return ImageFont.truetype(name, size)
-        except OSError:
-            pass
-    raise OSError("Install Liberation Sans or Arial.")
-
-
-def render(data, date):
-    from PIL import Image, ImageDraw
-
-    width = 1120
-    title, label, small, metric = font(71, True), font(42, True), font(33, True), font(40, True)
-    cards = []
-    for code, name, status, percent in data:
-        lines = [""]
-        for word in name.split():
-            line = (lines[-1] + " " + word).strip()
-            if label.getlength(line) > 864:
-                lines.append(word)
-            else:
-                lines[-1] = line
-        if not name.strip() or len(lines) > 2 or any(label.getlength(s) > 864 for s in lines):
-            raise ValueError("Review label length.")
-        cards.append((code, lines, status, percent, 164 + 48 * (len(lines) - 1)))
-    image = Image.new("RGB", (width, 280 + sum(c[-1] for c in cards)), "#0a101d")
-    draw = ImageDraw.Draw(image)
-    text = draw.text
-    completed = sum(row[2] == "Completed" for row in data)
-    text((48, 36), "TOYOBARU   /   INFOTAINMENT", COLORS["In Progress"], small)
-    text((44, 83), "Project roadmap", WHITE, title)
-    text((48, 184), f"{completed} of {len(data)} completed", COLORS["Completed"], metric)
-    text((1072, 188), f"Updated {date} UTC", MUTED, small, anchor="ra")
-    y = 250
-    for code, lines, status, percent, height in cards:
-        color = COLORS[status]
-        draw.rounded_rectangle((28, y, 1092, y + height - 12), 22, "#151f31")
-        text((53, y + 22), code, color, metric)
-        for i, line in enumerate(lines):
-            text((184, y + 20 + i * 48), line, WHITE, label)
-        cy = y + height - 60
-        draw.ellipse((56, cy - 9, 74, cy + 9), color)
-        text((90, cy), status, color, small, anchor="lm")
-        draw.rounded_rectangle((310, cy - 11, 928, cy + 11), 11, "#34425a")
-        if percent:
-            draw.rounded_rectangle((310, cy - 11, 310 + round(618 * percent / 100), cy + 11),
-                                   min(11, percent * 3), color)
-        text((1060, cy), "N/A" if percent is None else f"{percent}%", WHITE, metric, anchor="rm")
-        y += height
-    return image
-
-
-if __name__ == "__main__":
-    try:
-        data = rows(json.loads(CONFIG.read_text(encoding="utf-8")))
-        OUTPUT.parent.mkdir(exist_ok=True)
-        render(data, datetime.now(timezone.utc).date()).save(OUTPUT)
-    except Exception:
-        sys.exit("Roadmap unavailable. Check Projects access, issue membership, statuses and fonts.")
